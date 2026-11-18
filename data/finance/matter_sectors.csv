@@ -1,0 +1,90 @@
+matter_id,sector_code,is_primary,tag_source
+M0001,sec-ens-1,True,Knowledge team review
+M0001,sec-csn-2,False,"AI suggested, reviewed by knowledge team"
+M0002,sec-ens-1,True,Knowledge team review
+M0003,sec-ens-1,True,Knowledge team review
+M0004,sec-ens-2,True,Knowledge team review
+M0005,sec-ens-2,True,Knowledge team review
+M0005,sec-fsv-4,False,"AI suggested, reviewed by knowledge team"
+M0006,sec-ens-2,True,Knowledge team review
+M0007,sec-ens-2,True,Knowledge team review
+M0008,sec-fsv-4,True,Knowledge team review
+M0009,sec-fsv-4,True,Knowledge team review
+M0009,sec-ens-2,False,"AI suggested, reviewed by knowledge team"
+M0010,sec-fsv-4,True,Knowledge team review
+M0011,sec-fsv-4,True,Knowledge team review
+M0012,sec-fsv-1,True,Knowledge team review
+M0013,sec-fsv-1,True,Knowledge team review
+M0014,sec-fsv-1,True,Knowledge team review
+M0014,sec-ins-1,False,"AI suggested, reviewed by knowledge team"
+M0015,sec-mfg-5,True,Knowledge team review
+M0016,sec-mfg-5,True,Knowledge team review
+M0017,sec-mfg-5,True,Knowledge team review
+M0017,sec-res-1,False,"AI suggested, reviewed by knowledge team"
+M0018,sec-cre-1,True,Knowledge team review
+M0019,sec-cre-1,True,Knowledge team review
+M0019,sec-res-1,False,"AI suggested, reviewed by knowledge team"
+M0019,sec-csn-1,False,"AI suggested, reviewed by knowledge team"
+M0020,sec-ins-1,True,Knowledge team review
+M0021,sec-ins-1,True,Knowledge team review
+M0022,sec-ins-1,True,Knowledge team review
+M0023,sec-ins-6,True,Knowledge team review
+M0024,sec-ins-6,True,Knowledge team review
+M0024,sec-res-1,False,"AI suggested, reviewed by knowledge team"
+M0025,sec-csn-1,True,Knowledge team review
+M0026,sec-csn-1,True,Knowledge team review
+M0026,sec-edu-1,False,"AI suggested, reviewed by knowledge team"
+M0027,sec-csn-1,True,Knowledge team review
+M0027,sec-trs-6,False,"AI suggested, reviewed by knowledge team"
+M0028,sec-csn-2,True,Knowledge team review
+M0029,sec-csn-1,True,Knowledge team review
+M0030,sec-rwt-2,True,Knowledge team review
+M0030,sec-res-1,False,"AI suggested, reviewed by knowledge team"
+M0031,sec-rwt-2,True,Knowledge team review
+M0032,sec-rwt-2,True,Knowledge team review
+M0033,sec-rwt-1,True,Knowledge team review
+M0034,sec-rwt-1,True,Knowledge team review
+M0035,sec-mfg-1,True,Knowledge team review
+M0036,sec-mfg-1,True,Knowledge team review
+M0036,sec-res-1,False,"AI suggested, reviewed by knowledge team"
+M0037,sec-hos-1,True,Knowledge team review
+M0038,sec-hos-1,True,Knowledge team review
+M0038,sec-res-3,False,"AI suggested, reviewed by knowledge team"
+M0039,sec-hos-1,True,Knowledge team review
+M0039,sec-fsv-4,False,"AI suggested, reviewed by knowledge team"
+M0040,sec-hos-1,True,Knowledge team review
+M0041,sec-trs-4,True,Knowledge team review
+M0041,sec-fsv-4,False,"AI suggested, reviewed by knowledge team"
+M0042,sec-trs-4,True,Knowledge team review
+M0043,sec-trs-7,True,Knowledge team review
+M0044,sec-trs-7,True,Knowledge team review
+M0045,sec-mfg-8,True,Knowledge team review
+M0046,sec-mfg-8,True,Knowledge team review
+M0046,sec-fsv-4,False,"AI suggested, reviewed by knowledge team"
+M0047,sec-edu-1,True,Knowledge team review
+M0048,sec-edu-1,True,Knowledge team review
+M0048,sec-res-2,False,"AI suggested, reviewed by knowledge team"
+M0049,sec-wtw-1,True,Knowledge team review
+M0049,sec-csn-2,False,"AI suggested, reviewed by knowledge team"
+M0050,sec-wtw-1,True,Knowledge team review
+M0051,sec-pub-8,True,Knowledge team review
+M0051,sec-res-1,False,"AI suggested, reviewed by knowledge team"
+M0052,sec-pub-8,True,Knowledge team review
+M0053,sec-ins-1,True,Knowledge team review
+M0053,sec-res-1,False,"AI suggested, reviewed by knowledge team"
+M0053,sec-ens-2,False,"AI suggested, reviewed by knowledge team"
+M0054,sec-ins-1,True,Knowledge team review
+M0054,sec-res-1,False,"AI suggested, reviewed by knowledge team"
+M0055,sec-hos-2,True,Knowledge team review
+M0056,sec-fsv-3,True,Knowledge team review
+M0057,sec-fsv-3,True,Knowledge team review
+M0057,sec-ens-2,False,"AI suggested, reviewed by knowledge team"
+M0058,sec-wtw-1,True,Knowledge team review
+M0058,sec-csn-2,False,"AI suggested, reviewed by knowledge team"
+M0059,sec-wtw-1,True,Knowledge team review
+M0060,sec-trs-6,True,Knowledge team review
+M0060,sec-res-1,False,"AI suggested, reviewed by knowledge team"
+M0061,sec-ins-3,True,Knowledge team review
+M0061,sec-fsv-4,False,"AI suggested, reviewed by knowledge team"
+M0062,sec-ins-3,True,Knowledge team review
+M0062,sec-res-1,False,"AI suggested, reviewed by knowledge team"

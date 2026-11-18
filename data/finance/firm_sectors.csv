@@ -1,0 +1,13 @@
+firm_sector_code,firm_sector_name,description,status,valid_from,valid_to
+FS01,Energy & Natural Resources,"Oil and gas, mining, power generation, renewables and energy trading.",Active,2018-05-01,
+FS02,Infrastructure & Projects,"Transport, water, waste, social infrastructure, PPP and major projects. Absorbed Transport & Logistics from FY26.",Active,2018-05-01,
+FS03,Real Estate,"Commercial, residential and mixed-use property, property development and real estate funds.",Active,2018-05-01,
+FS04,Financial Institutions,"Banks, insurers, asset managers, funds and payment firms.",Active,2018-05-01,
+FS05,TMT,"Technology, media and telecoms, including software, data, film and gaming.",Active,2018-05-01,
+FS06,Life Sciences & Healthcare,"Pharma, biotech, medtech, healthcare providers and social care.",Active,2018-05-01,
+FS07,Consumer & Retail,"Retail, wholesale, food and drink brands, hospitality and leisure brands.",Active,2018-05-01,
+FS08,Public Sector & Education,"Central and local government, NHS bodies, universities and charities.",Active,2018-05-01,
+FS09,Advanced Manufacturing,"Automotive, aerospace, chemicals, electronics and industrial manufacturing.",Active,2018-05-01,
+FS10,Sport & Leisure,"Sports bodies, clubs, events, hotels, resorts and gambling.",Active,2021-05-01,
+FS11,Transport & Logistics,"Aviation, rail, road, shipping, ports, logistics and courier services. Merged into Infrastructure & Projects on 1 May 2025.",Legacy,2018-05-01,2025-04-30
+FS99,General / Unassigned,Default value when no sector is selected at matter opening.,Active,2018-05-01,

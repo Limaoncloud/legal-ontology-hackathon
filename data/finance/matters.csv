@@ -1,0 +1,63 @@
+matter_id,matter_number,client_id,matter_name,work_type_code,governing_law_code,firm_sector_code,market_code,practice_group,office,matter_partner_id,matter_partner,opened_on,closed_on,status,fee_estimate_gbp
+M0001,CL001-001,CL001,Gas-fired plant life extension - EPC contract,wkt-dev-2,GB-EAW,FS01,,Projects & Construction,London,FE001,Amelia Hart,2024-06-10,2025-04-30,Closed,
+M0002,CL001-002,CL001,Energy regulator licence compliance review,wkt-grc-2,GB-EAW,FS01,,Regulatory,London,FE006,Sophie Turner,2025-09-01,2026-02-27,Closed,
+M0003,CL001-003,CL001,Network outage claim - High Court litigation,wkt-dsp-2,GB-EAW,FS01,,Disputes & Investigations,London,FE003,Priya Nair,2025-11-03,,Open,
+M0004,CL002-001,CL002,Acquisition of Ardmore Hill onshore wind farm,wkt-tra-1,GB-SCT,FS01,MK06,Corporate & Commercial,Edinburgh,FE025,Rory Sinclair,2024-07-15,2025-02-28,Closed,200000.0
+M0005,CL002-002,CL002,Kessock Bank offshore wind - project finance,wkt-fin-5,GB-SCT,FS01,MK06,Banking & Finance,Glasgow,FE024,Fiona MacLeod,2025-10-06,,Open,180000.0
+M0006,CL002-003,CL002,Acquisition of Corran Ridge wind portfolio,wkt-tra-1,GB-SCT,FS01,MK06,Corporate & Commercial,Edinburgh,FE025,Rory Sinclair,2025-05-12,2025-12-19,Closed,250000.0
+M0007,CL002-004,CL002,Grid connection agreement advice,wkt-tra-2,GB-SCT,FS01,MK06,Corporate & Commercial,Glasgow,FE024,Fiona MacLeod,2026-03-02,2026-05-29,Closed,
+M0008,CL003-001,CL003,Leveraged finance - acquisition facility,wkt-fin-1,GB-EAW,FS04,,Banking & Finance,London,FE002,James Whitfield,2024-09-02,2025-03-28,Closed,
+M0009,CL003-002,CL003,Renewables portfolio refinancing,wkt-fin-1,GB-EAW,FS04,MK06,Banking & Finance,London,FE002,James Whitfield,2025-06-16,2026-01-30,Closed,
+M0010,CL003-003,CL003,Consumer credit regulatory review,wkt-grc-2,GB-EAW,FS04,,Regulatory,London,FE006,Sophie Turner,2026-04-13,,Open,
+M0011,CL003-004,CL003,Mortgage book sale - due diligence,wkt-fin-8,GB-EAW,FS04,,Banking & Finance,London,FE002,James Whitfield,2026-06-01,,Open,
+M0012,CL004-001,CL004,Professional indemnity coverage dispute,wkt-dsp-2,GB-EAW,FS04,,Disputes & Investigations,London,FE003,Priya Nair,2024-10-07,2025-09-26,Closed,
+M0013,CL004-002,CL004,Insurance business transfer scheme,wkt-tra-1,GB-EAW,FS04,,Corporate & Commercial,London,FE004,Hannah Okafor,2025-07-01,,Open,250000.0
+M0014,CL004-003,CL004,Claims handling outsourcing agreement,wkt-tra-2,GB-EAW,FS04,,Corporate & Commercial,London,FE005,Grace Lin,2026-02-02,2026-06-30,Closed,
+M0015,CL005-001,CL005,Licensing of oncology compound,wkt-tra-2,GB-EAW,FS06,,Corporate & Commercial,London,FE004,Hannah Okafor,2024-11-04,2025-05-30,Closed,
+M0016,CL005-002,CL005,Medicines regulator inspection response,wkt-ivp-4,GB-EAW,FS06,,Disputes & Investigations,London,FE006,Sophie Turner,2025-08-04,2026-01-16,Closed,
+M0017,CL005-003,CL005,Acquisition of Irish manufacturing site,wkt-tra-1,IE,FS06,MK03,Corporate & Commercial,Dublin,FE030,Ciaran Byrne,2026-05-05,,Open,150000.0
+M0018,CL006-001,CL006,Clinical negligence claims - panel work,wkt-dsp-2,GB-EAW,FS06,,Disputes & Investigations,Birmingham,FE018,Daniel Price,2024-05-13,2025-04-30,Closed,
+M0019,CL006-002,CL006,Estates strategy - hospital redevelopment,wkt-dev-1,GB-EAW,FS08,,Projects & Construction,London,FE001,Amelia Hart,2025-09-15,,Open,160000.0
+M0020,CL007-001,CL007,SaaS master services agreement - EMEA rollout,wkt-tra-2,GB-EAW,FS05,,Corporate & Commercial,London,FE005,Grace Lin,2024-08-05,2024-12-20,Closed,
+M0021,CL007-002,CL007,Acquisition of UK analytics start-up,wkt-tra-1,GB-EAW,FS05,,Corporate & Commercial,London,FE005,Grace Lin,2025-03-03,2025-08-29,Closed,150000.0
+M0022,CL007-003,CL007,Data breach incident response,wkt-ivp-1,GB-EAW,FS05,,Disputes & Investigations,London,FE003,Priya Nair,2026-09-07,,Open,
+M0023,CL008-001,CL008,Spectrum licence regulatory advice,wkt-grc-2,IE,FS05,MK03,Regulatory,Dublin,FE030,Ciaran Byrne,2025-01-13,2025-06-27,Closed,
+M0024,CL008-002,CL008,Tower portfolio sale,wkt-tra-1,IE,FS05,MK03,Corporate & Commercial,Dublin,FE030,Ciaran Byrne,2026-01-12,,Open,220000.0
+M0025,CL009-001,CL009,Adjudication - Riverside Tower final account,wkt-dsp-4,GB-EAW,FS02,,Disputes & Investigations,Manchester,FE016,Owen Davies,2026-07-06,,Open,60000.0
+M0026,CL009-002,CL009,Adjudication - Northgate school delay claim,wkt-dsp-4,GB-EAW,FS02,,Disputes & Investigations,Manchester,FE016,Owen Davies,2024-09-16,2024-12-13,Closed,
+M0027,CL009-003,CL009,Design and build contract - logistics hub,wkt-tra-2,GB-EAW,FS02,,Corporate & Commercial,Manchester,FE016,Owen Davies,2025-02-03,2025-05-30,Closed,
+M0028,CL009-004,CL009,Adjudication - Harbour Road retaining wall,wkt-dsp-4,GB-EAW,FS02,,Disputes & Investigations,Manchester,FE016,Owen Davies,2025-06-02,2025-08-29,Closed,
+M0029,CL009-005,CL009,Adjudication enforcement - court proceedings,wkt-dsp-5,GB-EAW,FS02,,Disputes & Investigations,Manchester,FE016,Owen Davies,2025-09-08,2025-12-12,Closed,
+M0030,CL010-001,CL010,Store portfolio lease regears,wkt-tra-2,GB-EAW,FS07,,Corporate & Commercial,London,FE006,Sophie Turner,2024-06-03,2025-03-31,Closed,
+M0031,CL010-002,CL010,Consumer law compliance - pricing practices,wkt-grc-3,GB-EAW,FS07,,Regulatory,London,FE006,Sophie Turner,2025-10-13,2026-03-27,Closed,
+M0032,CL010-003,CL010,Supplier dispute - arbitration,wkt-dsp-3,GB-EAW,FS07,,Disputes & Investigations,London,FE003,Priya Nair,2026-03-09,,Open,180000.0
+M0033,CL011-001,CL011,Distribution agreements refresh,wkt-tra-2,GB-EAW,FS07,,Corporate & Commercial,Leeds,FE019,Megan Hughes,2025-04-07,2025-07-25,Closed,
+M0034,CL011-002,CL011,Customs and sanctions investigation,wkt-ivp-4,GB-EAW,FS99,,Disputes & Investigations,Leeds,FE019,Megan Hughes,2026-01-19,,Open,
+M0035,CL012-001,CL012,Sale of distillery business,wkt-tra-1,GB-SCT,FS07,MK01,Corporate & Commercial,Edinburgh,FE025,Rory Sinclair,2024-11-11,2025-06-27,Closed,190000.0
+M0036,CL012-002,CL012,Bonded warehouse lease,wkt-tra-2,GB-SCT,FS03,MK01,Corporate & Commercial,Edinburgh,FE025,Rory Sinclair,2025-09-22,2025-12-19,Closed,
+M0037,CL013-001,CL013,Hotel management agreements - UK portfolio,wkt-tra-2,GB-EAW,FS10,,Corporate & Commercial,Manchester,FE017,Chloe Bennett,2024-07-01,2025-01-31,Closed,
+M0038,CL013-002,CL013,Acquisition of Highland lodge resort,wkt-tra-1,GB-SCT,FS10,MK01,Corporate & Commercial,Edinburgh,FE025,Rory Sinclair,2025-11-10,2026-06-26,Closed,
+M0039,CL014-001,CL014,Hotel portfolio refinancing,wkt-fin-1,GB-EAW,FS07,,Banking & Finance,London,FE002,James Whitfield,2025-02-17,2025-07-31,Closed,
+M0040,CL014-002,CL014,Hotel operations restructuring programme,wkt-enb-7,GB-EAW,FS10,,Corporate & Commercial,Birmingham,FE018,Daniel Price,2026-02-09,2026-05-29,Closed,
+M0041,CL015-001,CL015,Aircraft lease restructuring,wkt-fin-5,GB-EAW,FS11,,Banking & Finance,London,FE002,James Whitfield,2024-05-20,2024-11-29,Closed,
+M0042,CL015-002,CL015,Passenger compensation group litigation,wkt-dsp-2,GB-EAW,FS02,,Disputes & Investigations,London,FE003,Priya Nair,2025-09-01,,Open,
+M0043,CL016-001,CL016,Courier network outsourcing,wkt-tra-2,GB-EAW,FS11,,Corporate & Commercial,Birmingham,FE018,Daniel Price,2024-08-12,2025-01-24,Closed,
+M0044,CL016-002,CL016,Worker status tribunal claims,wkt-dsp-2,GB-EAW,FS99,,Disputes & Investigations,Birmingham,FE018,Daniel Price,2025-05-19,2026-04-24,Closed,
+M0045,CL017-001,CL017,Product recall - e-bike batteries,wkt-ivp-1,GB-EAW,FS09,,Disputes & Investigations,Birmingham,FE018,Daniel Price,2025-03-17,2025-06-13,Closed,
+M0046,CL017-002,CL017,Supply chain financing,wkt-fin-6,GB-EAW,FS09,,Banking & Finance,London,FE002,James Whitfield,2026-08-03,,Open,
+M0047,CL018-001,CL018,University merger - governance,wkt-grc-4,GB-EAW,FS08,,Regulatory,London,FE006,Sophie Turner,2025-01-06,2025-10-31,Closed,
+M0048,CL018-002,CL018,Student accommodation PPP,wkt-fin-5,GB-EAW,FS03,,Banking & Finance,London,FE001,Amelia Hart,2026-04-20,,Open,
+M0049,CL019-001,CL019,Water treatment works - design and build contract,wkt-dev-1,GB-SCT,FS02,MK01,Projects & Construction,Glasgow,FE024,Fiona MacLeod,2024-10-14,2025-09-30,Closed,
+M0050,CL019-002,CL019,Drought orders - regulatory advice,wkt-grc-2,GB-SCT,FS02,MK01,Regulatory,Glasgow,FE024,Fiona MacLeod,2026-06-15,,Open,
+M0051,CL020-001,CL020,Regeneration scheme - development agreement,wkt-dev-1,GB-EAW,FS08,MK10,Projects & Construction,Leeds,FE019,Megan Hughes,2025-04-14,,Open,240000.0
+M0052,CL020-002,CL020,Judicial review defence - planning decision,wkt-dsp-2,GB-EAW,FS08,MK10,Disputes & Investigations,London,FE003,Priya Nair,2026-01-26,2026-07-31,Closed,
+M0053,CL021-001,CL021,Hyperscale data centre - land and power,wkt-dev-1,GB-EAW,FS05,MK11,Projects & Construction,London,FE001,Amelia Hart,2025-07-07,,Open,
+M0054,CL021-002,CL021,Data centre colocation contracts,wkt-tra-2,GB-EAW,FS03,MK11,Corporate & Commercial,London,FE005,Grace Lin,2024-12-02,2025-04-25,Closed,
+M0055,CL022-001,CL022,Franchise agreements - UK rollout,wkt-enb-2,GB-EAW,FS07,,Corporate & Commercial,Manchester,FE017,Chloe Bennett,2025-05-06,2025-09-12,Closed,
+M0056,CL023-001,CL023,Fund formation - Infrastructure Fund II,wkt-fin-7,GB-EAW,FS04,MK08,Banking & Finance,London,FE002,James Whitfield,2025-03-10,2025-11-28,Closed,
+M0057,CL023-002,CL023,Co-investment - Scottish wind portfolio,wkt-tra-1,GB-SCT,FS04,MK08,Corporate & Commercial,Edinburgh,FE025,Rory Sinclair,2026-06-08,,Open,
+M0058,CL024-001,CL024,Desalination plant - EPC and O&M contracts,wkt-dev-1,AE,FS02,MK04,Projects & Construction,Dubai,FE032,Zara Ahmed,2024-09-23,2025-10-31,Closed,
+M0059,CL024-002,CL024,Arbitration - desalination performance dispute,wkt-dsp-3,AE,FS02,MK04,Disputes & Investigations,Dubai,FE032,Zara Ahmed,2026-02-16,,Open,
+M0060,CL025-001,CL025,Warehouse portfolio acquisition - Singapore,wkt-tra-1,SG,FS02,MK05,Corporate & Commercial,Singapore,FE034,Kenji Watanabe,2025-08-11,2026-03-27,Closed,
+M0061,CL026-001,CL026,Film production financing,wkt-fin-1,GB-EAW,FS05,,Banking & Finance,London,FE002,James Whitfield,2025-01-20,2025-05-30,Closed,
+M0062,CL026-002,CL026,Studio expansion - planning and construction,wkt-dev-2,GB-EAW,FS03,,Projects & Construction,London,FE001,Amelia Hart,2026-05-18,,Open,

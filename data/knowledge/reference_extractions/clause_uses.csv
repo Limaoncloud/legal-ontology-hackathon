@@ -1,0 +1,23 @@
+clause_use_id,matter_id,clause_id,document_id,agreed_position,negotiation_note
+CU001,M0001,PC-CIL-EW-F,KH-CO-001,Fallback,Contractor accepted general change in law above the threshold.
+CU002,M0001,PC-LD-EW-S,KH-CO-001,Standard,Standard delay LDs agreed without negotiation.
+CU003,M0004,PC-WAR-SC-F,KH-CO-002,Fallback,Seller resisted the standard 25% cap; settled at 40% with W&I cover for title.
+CU004,M0004,PC-GRID-SC-S,KH-CO-002,Standard,18-month long-stop accepted.
+CU005,M0006,PC-WAR-SC-S,KH-CO-003,Standard,Standard warranty package accepted by the seller.
+CU006,M0006,PC-GRID-SC-F,KH-CO-003,Fallback,Long-stop extended to 24 months plus 6 after the grid offer variation.
+CU007,M0009,PC-STEP-EW-S,KH-CO-004,Standard,Lenders' standard step-in package agreed.
+CU008,M0021,PC-WAR-EW-F,KH-CO-006,Fallback,Buyer's warranty cap moved from 30% to 50% to close the deal.
+CU009,M0021,PC-DP-EW-S,KH-CO-006,Standard,Standard processor terms agreed for the transitional services agreement.
+CU010,M0027,PC-LD-EW-F,KH-CO-008,Fallback,Employer accepted 1% per week capped at 15%.
+CU011,M0027,PC-LOL-EW-S,KH-CO-008,Standard,Standard liability cap accepted.
+CU012,M0027,PC-FM-EW-F,KH-CO-008,Fallback,Open force majeure list including grid failure.
+CU013,M0035,PC-WAR-SC-F,KH-CO-010,Fallback,Business warranties capped at 40%; specific indemnity for duty liabilities.
+CU014,M0035,PC-LOL-SC-S,KH-CO-010,Standard,Standard cap in the transitional supply agreement.
+CU015,M0038,PC-WAR-SC-S,KH-CO-011,Standard,Standard warranty limitations accepted.
+CU016,M0041,PC-STEP-EW-F,KH-CO-012,Fallback,Lessors accepted a 90-day step-in period.
+CU017,M0049,PC-LOL-SC-F,KH-CO-014,Fallback,Contractor accepted a 125% cap.
+CU018,M0049,PC-CIL-EW-S,KH-CO-014,Standard,Discriminatory change in law only.
+CU019,M0058,PC-LD-EW-W,KH-CO-016,Walk-away,Employer pushed for 25% LDs; we held at 20%.
+CU020,M0058,PC-CIL-EW-F,KH-CO-016,Fallback,General change in law above the threshold.
+CU021,M0058,PC-FM-EW-S,KH-CO-016,Standard,Closed list accepted.
+CU022,M0060,PC-WAR-EW-S,KH-CO-017,Standard,Standard warranty package under an English-law SPA with Singapore assets.

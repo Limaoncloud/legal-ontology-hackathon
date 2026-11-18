@@ -1,0 +1,12 @@
+market_code,market_name,description,market_kind
+MK01,Scotland,Matters run from or governed by Scotland.,Place
+MK02,Northern Ireland,Matters run from or governed by Northern Ireland.,Place
+MK03,Ireland,Matters for the Irish market.,Place
+MK04,Middle East,Gulf and wider Middle East matters.,Place
+MK05,Asia Pacific,Matters for Asia-Pacific clients and assets.,Place
+MK06,Renewables,Renewable power and energy transition work across all practices.,Sector
+MK07,Real Estate Funds,Real estate investment funds and their portfolios.,Sector
+MK08,Private Capital,"Private equity, infrastructure and credit fund sponsors.",Client segment
+MK09,UK Regions,Clients and matters outside London.,Place
+MK10,Public Sector,Government and public bodies (duplicates the Public Sector & Education firm sector).,Sector
+MK11,Data Centres,"Cross-sector theme spanning technology, real estate and power.",Theme

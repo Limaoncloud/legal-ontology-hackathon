@@ -1,0 +1,35 @@
+mapping_id,firm_sector_code,noslegal_sector_code,match_type,is_primary,confidence,status,rationale,proposed_by,reviewed_by,reviewed_on
+SM001,FS01,sec-ens,Includes,True,0.95,Approved,"Power generation, renewables and energy trading sit in NOSLegal Energy supply.",Knowledge team,Knowledge team and BD,2026-09-30
+SM002,FS01,sec-nar,Includes,False,0.9,Approved,Oil and gas production and mining sit in NOSLegal Natural resources.,Knowledge team,Knowledge team and BD,2026-09-30
+SM003,FS02,sec-csn-2,Includes,True,0.9,Approved,Civil engineering and major infrastructure projects.,Knowledge team,Knowledge team and BD,2026-09-30
+SM004,FS02,sec-wtw,Includes,False,0.9,Approved,Water and waste infrastructure.,Knowledge team,Knowledge team and BD,2026-09-30
+SM005,FS02,sec-trs,Includes,False,0.85,Approved,Transport and logistics moved into this firm sector from 1 May 2025.,Knowledge team,Knowledge team and BD,2026-09-30
+SM006,FS02,sec-csn-1,Overlaps,False,0.6,Approved,Building construction is split with Real Estate depending on the client.,Knowledge team,Knowledge team and BD,2026-09-30
+SM007,FS03,sec-res,Exact,True,0.95,Approved,Same scope as NOSLegal Real estate.,Knowledge team,Knowledge team and BD,2026-09-30
+SM008,FS03,sec-csn-1,Overlaps,False,0.6,Approved,Property development work overlaps with Building.,Knowledge team,Knowledge team and BD,2026-09-30
+SM009,FS04,sec-fsv,Exact,True,0.95,Approved,Same scope as NOSLegal Financial services.,Knowledge team,Knowledge team and BD,2026-09-30
+SM010,FS05,sec-ins-1,Includes,True,0.9,Approved,"Software, data and computing infrastructure.",Knowledge team,Knowledge team and BD,2026-09-30
+SM011,FS05,sec-ins-2,Includes,False,0.85,Approved,Video and computer games.,Knowledge team,Knowledge team and BD,2026-09-30
+SM012,FS05,sec-ins-3,Includes,False,0.85,Approved,"Film, TV and video.",Knowledge team,Knowledge team and BD,2026-09-30
+SM013,FS05,sec-ins-4,Includes,False,0.85,Approved,Music and audio.,Knowledge team,Knowledge team and BD,2026-09-30
+SM014,FS05,sec-ins-6,Includes,False,0.9,Approved,Telecoms.,Knowledge team,Knowledge team and BD,2026-09-30
+SM015,FS06,sec-mfg-5,Includes,True,0.9,Approved,Pharmaceutical and biotech manufacturing.,Knowledge team,Knowledge team and BD,2026-09-30
+SM016,FS06,sec-cre-1,Includes,False,0.85,Approved,Healthcare providers.,Knowledge team,Knowledge team and BD,2026-09-30
+SM017,FS06,sec-cre-2,Includes,False,0.8,Approved,Social care providers.,Knowledge team,Knowledge team and BD,2026-09-30
+SM018,FS07,sec-rwt,Includes,True,0.9,Approved,Retail and wholesale.,Knowledge team,Knowledge team and BD,2026-09-30
+SM019,FS07,sec-mfg-1,Includes,False,0.8,Approved,Food and drink brands.,Knowledge team,Knowledge team and BD,2026-09-30
+SM020,FS07,sec-mfg-3,Includes,False,0.75,Approved,Fashion brands.,Knowledge team,Knowledge team and BD,2026-09-30
+SM021,FS07,sec-hos,Overlaps,False,0.6,Approved,Hospitality brands; hotels are also claimed by Sport & Leisure.,Knowledge team,Knowledge team and BD,2026-09-30
+SM022,FS08,sec-pub,Includes,True,0.9,Approved,Central and local government and charities.,Knowledge team,Knowledge team and BD,2026-09-30
+SM023,FS08,sec-edu,Includes,False,0.9,Approved,Universities and schools.,Knowledge team,Knowledge team and BD,2026-09-30
+SM024,FS08,sec-cre-1,Overlaps,False,0.5,Proposed,NHS bodies are healthcare providers; overlaps with Life Sciences & Healthcare.,Knowledge team,,
+SM025,FS09,sec-mfg-4,Includes,False,0.8,Approved,Chemicals.,Knowledge team,Knowledge team and BD,2026-09-30
+SM026,FS09,sec-mfg-6,Includes,False,0.8,Approved,Electronics.,Knowledge team,Knowledge team and BD,2026-09-30
+SM027,FS09,sec-mfg-7,Includes,False,0.8,Approved,Machinery.,Knowledge team,Knowledge team and BD,2026-09-30
+SM028,FS09,sec-mfg-8,Includes,True,0.85,Approved,"Vehicles other than cars, including aerospace and cycles.",Knowledge team,Knowledge team and BD,2026-09-30
+SM029,FS09,sec-mfg-9,Includes,False,0.85,Approved,Automotive.,Knowledge team,Knowledge team and BD,2026-09-30
+SM030,FS10,sec-ins-7,Includes,True,0.9,Approved,"Sports bodies, clubs and events.",Knowledge team,Knowledge team and BD,2026-09-30
+SM031,FS10,sec-ins-8,Includes,False,0.85,Approved,Gambling.,Knowledge team,Knowledge team and BD,2026-09-30
+SM032,FS10,sec-hos-1,Overlaps,False,0.6,Approved,Hotels and resorts; also claimed by Consumer & Retail.,Knowledge team,Knowledge team and BD,2026-09-30
+SM033,FS10,sec-ins-5,Includes,False,0.5,Proposed,Arts and culture venues; not yet agreed with BD.,Knowledge team,,
+SM034,FS11,sec-trs,Exact,True,0.9,Approved,Legacy sector; same scope as NOSLegal Transportation and storage.,Knowledge team,Knowledge team and BD,2026-09-30

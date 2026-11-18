@@ -1,0 +1,39 @@
+lesson_id,matter_id,document_id,lesson_category,lesson_text
+LL001,M0001,KH-CO-001,Scoping,Agree the outage window with the client operations team before drafting; it drove three re-drafts.
+LL002,M0001,KH-CO-001,Staffing,A senior associate with EPC experience could have run day-to-day work instead of the partner.
+LL003,M0004,KH-CO-002,Scoping,Grid connection and title due diligence consumed about 30% of the hours; scope it explicitly in the fee estimate.
+LL004,M0004,KH-CO-002,Staffing,Involve a Scots property specialist from day one to deal with servitudes and access rights.
+LL005,M0004,KH-CO-002,Fees,The capped fee was almost fully used; flag at 80% next time and agree a scope change earlier.
+LL006,M0006,KH-CO-003,Risk,Build long-stop flexibility into the SPA from the first draft for any project awaiting a grid offer variation.
+LL007,M0006,KH-CO-003,Process,A shared diligence tracker with the client's technical adviser removed duplicate requests.
+LL008,M0006,KH-CO-003,Fees,Hours exceeded the original estimate; the cap held because the variation was treated as a change in scope.
+LL009,M0009,KH-CO-004,Process,Start hedging novations in week one; counterparties took six weeks to sign.
+LL010,M0009,KH-CO-004,Staffing,A banking associate in Glasgow covered the Scottish security package efficiently.
+LL011,M0012,KH-CO-005,Fees,Disclosure accounted for 40% of the time; use technology-assisted review earlier.
+LL012,M0012,KH-CO-005,Process,An early neutral evaluation would have shortened the dispute.
+LL013,M0021,KH-CO-006,Fees,Time exceeded the cap; the excess was written off. Use the fee cap precedent with listed assumptions.
+LL014,M0021,KH-CO-006,Scoping,Data room was poorly organised; build a data room review phase into the scope.
+LL015,M0021,KH-CO-006,Staffing,Too many associates rotated through the deal; keep a core team of three.
+LL016,M0026,KH-CO-007,Process,Instruct the delay expert before the notice of adjudication; the 28-day timetable left four days for the reply.
+LL017,M0026,KH-CO-007,Staffing,A trainee managing the bundle saved partner time.
+LL018,M0027,KH-CO-008,Scoping,Logistics hub contracts need early input on the employer's operational requirements.
+LL019,M0028,KH-CO-009,Process,Front-load expert instruction; jurisdiction challenges should be anticipated in the referral.
+LL020,M0028,KH-CO-009,Fees,Adjudications of this size consistently need 200 to 260 hours; price accordingly.
+LL021,M0035,KH-CO-010,Scoping,Excise duty and bonded warehouse diligence needs a specialist from the start.
+LL022,M0035,KH-CO-010,Fees,The cap was sufficient because the buyer's diligence questions were batched weekly.
+LL023,M0038,KH-CO-011,Scoping,Rural land titles and sporting rights required more Scots property time than estimated.
+LL024,M0038,KH-CO-011,Process,Use the same Scots property team as for the wind farm acquisitions; the land issues are similar.
+LL025,M0041,KH-CO-012,Process,Run lessor negotiations in parallel with a single term sheet.
+LL026,M0041,KH-CO-012,Staffing,Aviation finance experience was essential; avoid generalist staffing.
+LL027,M0047,KH-CO-013,Process,Map each university's delegated authorities early.
+LL028,M0047,KH-CO-013,Scoping,Charity regulator engagement added two months.
+LL029,M0049,KH-CO-014,Process,Scottish procurement rules required a standstill period; plan for it in the timetable.
+LL030,M0049,KH-CO-014,Staffing,Construction associates in Glasgow handled most of the drafting at regional rates.
+LL031,M0056,KH-CO-015,Process,Side letter negotiations with 14 investors were the longest workstream; use a most-favoured-nation matrix.
+LL032,M0056,KH-CO-015,Fees,Quarterly billing worked well with the sponsor's reporting cycle.
+LL033,M0058,KH-CO-016,Risk,Local law advice on the UAE construction code was needed early.
+LL034,M0058,KH-CO-016,Staffing,The Dubai team ran the project with London support only for financing interfaces.
+LL035,M0060,KH-CO-017,Process,Coordinate Singapore land authority consents early.
+LL036,M0060,KH-CO-017,Scoping,Cross-border structuring advice should be a separate phase.
+LL037,M0052,KH-CO-018,Process,Early pre-action protocol response narrowed the grounds.
+LL038,M0052,KH-CO-018,Fees,Blended rate was below cost for partner-heavy hearings; review the blended rate for litigation.

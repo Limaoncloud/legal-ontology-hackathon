@@ -1,0 +1,36 @@
+fee_earner_id,name,grade,office,practice_group,standard_rate_gbp,cost_rate_gbp
+FE001,Amelia Hart,Partner,London,Projects & Construction,695,264.0
+FE002,James Whitfield,Partner,London,Banking & Finance,695,264.0
+FE003,Priya Nair,Partner,London,Disputes & Investigations,695,264.0
+FE004,Hannah Okafor,Partner,London,Corporate & Commercial,695,264.0
+FE005,Grace Lin,Partner,London,Corporate & Commercial,695,264.0
+FE006,Sophie Turner,Partner,London,Regulatory,695,264.0
+FE007,Marcus Bell,Legal Director,London,Disputes & Investigations,560,252.0
+FE008,Leah Fischer,Legal Director,London,Banking & Finance,560,252.0
+FE009,Tom Ashworth,Senior Associate,London,Corporate & Commercial,480,216.0
+FE010,Nadia Rossi,Senior Associate,London,Projects & Construction,480,216.0
+FE011,Ben Carter,Associate,London,Disputes & Investigations,375,169.0
+FE012,Ella Moore,Associate,London,Corporate & Commercial,375,169.0
+FE013,Sam Patel,Associate,London,Banking & Finance,375,169.0
+FE014,Ruby Clarke,Trainee,London,Corporate & Commercial,195,88.0
+FE015,Josh Evans,Paralegal,London,Disputes & Investigations,165,74.0
+FE016,Owen Davies,Partner,Manchester,Projects & Construction,545,207.0
+FE017,Chloe Bennett,Partner,Manchester,Corporate & Commercial,545,207.0
+FE018,Daniel Price,Partner,Birmingham,Disputes & Investigations,545,207.0
+FE019,Megan Hughes,Partner,Leeds,Corporate & Commercial,545,207.0
+FE020,Aisha Rahman,Senior Associate,Birmingham,Corporate & Commercial,380,171.0
+FE021,Luke Barnes,Associate,Manchester,Projects & Construction,295,133.0
+FE022,Holly Walsh,Associate,Leeds,Disputes & Investigations,295,133.0
+FE023,Ryan Shaw,Trainee,Birmingham,Disputes & Investigations,160,72.0
+FE024,Fiona MacLeod,Partner,Glasgow,Projects & Construction,545,207.0
+FE025,Rory Sinclair,Partner,Edinburgh,Corporate & Commercial,545,207.0
+FE026,Isla Campbell,Legal Director,Glasgow,Banking & Finance,445,200.0
+FE027,Ewan Fraser,Senior Associate,Edinburgh,Corporate & Commercial,380,171.0
+FE028,Kirsty Duncan,Associate,Glasgow,Projects & Construction,295,133.0
+FE029,Calum Reid,Trainee,Edinburgh,Corporate & Commercial,160,72.0
+FE030,Ciaran Byrne,Partner,Dublin,Corporate & Commercial,545,207.0
+FE031,Aoife Kelly,Associate,Dublin,Corporate & Commercial,295,133.0
+FE032,Zara Ahmed,Partner,Dubai,Projects & Construction,695,264.0
+FE033,Omar Haddad,Senior Associate,Dubai,Disputes & Investigations,480,216.0
+FE034,Kenji Watanabe,Partner,Singapore,Corporate & Commercial,695,264.0
+FE035,Mei Tan,Associate,Singapore,Corporate & Commercial,375,169.0
