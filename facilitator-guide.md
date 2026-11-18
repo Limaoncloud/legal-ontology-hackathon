@@ -1,0 +1,104 @@
+# Facilitator guide - Legal ontology hackathon
+
+## Goal
+
+Show a law firm's data team, and the knowledge team through them, that an ontology built on the open-source NOSLegal taxonomy can join SharePoint know-how with time recording and billing data, and that the result gives better answers from agents. The customer's head of data asked for activities that people can do independently, in a legal context with examples of matter records, without trying to cover the whole model.
+
+## Agenda (virtual, Teams)
+
+| Time | Session | Suggested lead |
+|---|---|---|
+| 10:00 | Welcome, objectives and the "knowledge and data silos" problem | Li Ma |
+| 10:15 | Ontology fundamentals and best practices (see outline below) | Li Ma, Ines Lantero Oraa |
+| 10:55 | Break | |
+| 11:05 | End-to-end demo on the reference workspace | David Pizzi |
+| 11:50 | Challenge briefing, environment check, pick a challenge | Terry Pollard, Bex Netteryd |
+| 12:15 | Lunch | |
+| 13:00 | Hack: independent work, coaches in breakout rooms plus a drop-in chat | All |
+| 15:15 | Show and tell, 5 minutes each | Participants |
+| 15:45 | Wrap-up: value, next steps, feedback | Li Ma |
+| 16:00 | Close | |
+
+Suggested coaches: Challenge 1 Ines, Challenge 2 David, Challenge 3 Terry, Challenge 4 David, environment and capacity Bex.
+
+## Morning session outline: ontology fundamentals and best practices (40 minutes)
+
+1. The problem in the firm's own words: matters and time recording are structured; know-how (terms of engagement, precedent clauses, past experience) sits with the knowledge team; sectors and markets are used interchangeably.
+2. Semantic model, ontology and knowledge graph: what each is for. The ontology is the business meaning; the Lakehouses still execute the queries.
+3. Fabric IQ ontology building blocks: entity types, properties and keys, relationship types, data bindings, business rules, synonyms, resource links, metrics from semantic models.
+4. Ten practices the hackathon demonstrates:
+   1. Start from business questions, not tables.
+   2. Reuse an open standard (NOSLegal) for shared concepts; map to it rather than renaming it.
+   3. Keep the firm's own pick-lists as their own entity types, joined by a governed crosswalk with match type, status and reviewer.
+   4. Model hierarchies as relationships (sub-sector to sector, jurisdiction to country).
+   5. Materialise rules that are hard for agents (which terms apply to a matter) as relationships; write the rest as natural-language rules.
+   6. Describe every concept and add the words people actually use as synonyms (ToE, WIP, matter market).
+   7. Treat extracted values as evidence with a source document and a review status.
+   8. Separate balances from flows (WIP versus fees billed) and say so in descriptions and rules.
+   9. Bind to governed tables in OneLake and keep the ontology thin.
+   10. Measure with an evaluation set before and after every change.
+5. Which agent when: ontology agent, Fabric data agent, operations agent, Foundry IQ, Copilot Studio, MCP.
+
+## Demo storyline (45 minutes, reference workspace)
+
+1. SharePoint know-how libraries appear in OneLake through a shortcut; open one engagement letter.
+2. Notebook 02 (pre-run): `ai.extract` reads the letters; show the accuracy table and one quote check.
+3. The full ontology canvas (`contoso-legal-full.rdf`, pre-bound): NOSLegal sectors, places and work types in the middle, finance on one side, know-how on the other.
+4. Ontology agent in Plan mode: Q301 (similar matters for a Scots law renewables acquisition).
+5. Data agent without rules, then with rules: Q201 (fee cap exposure) and Q101 (fees by primary sector).
+6. The evaluation table from notebook 04 (pre-run) showing accuracy by configuration.
+
+## Preparation timeline
+
+| By | Action | Owner (suggested) |
+|---|---|---|
+| Fri 20 Nov | Review the new repo; invite the v-team as collaborators; agree branch and review rules | Li, David |
+| Mon 23 Nov (v-team call) | Agree scenario and challenges; decide the environment (below); confirm attendees and capacity | v-team |
+| Fri 27 Nov | Build the reference workspace end to end: notebooks 01-03, full ontology bound, rules, three agents, baseline evaluation, screenshots | David, Ines |
+| Mon 30 Nov (v-team call) | Timed dry run of each challenge by someone who did not build it; fix issues | v-team |
+| Wed 2 Dec | Send joining instructions and a one-page pre-read to the customer; confirm access | Li |
+| Fri 4 Dec | Provision participant workspaces and run notebook 01 in each (checkpoint 0); test the SharePoint shortcut in the target tenant | Bex |
+| Mon 7 Dec | Final capacity and tenant-setting check; open each agent once to warm it up | Bex, David |
+| Tue 8 Dec | Run the hackathon | All |
+| 9-11 Dec | Write-up, feedback survey and follow-up actions with the customer sponsor | Li, Ines |
+
+## Decision needed: where to run it
+
+| Option | For | Against |
+|---|---|---|
+| Customer's tenant | Realistic: their SharePoint, security and capacity; shows the path to production | Their Fabric admin must enable ontology, data agent, Copilot/AI and possibly cross-geo settings, and provide capacity, before 4 December |
+| Microsoft-provided environment with guest access | Quick to set up and fully under our control | Less realistic; guest access and MFA can eat into the morning |
+
+All data is synthetic, so either option is acceptable from a data-handling point of view.
+
+## Capacity and settings checklist
+
+* Capacity assigned to every participant workspace; size for 6 to 8 concurrent users running notebooks, AI functions and data agents.
+* Tenant settings: users can create Fabric items, ontology (preview) items and data agents; Copilot and Azure OpenAI features enabled; cross-geo processing and storage for AI if the capacity region requires it.
+* Lakehouses created with schemas enabled.
+* Evaluation SDK can be installed in notebooks (`fabric-data-agent-sdk`).
+* Optional: Azure AI Search with role-based access for the Challenge 3 stretch.
+
+## Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Preview features change before the day | Dry run on 30 November and again on 7 December; keep screenshots current |
+| Binding many entities takes too long | Challenge slices of 7 to 9 entity types; `bindings.md` lists every key and mapping |
+| Extraction takes too long or consumes too much capacity | Notebook 01 loads the reviewed answer key, so challenges 2 and 3 do not depend on AI extraction |
+| Agent answers "no data" just after setup | Warm agents up the day before; wait a few minutes and retry |
+| Participants fall behind | Every challenge starts from checkpoint 0 and has its own checkpoint answer |
+| Synthetic data feels artificial | Explain the design choices: the firm, its pick-lists and the stories (capped fees, quarterly billing, legacy sectors) mirror the scoping call |
+
+## Success measures
+
+* Every participant reaches the checkpoint of at least one challenge.
+* At least three hero questions answered correctly per challenge, with the evidence checked against `expected_answers.md`.
+* The evaluation shows the effect of the ontology and of the business rules.
+* The firm names two real use cases and the data and knowledge owners for each.
+
+## Follow-ups to offer the customer sponsor
+
+* Extracting attributes from SharePoint documents in Fabric today: SharePoint shortcut plus AI functions (as in notebook 02), with Document Intelligence as an alternative for scanned documents.
+* Mapping the firm's real sectors and markets to NOSLegal with the notebook 03 approach, reviewed by the knowledge team.
+* A follow-up session with the knowledge team on review workflows for extracted terms.

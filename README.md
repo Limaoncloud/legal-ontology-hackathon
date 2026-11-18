@@ -1,0 +1,77 @@
+# Legal ontology hackathon on Microsoft Fabric
+
+A one-day, hands-on hackathon for law firm data and knowledge teams. Participants use a Microsoft Fabric ontology, built on the open-source [NOSLegal taxonomy](https://www.noslegal.org/resources/the-taxonomy/), to join **unstructured know-how** held in SharePoint (terms of engagement, precedent clauses, practice notes, matter close-out notes) with **structured finance data** (matters, time recording, fees billed, WIP and the financial calendar). The taxonomy supplies the shared business language: **sectors, places, work types and client types**.
+
+> **Built on** [david-pizzi-msft/fabric-ontology-hackathon](https://github.com/david-pizzi-msft/fabric-ontology-hackathon) by David Pizzi, which proved the pattern of extracting ontology entities from legal documents and joining them to business data. This repository extends that pattern into a full law firm scenario with its own data, ontology, notebooks, agents and evaluation.
+
+All firm, client, matter, people and financial data is **synthetic**. The firm is the fictional Contoso Legal LLP; client names are Microsoft fictitious company names or invented.
+
+## The problem it solves
+
+| Silo | Owner | What it holds | What it cannot answer alone |
+|---|---|---|---|
+| Practice management | Data / finance team | Matters, time entries, bills, WIP, financial periods | What did we agree with the client? What did we learn last time? |
+| SharePoint know-how | Knowledge team | Engagement letters, precedent clauses, practice notes, close-out notes | How many hours did it take? Are we over the fee cap? |
+| Firm pick-lists | Both | The firm's own sectors and "matter markets", used interchangeably | How does this compare with an industry-standard classification? |
+
+The ontology connects the three through NOSLegal: one sector language, know-how turned into attributes, and similar past matters found by sector, place and work type.
+
+## The challenges
+
+| Challenge | Goal | Checkpoint |
+|---|---|---|
+| 0. Setup | Load both Lakehouses with notebook `01` | `lh_knowledge.matter_applicable_terms` has 62 rows |
+| 1. One sector language | Map the firm's sectors to NOSLegal and report fees on the open-source definitions | FY26 fees billed for Hotels and accommodation services: £190,662 |
+| 2. Terms of engagement as data | Extract fee caps, discounts, billing frequency, liability caps and governing law from engagement letters with Fabric AI functions | Two open capped-fee matters at or above 90% of cap |
+| 3. Learn from past matters | For a new matter, find similar closed matters with their hours, fees, clause positions and lessons | The two similar Scots law wind farm acquisitions |
+| 4. Prove it | Measure whether the ontology and business rules make a data agent more accurate | Scores for three agent configurations on the question bank |
+
+Participants work independently, each in their own Fabric workspace, and can pick any challenge after setup. Full steps are in [`hackathon-instructions.md`](hackathon-instructions.md).
+
+## Start here
+
+| If you are | Read |
+|---|---|
+| A participant | [`hackathon-instructions.md`](hackathon-instructions.md): setup (Part 0), the common ontology steps and each challenge |
+| A facilitator or coach | [`facilitator-guide.md`](facilitator-guide.md): agenda, morning session outline, demo storyline, preparation timeline, risks |
+| Building the agents | [`agent/agent-instructions.md`](agent/agent-instructions.md) and [`ontology/business-rules.md`](ontology/business-rules.md) |
+| Changing the data | [`tools/README.md`](tools/README.md): every CSV, PDF, answer key, RDF file and notebook is regenerated from `tools/model.py` |
+
+## Repository map
+
+| Path | Contents |
+|---|---|
+| `data/finance` | 26 clients, 62 matters, matter-sector tags, 35 fee earners, 8,895 time entries, 414 bills, 36 financial periods (May-April year), matter x period financials, the firm's 12 sectors and 11 matter markets |
+| `data/knowledge` | Firm-to-NOSLegal sector crosswalk, market maps, SharePoint manifest of 74 know-how documents and `documents/` with the PDFs in four libraries |
+| `data/knowledge/reference_extractions` | Reviewed answer key: engagement terms, precedent clause positions, clause uses and lessons |
+| `data/noslegal-taxonomy/v4` | Place for the published NOSLegal v4.02 CSV files (see the README in that folder) |
+| `ontology` | `contoso-legal-full.rdf` (15 entity types, 33 relationship types), one smaller RDF per challenge, `bindings.md`, `business-rules.md` (rules R1-R10) |
+| `notebooks` | `01_load_lakehouses`, `02_extract_knowhow_ai_functions`, `03_sector_mapping_ai`, `04_evaluate_agents` |
+| `agent` | Agent and data source instructions, example queries |
+| `evaluation` | `question_bank.csv` (19 questions with computed answers), `evaluation_input.csv`, `expected_answers.md` |
+| `tools` | Python generators for all data, documents, answer keys, RDF files and notebooks |
+
+## What you need
+
+* A Microsoft Fabric capacity and one workspace per participant.
+* Fabric tenant settings for ontology (preview) items, data agents, and Copilot and Azure OpenAI-powered features (AI functions). Cross-geo processing may be needed depending on the capacity region.
+* No Azure AI resources: extraction uses Fabric AI functions, which run on the capacity.
+* Optional: a SharePoint site with the four know-how libraries, to show the SharePoint shortcut pattern instead of uploading the PDFs.
+
+## Quick start
+
+1. Add the NOSLegal v4.02 CSV files to `data/noslegal-taxonomy/v4` (see the README there).
+2. Create two Lakehouses with schemas enabled: `lh_knowledge` and `lh_finance`.
+3. Put the PDFs in `lh_knowledge/Files/knowhow` (upload, or a SharePoint shortcut named `knowhow`).
+4. Upload the inputs to `lh_knowledge/Files/workshop/input/` (`taxonomy/`, `finance/`, `knowledge/`, `evaluation/`).
+5. Run `notebooks/01_load_lakehouses` with `lh_knowledge` as the default Lakehouse and check Checkpoint 0.
+6. Pick a challenge in [`hackathon-instructions.md`](hackathon-instructions.md).
+
+## Status
+
+Draft for rehearsal. Data, answer keys and notebook logic were verified locally; the Fabric steps (ontology import and binding, data agents, AI functions, evaluation) need a full run-through in the target tenant. Ontology, data agent, AI function and evaluation features are in preview and can change.
+
+## Credits and licences
+
+* Starter repository and pattern: David Pizzi, [fabric-ontology-hackathon](https://github.com/david-pizzi-msft/fabric-ontology-hackathon).
+* NOSLegal taxonomy v4: [noslegal](https://www.noslegal.org/), Apache 2.0 licence ([github.com/noslegal/taxonomy](https://github.com/noslegal/taxonomy)).
