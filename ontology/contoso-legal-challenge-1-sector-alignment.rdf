@@ -1,0 +1,628 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rdf:RDF xmlns:owl="http://www.w3.org/2002/07/owl#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#" xmlns:skos="http://www.w3.org/2004/02/skos/core#">
+  <owl:Ontology rdf:about="https://example.org/contoso-legal-ontology">
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Contoso Legal ontology hackathon - Challenge 1 - one sector language</rdfs:label>
+  </owl:Ontology>
+  <owl:Class rdf:about="https://example.org/contoso-legal-ontology#Sector">
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Sector</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A NOSLegal v4 sector (facet 5): an area of economic activity, in a two-level hierarchy mapped to the EU NACE scheme. Level 1 is the top-level sector, level 2 the sub-sector.</rdfs:comment>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">industry</skos:altLabel>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NOSLegal sector</skos:altLabel>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">industry sector</skos:altLabel>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Sector#sector_code">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Sector" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">sector_code</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NOSLegal sector code, for example sec-ens-2.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Sector#sector_name">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Sector" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">sector_name</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NOSLegal sector name.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Sector#parent_sector_code">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Sector" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">parent_sector_code</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Code of the broader sector; sec for top-level sectors.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Sector#sector_level">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Sector" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">sector_level</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1 for a top-level sector, 2 for a sub-sector.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#long" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Sector#synonyms">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Sector" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">synonyms</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Alternative names from NOSLegal.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Sector#notes">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Sector" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">notes</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NOSLegal scope notes, inclusions and exclusions.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Sector#nace_code">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Sector" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">nace_code</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Mapped EU NACE section or division.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Sector#nace_name">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Sector" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">nace_name</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Mapped NACE name.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Sector#taxonomy_version">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Sector" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">taxonomy_version</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NOSLegal release, for example 4.02.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://example.org/contoso-legal-ontology#FirmSector">
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">FirmSector</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">An internal business development sector from the firm's matter-opening pick-list. Consolidated and partly overlapping; mapped to NOSLegal through SectorMapping.</rdfs:comment>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">internal sector</skos:altLabel>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">BD sector</skos:altLabel>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">practice sector</skos:altLabel>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">pick-list sector</skos:altLabel>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/FirmSector#firm_sector_code">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FirmSector" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firm_sector_code</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Firm sector code, for example FS02.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/FirmSector#firm_sector_name">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FirmSector" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firm_sector_name</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Firm sector name.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/FirmSector#description">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FirmSector" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">description</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">What the firm sector covers.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/FirmSector#status">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FirmSector" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">status</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Active or Legacy.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/FirmSector#valid_from">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FirmSector" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">valid_from</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Date the sector became available.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/FirmSector#valid_to">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FirmSector" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">valid_to</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Date a legacy sector was retired.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime" />
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://example.org/contoso-legal-ontology#SectorMapping">
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">SectorMapping</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">One row of the crosswalk from a firm sector to a NOSLegal sector, with match type, confidence and review status.</rdfs:comment>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">sector crosswalk</skos:altLabel>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">sector mapping</skos:altLabel>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/SectorMapping#mapping_id">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#SectorMapping" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">mapping_id</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Crosswalk row identifier.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/SectorMapping#firm_sector_code">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#SectorMapping" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firm_sector_code</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Firm sector being mapped.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/SectorMapping#noslegal_sector_code">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#SectorMapping" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">noslegal_sector_code</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Target NOSLegal sector.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/SectorMapping#match_type">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#SectorMapping" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">match_type</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Exact, Includes (firm sector includes the NOSLegal sector) or Overlaps.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/SectorMapping#is_primary">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#SectorMapping" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">is_primary</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">True for the main NOSLegal sector of the firm sector.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/SectorMapping#confidence">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#SectorMapping" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">confidence</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Reviewer confidence from 0 to 1.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/SectorMapping#status">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#SectorMapping" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">status</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Approved or Proposed. Use Approved rows for reporting.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/SectorMapping#rationale">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#SectorMapping" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">rationale</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Why the mapping exists.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/SectorMapping#proposed_by">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#SectorMapping" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">proposed_by</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Knowledge team or AI-assisted.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/SectorMapping#reviewed_by">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#SectorMapping" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">reviewed_by</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Reviewer.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/SectorMapping#reviewed_on">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#SectorMapping" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">reviewed_on</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Review date.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime" />
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://example.org/contoso-legal-ontology#FirmMarket">
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">FirmMarket</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">An internal 'matter market'. Markets are not sectors: each is a Place, Sector, Client segment or cross-sector Theme.</rdfs:comment>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">matter market</skos:altLabel>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">market</skos:altLabel>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/FirmMarket#market_code">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FirmMarket" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">market_code</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Market code, for example MK06.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/FirmMarket#market_name">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FirmMarket" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">market_name</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Market name.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/FirmMarket#description">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FirmMarket" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">description</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Market description.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/FirmMarket#market_kind">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FirmMarket" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">market_kind</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Place, Sector, Client segment or Theme.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://example.org/contoso-legal-ontology#Place">
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Place</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A NOSLegal v4 place (facet 6): a super-region, an ISO 3166 country or a legal jurisdiction within a country (for example GB-EAW England and Wales, GB-SCT Scotland).</rdfs:comment>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">jurisdiction</skos:altLabel>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">country</skos:altLabel>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">region</skos:altLabel>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">governing law</skos:altLabel>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Place#place_code">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Place" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">place_code</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NOSLegal place code: ISO 3166 alpha-2, subdivision code such as GB-SCT, or EMEA, APAC, AMER.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Place#place_name">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Place" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">place_name</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Place name.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Place#place_type">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Place" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">place_type</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">super_region, country or jurisdiction.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Place#parent_place_code">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Place" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">parent_place_code</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Broader place: jurisdiction to country, country to super-region.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Place#super_region">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Place" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">super_region</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">EMEA, APAC or AMER.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Place#un_region">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Place" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">un_region</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UN region.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Place#legal_system_type">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Place" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">legal_system_type</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Legal system type for jurisdictions, for example Common or Scots.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Place#taxonomy_version">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Place" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">taxonomy_version</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NOSLegal release.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://example.org/contoso-legal-ontology#Client">
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Client</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A client of Contoso Legal LLP (fictional). Classified by NOSLegal participant type and a primary NOSLegal sector.</rdfs:comment>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">customer</skos:altLabel>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">account</skos:altLabel>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Client#client_id">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Client" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">client_id</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Client identifier.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Client#client_name">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Client" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">client_name</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Client name.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Client#client_type_code">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Client" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">client_type_code</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NOSLegal participant code, for example par-per-3.1.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Client#client_type_name">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Client" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">client_type_name</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Corporate body, Authority, Unincorporated body or Individual.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Client#primary_sector_code">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Client" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">primary_sector_code</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Client's primary NOSLegal sector.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Client#crm_firm_sector_code">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Client" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">crm_firm_sector_code</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Firm sector recorded in the CRM.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Client#domicile_place_code">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Client" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">domicile_place_code</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NOSLegal place of domicile.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Client#relationship_partner">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Client" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">relationship_partner</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Client relationship partner.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Client#client_since">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Client" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">client_since</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Start of the relationship.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime" />
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://example.org/contoso-legal-ontology#Matter">
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Matter</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A legal matter for a client: classified by NOSLegal work type, sectors and governing-law place, and by the legacy firm sector and market chosen at opening.</rdfs:comment>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">legal matter</skos:altLabel>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">case</skos:altLabel>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">file</skos:altLabel>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Matter#matter_id">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">matter_id</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Matter identifier.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Matter#matter_number">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">matter_number</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Client-matter number.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Matter#client_id">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">client_id</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Client identifier.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Matter#matter_name">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">matter_name</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Matter name.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Matter#work_type_code">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">work_type_code</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NOSLegal work type code.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Matter#governing_law_code">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">governing_law_code</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NOSLegal place code of the governing law.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Matter#firm_sector_code">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firm_sector_code</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Firm sector picked at opening.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Matter#market_code">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">market_code</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Matter market picked at opening, if any.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Matter#practice_group">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">practice_group</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Practice group.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Matter#office">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">office</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Lead office.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Matter#matter_partner">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">matter_partner</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Matter partner.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Matter#opened_on">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">opened_on</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Opening date.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Matter#closed_on">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">closed_on</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Closing date; empty while open.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Matter#status">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">status</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Open or Closed.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/Matter#fee_estimate_gbp">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fee_estimate_gbp</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Fee estimate recorded in the practice management system at opening.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#double" />
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://example.org/contoso-legal-ontology#MatterFinancials">
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MatterFinancials</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Time recording and billing facts for one matter in one financial period: matter-related hours, time value, fees billed, write-downs, write-offs and closing WIP.</rdfs:comment>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">time recording</skos:altLabel>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">matter financials</skos:altLabel>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">billings</skos:altLabel>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fees</skos:altLabel>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WIP</skos:altLabel>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/MatterFinancials#matter_period_id">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#MatterFinancials" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">matter_period_id</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Matter and period key.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/MatterFinancials#matter_id">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#MatterFinancials" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">matter_id</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Matter identifier.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/MatterFinancials#period_id">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#MatterFinancials" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">period_id</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Financial period.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/MatterFinancials#hours_recorded">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#MatterFinancials" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">hours_recorded</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Matter-related hours recorded in the period.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/MatterFinancials#time_value_recorded_gbp">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#MatterFinancials" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">time_value_recorded_gbp</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Recorded time at standard rates.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/MatterFinancials#cost_of_time_gbp">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#MatterFinancials" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">cost_of_time_gbp</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cost of the recorded time.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/MatterFinancials#fees_billed_gbp">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#MatterFinancials" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fees_billed_gbp</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Fees billed in the period, excluding VAT and disbursements.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/MatterFinancials#write_down_gbp">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#MatterFinancials" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">write_down_gbp</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Time value billed less fees billed.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/MatterFinancials#write_off_gbp">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#MatterFinancials" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">write_off_gbp</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Unbilled time written off in the period.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/MatterFinancials#wip_closing_gbp">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#MatterFinancials" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">wip_closing_gbp</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Work in progress at period end. A balance: do not add across periods.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/MatterFinancials#bills_issued">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#MatterFinancials" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bills_issued</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Bills issued in the period.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#long" />
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://example.org/contoso-legal-ontology#FinancialPeriod">
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">FinancialPeriod</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A financial period (month) of the firm's financial year, which runs 1 May to 30 April and is named after the year it ends: FY27 = 1 May 2026 to 30 April 2027.</rdfs:comment>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fiscal period</skos:altLabel>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">financial month</skos:altLabel>
+    <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">period</skos:altLabel>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/FinancialPeriod#period_id">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FinancialPeriod" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">period_id</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Period identifier, for example FY27-P07.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/FinancialPeriod#fiscal_year">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FinancialPeriod" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fiscal_year</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Financial year, for example FY27.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/FinancialPeriod#fiscal_quarter">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FinancialPeriod" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fiscal_quarter</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Financial quarter, for example FY27-Q3.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/FinancialPeriod#period_number">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FinancialPeriod" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">period_number</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1 (May) to 12 (April).</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#long" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/FinancialPeriod#period_name">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FinancialPeriod" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">period_name</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Calendar month name.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/FinancialPeriod#start_date">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FinancialPeriod" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">start_date</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">First day of the period.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/FinancialPeriod#end_date">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FinancialPeriod" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">end_date</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Last day of the period.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://example.org/contoso-legal-ontology/properties/FinancialPeriod#is_closed">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FinancialPeriod" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">is_closed</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">True when the period has ended.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean" />
+  </owl:DatatypeProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/contoso-legal-ontology#SectorHasParent">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Sector" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">SectorHasParent</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A sub-sector belongs to a top-level NOSLegal sector.</rdfs:comment>
+    <rdfs:range rdf:resource="https://example.org/contoso-legal-ontology#Sector" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/contoso-legal-ontology#MappingFromFirmSector">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#SectorMapping" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MappingFromFirmSector</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">The crosswalk row maps this firm sector.</rdfs:comment>
+    <rdfs:range rdf:resource="https://example.org/contoso-legal-ontology#FirmSector" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/contoso-legal-ontology#MappingToSector">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#SectorMapping" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MappingToSector</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">The crosswalk row points to this NOSLegal sector.</rdfs:comment>
+    <rdfs:range rdf:resource="https://example.org/contoso-legal-ontology#Sector" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/contoso-legal-ontology#MarketIsPlace">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FirmMarket" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MarketIsPlace</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A geographic matter market corresponds to a NOSLegal place.</rdfs:comment>
+    <rdfs:range rdf:resource="https://example.org/contoso-legal-ontology#Place" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/contoso-legal-ontology#MarketIsSector">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#FirmMarket" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MarketIsSector</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A sector-like matter market corresponds to a NOSLegal sector.</rdfs:comment>
+    <rdfs:range rdf:resource="https://example.org/contoso-legal-ontology#Sector" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/contoso-legal-ontology#ClientPrimarySector">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Client" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ClientPrimarySector</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">The client's primary NOSLegal sector.</rdfs:comment>
+    <rdfs:range rdf:resource="https://example.org/contoso-legal-ontology#Sector" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/contoso-legal-ontology#MatterForClient">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MatterForClient</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">The matter belongs to the client.</rdfs:comment>
+    <rdfs:range rdf:resource="https://example.org/contoso-legal-ontology#Client" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/contoso-legal-ontology#MatterInSector">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MatterInSector</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">The matter is tagged with this NOSLegal sector (one is primary).</rdfs:comment>
+    <rdfs:range rdf:resource="https://example.org/contoso-legal-ontology#Sector" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/contoso-legal-ontology#MatterRecordedUnderFirmSector">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MatterRecordedUnderFirmSector</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Firm sector picked when the matter was opened.</rdfs:comment>
+    <rdfs:range rdf:resource="https://example.org/contoso-legal-ontology#FirmSector" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/contoso-legal-ontology#MatterInMarket">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MatterInMarket</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Matter market picked when the matter was opened.</rdfs:comment>
+    <rdfs:range rdf:resource="https://example.org/contoso-legal-ontology#FirmMarket" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/contoso-legal-ontology#FinancialsForMatter">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#MatterFinancials" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">FinancialsForMatter</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">The financial facts belong to the matter.</rdfs:comment>
+    <rdfs:range rdf:resource="https://example.org/contoso-legal-ontology#Matter" />
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/contoso-legal-ontology#FinancialsInPeriod">
+    <rdfs:domain rdf:resource="https://example.org/contoso-legal-ontology#MatterFinancials" />
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">FinancialsInPeriod</rdfs:label>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">The financial facts belong to the period.</rdfs:comment>
+    <rdfs:range rdf:resource="https://example.org/contoso-legal-ontology#FinancialPeriod" />
+  </owl:ObjectProperty>
+</rdf:RDF>
