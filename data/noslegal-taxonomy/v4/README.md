@@ -1,19 +1,35 @@
 # NOSLegal taxonomy v4.02 files
 
-Notebook `01_load_lakehouses` reads the NOSLegal taxonomy from CSV files in this folder, exactly as published. Add these four files before you run it:
+This folder holds the four files from the open-source [NOSLegal taxonomy](https://www.noslegal.org/resources/the-taxonomy/) (v4.02, May 2026 release) that notebook `01_load_lakehouses` reads. They are included unchanged, so there is nothing to download: upload all four to `lh_knowledge/Files/workshop/input/taxonomy/` before you run the notebook (lab guide, Part 0, step 4).
 
-| File | Facet |
-|---|---|
-| `v4.02_1.0_work_types.csv` | 1 - Work types |
-| `v4.02_5.0_sectors_core .csv` | 5 - Sectors (core); note the space before `.csv` in the published file name |
-| `v4.02_6.0_places_core.csv` | 6 - Places (core) |
-| `v4.02_6.5_xp_legal_system_subdivisions.csv` | 6 - Places extension: legal system subdivisions (England and Wales, Scotland, Northern Ireland and others) |
+| File | Facet | Loaded into |
+|---|---|---|
+| `v4.02_1.0_work_types.csv` | 1 - Work types | `lh_knowledge.noslegal_work_types` (entity type `WorkType`) |
+| `v4.02_5.0_sectors_core .csv` | 5 - Sectors (core). Note the space before `.csv` in the published file name | `lh_knowledge.noslegal_sectors` (entity type `Sector`) |
+| `v4.02_6.0_places_core.csv` | 6 - Places (core) | `lh_knowledge.noslegal_places`: countries, plus the EMEA, APAC and AMER regions (entity type `Place`) |
+| `v4.02_6.5_xp_legal_system_subdivisions.csv` | 6 - Places extension: legal system subdivisions | `lh_knowledge.noslegal_places`: jurisdictions such as England and Wales (`GB-EAW`), Scotland (`GB-SCT`) and Northern Ireland (`GB-NIR`) |
 
-Where to get them:
+## Keep the files as published
 
-* The starter repository, [fabric-ontology-hackathon](https://github.com/david-pizzi-msft/fabric-ontology-hackathon), folder `data/noslegal-taxonomy/v4`, or
-* NOSLegal's own distribution ([noslegal.org](https://www.noslegal.org/resources/the-taxonomy/) or [github.com/noslegal/taxonomy](https://github.com/noslegal/taxonomy)): export each facet sheet to CSV with the names above.
+The notebook finds each file by name pattern (`*1.0_work_types.csv`, `*5.0_sectors_core*.csv`, `*6.0_places_core.csv`, `*6.5_xp_legal_system_subdivisions.csv`) and expects exactly one match, so keep the names and don't put other versions of these files in the same folder. Don't open and re-save them in Excel either: that can change the encoding of accented place names and the quoting of fields that contain commas.
 
-The notebook matches files by pattern (`*1.0_work_types.csv`, `*5.0_sectors_core*.csv`, `*6.0_places_core.csv`, `*6.5_xp_legal_system_subdivisions.csv`) and logs two data-quality fixes it applies to v4.02: a mistyped parent code and an unquoted comma.
+## Known issues in v4.02, handled by the notebook
 
-The NOSLegal taxonomy is open source under the Apache 2.0 licence.
+The files are left as published; the notebook deals with these issues in memory when it loads them.
+
+| File | Issue as published | What the notebook does |
+|---|---|---|
+| Sectors | `sec-wtw-2` (Waste disposal) has the parent code `sect-wtw` instead of `sec-wtw` | Corrects the parent and lists the fix in its output |
+| Sectors | `sec-pro-1` (Lawyers) and `sec-pro-2` (Accountants) have an unquoted comma in the NACE code (`691,692` and `692,693`), which pushes the NACE name one column to the right | Rejoins the NACE code, moves the name back and lists the fix in its output |
+| Legal system subdivisions | Two headings are misspelt: `Legal system subivision code` and `Leagl system subdivision name` | Accepts both the published and the correct spelling |
+| Places | The `Alt code` headings contain line breaks | Treats line breaks and repeated spaces in headings as single spaces |
+
+## Moving to a later release
+
+Replace the four files with the new release's CSVs, keeping names that match the patterns above, and change `TAXONOMY_VERSION` in notebook `01`. Before it writes any tables, the notebook checks that every sector, work type and place code used by the hackathon data exists, and stops with the missing codes if any are not found.
+
+## Source and licence
+
+Published by noslegal at [github.com/noslegal/taxonomy](https://github.com/noslegal/taxonomy) (folder `2026.05 v4 noslegal release`, subfolder `v4 csv`). Copies are also in the starter repository, [fabric-ontology-hackathon](https://github.com/david-pizzi-msft/fabric-ontology-hackathon), folder `data/noslegal-taxonomy/v4`.
+
+The NOSLegal taxonomy is open source under the Apache 2.0 licence. These files are redistributed unchanged.
