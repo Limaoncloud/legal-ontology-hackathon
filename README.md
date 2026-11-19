@@ -52,7 +52,7 @@ Participants work independently, each in their own Fabric workspace, and can pic
 | `data/finance` | 26 clients, 62 matters, matter-sector tags, 35 fee earners, 8,895 time entries, 414 bills, 36 financial periods (May-April year), matter x period financials, the firm's 12 sectors and 11 matter markets |
 | `data/knowledge` | Firm-to-NOSLegal sector crosswalk, market maps, SharePoint manifest of 74 know-how documents and `documents/` with the PDFs in four libraries |
 | `data/knowledge/reference_extractions` | Reviewed answer key: engagement terms, precedent clause positions, clause uses and lessons |
-| `data/noslegal-taxonomy/v4` | Place for the published NOSLegal v4.02 CSV files (see the README in that folder) |
+| `data/noslegal-taxonomy/v4` | The four NOSLegal v4.02 CSV files the notebooks read (work types, sectors, places, legal system subdivisions), included unchanged; see the README in that folder |
 | `ontology` | `contoso-legal-full.rdf` (15 entity types, 33 relationship types), one smaller RDF per challenge, `bindings.md`, `business-rules.md` (rules R1-R10) |
 | `notebooks` | `01_load_lakehouses`, `02_extract_knowhow_ai_functions`, `03_sector_mapping_ai`, `04_evaluate_agents` |
 | `agent` | Agent and data source instructions, example queries |
@@ -68,7 +68,7 @@ Participants work independently, each in their own Fabric workspace, and can pic
 
 ## Quick start
 
-1. Add the NOSLegal v4.02 CSV files to `data/noslegal-taxonomy/v4` (see the README there).
+1. Download this repository (**Code > Download ZIP**) or clone it. The NOSLegal v4.02 files are already in `data/noslegal-taxonomy/v4`.
 2. Create two Lakehouses with schemas enabled: `lh_knowledge` and `lh_finance`.
 3. Put the PDFs in `lh_knowledge/Files/knowhow` (upload, or a SharePoint shortcut named `knowhow`).
 4. Upload the inputs to `lh_knowledge/Files/workshop/input/` (`taxonomy/`, `finance/`, `knowledge/`, `evaluation/`).
@@ -82,4 +82,4 @@ Draft for rehearsal. Data, answer keys and notebook logic were verified locally;
 ## Credits and licences
 
 * Starter repository and pattern: David Pizzi, [fabric-ontology-hackathon](https://github.com/david-pizzi-msft/fabric-ontology-hackathon).
-* NOSLegal taxonomy v4: [noslegal](https://www.noslegal.org/), Apache 2.0 licence ([github.com/noslegal/taxonomy](https://github.com/noslegal/taxonomy)).
+* NOSLegal taxonomy v4: [noslegal](https://www.noslegal.org/), Apache 2.0 licence ([github.com/noslegal/taxonomy](https://github.com/noslegal/taxonomy)). The four v4.02 CSV files in `data/noslegal-taxonomy/v4` are redistributed unchanged.
