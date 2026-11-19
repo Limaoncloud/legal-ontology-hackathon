@@ -16,6 +16,12 @@ All firm, client, matter, people and financial data is **synthetic**. The firm i
 
 The ontology connects the three through NOSLegal: one sector language, know-how turned into attributes, and similar past matters found by sector, place and work type.
 
+## Architecture
+
+![Solution architecture: SharePoint know-how and finance data land in OneLake, notebooks with Fabric AI functions build two Lakehouses, a Fabric IQ ontology binds them through NOSLegal, and data agents answer questions that are then evaluated](docs/images/legal-ontology-architecture.png)
+
+Know-how is read from SharePoint through a OneLake shortcut; finance data and the NOSLegal taxonomy are loaded as CSV. Notebooks with Fabric AI functions turn the documents into rows, a Fabric IQ ontology binds both Lakehouses with NOSLegal codes as the join keys, and data agents answer the questions that Challenge 4 scores. Component detail, the ontology model and the SharePoint connection options are in [`docs/architecture.md`](docs/architecture.md).
+
 ## The challenges
 
 | Challenge | Goal | Checkpoint |
@@ -33,6 +39,7 @@ Participants work independently, each in their own Fabric workspace, and can pic
 | If you are | Read |
 |---|---|
 | A participant | [`hackathon-instructions.md`](hackathon-instructions.md): setup (Part 0), the common ontology steps and each challenge |
+| Looking for the big picture | [`docs/architecture.md`](docs/architecture.md): layers, data flow, ontology model, SharePoint connection options |
 | A facilitator or coach | [`facilitator-guide.md`](facilitator-guide.md): agenda, morning session outline, demo storyline, preparation timeline, risks |
 | Building the agents | [`agent/agent-instructions.md`](agent/agent-instructions.md) and [`ontology/business-rules.md`](ontology/business-rules.md) |
 | Changing the data | [`tools/README.md`](tools/README.md): every CSV, PDF, answer key, RDF file and notebook is regenerated from `tools/model.py` |
@@ -41,6 +48,7 @@ Participants work independently, each in their own Fabric workspace, and can pic
 
 | Path | Contents |
 |---|---|
+| `docs` | `architecture.md` and the diagram in `images/` |
 | `data/finance` | 26 clients, 62 matters, matter-sector tags, 35 fee earners, 8,895 time entries, 414 bills, 36 financial periods (May-April year), matter x period financials, the firm's 12 sectors and 11 matter markets |
 | `data/knowledge` | Firm-to-NOSLegal sector crosswalk, market maps, SharePoint manifest of 74 know-how documents and `documents/` with the PDFs in four libraries |
 | `data/knowledge/reference_extractions` | Reviewed answer key: engagement terms, precedent clause positions, clause uses and lessons |
@@ -49,7 +57,7 @@ Participants work independently, each in their own Fabric workspace, and can pic
 | `notebooks` | `01_load_lakehouses`, `02_extract_knowhow_ai_functions`, `03_sector_mapping_ai`, `04_evaluate_agents` |
 | `agent` | Agent and data source instructions, example queries |
 | `evaluation` | `question_bank.csv` (19 questions with computed answers), `evaluation_input.csv`, `expected_answers.md` |
-| `tools` | Python generators for all data, documents, answer keys, RDF files and notebooks |
+| `tools` | Python generators for all data, documents, answer keys, RDF files, notebooks and the architecture diagram |
 
 ## What you need
 

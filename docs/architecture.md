@@ -1,0 +1,120 @@
+# Solution architecture
+
+![Solution architecture of the legal ontology hackathon](images/legal-ontology-architecture.png)
+
+The hackathon joins two silos that a law firm usually keeps apart, **SharePoint know-how** and **practice and finance data**, through a Microsoft Fabric ontology. The open-source [NOSLegal taxonomy](https://www.noslegal.org/resources/the-taxonomy/) supplies the shared keys: **sectors, places, work types and client types**. Everything except the source systems and the optional Azure AI Search index runs in one Fabric workspace per participant. All data in this repository is synthetic (the fictional firm Contoso Legal LLP).
+
+## Layers
+
+| # | Layer | Components | What happens | Challenge |
+|---|---|---|---|---|
+| 1 | Sources | SharePoint know-how site (four libraries, 74 PDFs); practice management and finance extracts; NOSLegal v4.02 CSV files | Systems of record stay where they are | All |
+| 2 | Land in OneLake | `lh_knowledge/Files/knowhow` (OneLake shortcut or upload); `lh_knowledge/Files/workshop/input` (CSV upload) | The shortcut reads the PDFs in place, with no copy; the CSV files are uploaded once | 0 Setup |
+| 3 | Prepare and enrich | Notebooks `01_load_lakehouses`, `02_extract_knowhow_ai_functions`, `03_sector_mapping_ai`; human review | `01` parses NOSLegal as published, validates 28 cross-silo references and writes 22 Delta tables. `02` reads the engagement letters with `ai.extract`. `03` proposes sector mappings with `ai.similarity`, `ai.generate_response` and `ai.classify`. The knowledge team decides what is promoted | 0, 1, 2 |
+| 4 | Lakehouses | `lh_knowledge` (12 tables), `lh_finance` (10 tables) | Delta tables, one per entity type or mapping table | All |
+| 5 | Ontology | Fabric IQ ontology item: 15 entity types, 33 relationship types, business rules R1 to R10, one RDF slice per challenge | Entity and relationship types are bound to Lakehouse tables; the graph view and the Ontology agent are used to explore and test | 1, 2, 3 |
+| 6 | Ask and prove | Fabric data agents `agent_lakehouses`, `agent_ontology`, `agent_ontology_rules`; optional Azure AI Search index; notebook `04_evaluate_agents` | Agents answer questions with the ontology as a source; `04` scores each configuration on the 19-question bank | 3, 4 |
+
+## Data flow
+
+1. **Know-how lands without copying.** One OneLake shortcut per SharePoint library appears under `lh_knowledge/Files/knowhow`: `Terms of Engagement` (38 PDFs), `Precedent Clauses` (12), `Practice Notes` (6) and `Matter Close-out Notes` (18). Uploading the PDFs to the same paths works the same way for the notebooks.
+2. **Finance data and the taxonomy arrive as CSV** in `lh_knowledge/Files/workshop/input` (`taxonomy/`, `finance/`, `knowledge/`, `evaluation/`).
+3. **Notebook `01` builds both Lakehouses.** It reads the NOSLegal files exactly as published, checks every cross-silo reference and writes 12 tables to `lh_knowledge` and 10 to `lh_finance`. NOSLegal codes become the join keys: a matter's sector, work type and governing law, a client's sector, domicile and client type, and a document's sector and jurisdiction.
+4. **Fabric AI functions turn documents into data.** Notebook `02` extracts fee caps, discounts, billing frequency, liability caps and governing law from the 38 engagement letters into `engagement_terms_ai`. Notebook `03` maps the firm's own sectors to NOSLegal and writes `sector_mappings_ai_proposed`. Both are scored against a reviewed answer key, and a person decides what to promote.
+5. **The ontology binds the tables.** Each entity type and relationship type is bound to a Lakehouse table (see [`ontology/bindings.md`](../ontology/bindings.md)), and the business rules in [`ontology/business-rules.md`](../ontology/business-rules.md) define fees billed, WIP, the financial year, fee-cap exposure and similar matters.
+6. **Data agents answer, and the answers are measured.** Agents generate queries over the bound tables with the asking user's permissions. Notebook `04` runs the question bank against three agent configurations to show what the ontology and the rules add.
+
+## How the ontology joins the silos
+
+The core of the model (20 of the 33 relationship types). `SectorHasParent`, `WorkTypeHasParent` and `PlaceWithin` add the NOSLegal hierarchies; the full list is in [`ontology/bindings.md`](../ontology/bindings.md).
+
+```mermaid
+flowchart LR
+  subgraph NOS["NOSLegal taxonomy"]
+    Sector
+    Place
+    WorkType
+  end
+  subgraph FIN["Practice and finance"]
+    Client
+    Matter
+    FinancialPeriod
+    MatterFinancials
+  end
+  subgraph KH["Know-how from SharePoint"]
+    KnowHowDocument
+    EngagementTerms
+    PrecedentClause
+    ClauseUse
+    MatterLesson
+  end
+  subgraph FIRM["Firm pick-lists and crosswalk"]
+    FirmSector
+    FirmMarket
+    SectorMapping
+  end
+  Matter -->|MatterForClient| Client
+  Matter -->|MatterInSector| Sector
+  Matter -->|MatterHasWorkType| WorkType
+  Matter -->|MatterGovernedBy| Place
+  Matter -->|MatterInMarket| FirmMarket
+  Client -->|ClientPrimarySector| Sector
+  Client -->|ClientDomiciledIn| Place
+  MatterFinancials -->|FinancialsForMatter| Matter
+  MatterFinancials -->|FinancialsInPeriod| FinancialPeriod
+  KnowHowDocument -->|DocumentForClient| Client
+  EngagementTerms -->|TermsFromDocument| KnowHowDocument
+  Matter -->|MatterHasApplicableTerms| EngagementTerms
+  EngagementTerms -->|TermsGovernedBy| Place
+  ClauseUse -->|ClauseUseOnMatter| Matter
+  ClauseUse -->|ClauseUseOfPrecedent| PrecedentClause
+  MatterLesson -->|LessonForMatter| Matter
+  SectorMapping -->|MappingFromFirmSector| FirmSector
+  SectorMapping -->|MappingToSector| Sector
+  FirmMarket -->|MarketIsPlace| Place
+  FirmMarket -->|MarketIsSector| Sector
+  classDef nos fill:#FCE9DE,stroke:#CA5010,color:#252423
+  classDef fin fill:#E5F1E5,stroke:#107C10,color:#252423
+  classDef kh fill:#EDE6F5,stroke:#5C2D91,color:#252423
+  classDef firm fill:#F3F2F1,stroke:#605E5C,color:#252423
+  class Sector,Place,WorkType nos
+  class Client,Matter,FinancialPeriod,MatterFinancials fin
+  class KnowHowDocument,EngagementTerms,PrecedentClause,ClauseUse,MatterLesson kh
+  class FirmSector,FirmMarket,SectorMapping firm
+```
+
+## Getting the know-how into OneLake
+
+| Option | When to use it | Connection identity | What it needs |
+|---|---|---|---|
+| Upload | Quickest; no SharePoint needed | None | Upload `data/knowledge/documents` to `lh_knowledge/Files/knowhow` |
+| Shortcut, same tenant | SharePoint and Fabric are in the same Microsoft Entra tenant | Organisational account or workspace identity | Read access to the site. For workspace identity: SharePoint `Sites.Selected` with admin consent, then a read grant on the site |
+| Shortcut, across tenants | SharePoint is in another tenant | Service principal with a certificate held in Azure Key Vault | An app registration in the SharePoint tenant with `Sites.Selected` and admin consent, a read grant on the site, an Azure Key Vault reference in Fabric and a certificate-based connection created in **Manage connections and gateways** |
+
+Rules that matter for the notebooks:
+
+* Create a plain `knowhow` folder under `lh_knowledge/Files`, then one shortcut per library inside it, named exactly as the library folder. Notebook `02` reads `Files/knowhow/Terms of Engagement` and `Files/knowhow/Matter Close-out Notes`, and matches file names to the manifest.
+* Shortcuts work at folder level only and do not support SharePoint subsites or hub sites.
+* Workspace identity is less likely than an organisational account to hit SharePoint throttling.
+
+Reference: [Create a OneDrive or SharePoint shortcut](https://learn.microsoft.com/en-us/fabric/onelake/shortcuts/create-onedrive-sharepoint-shortcut) (Microsoft Learn).
+
+## Security and governance
+
+* Data agents query the bound Lakehouses with the asking user's permissions.
+* The shortcut reads SharePoint with the connection's identity, not each user's. Grant that identity read access to the know-how site only, and control who can open `lh_knowledge`.
+* AI functions run on the Fabric capacity through Fabric's built-in AI endpoint, so no Azure AI resources are needed. A Fabric administrator enables the tenant settings for ontology items, data agents and Copilot and Azure OpenAI-powered features.
+* Extracted values stay provisional until a person reviews them (rule R10).
+
+## Preview features
+
+The ontology item, data agents (preview runtime), AI functions and the data agent evaluation SDK are in preview and can change. Run the whole flow in the target tenant before the event.
+
+## Regenerating the diagram
+
+```
+cd tools
+python gen_architecture.py    # writes docs/images/legal-ontology-architecture.png
+```
+
+Requires matplotlib. Edit the card text in `tools/gen_architecture.py` if the design changes.
