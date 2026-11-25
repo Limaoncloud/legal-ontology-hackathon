@@ -36,7 +36,8 @@ from pypdf import PdfReader
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.abspath(os.path.join(TOOLS, ".."))
-SITE_URL = "https://contosolegal.sharepoint.com/sites/KnowHow/Shared%20Documents"
+# Document library of the KnowHow SharePoint site. Pass --site-url when the PDFs are hosted on another site.
+SITE_URL = "https://microsofteur.sharepoint.com/sites/knowhow-8cae1c/Shared%20Documents"
 
 # Library folder -> (document type, NOSLegal information type, default owner when the document names none)
 LIBRARIES = {

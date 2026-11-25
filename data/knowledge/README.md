@@ -27,7 +27,7 @@ Every CSV in this folder is extracted from the know-how PDFs in `documents/` by 
 | Practice Notes | Practice note | inf-2 | Knowledge team |
 | Matter Close-out Notes | Matter close-out note | inf-4 | Matter team |
 
-`status` is `Current` for every document. `sharepoint_url` is the library address (`--site-url`) plus the file name.
+`status` is `Current` for every document. `sharepoint_url` opens the file on the KnowHow SharePoint site: the site's document library, `https://microsofteur.sharepoint.com/sites/knowhow-8cae1c/Shared%20Documents`, then the folder and the file name. The links open only for people who have access to that site.
 
 A value a document does not state is left blank:
 
@@ -54,4 +54,4 @@ The extractor is rule-based. It knows the layout of the firm's templates, so it 
 From `tools`, run `python extract_knowhow.py`. Options:
 
 * `--documents`, `--taxonomy`, `--finance` and `--out` change the folders.
-* `--site-url` sets the library address used for `sharepoint_url`, for example your own SharePoint site.
+* `--site-url` sets the address that every `sharepoint_url` starts with. The default is the KnowHow site's document library. If you put the PDFs on another site, keep the four folder names and pass that site's library address, for example `--site-url https://<tenant>.sharepoint.com/sites/<site>/Shared%20Documents`.
