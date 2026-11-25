@@ -42,7 +42,7 @@ Participants work independently, each in their own Fabric workspace, and can pic
 | Looking for the big picture | [`docs/architecture.md`](docs/architecture.md): layers, data flow, ontology model, SharePoint connection options |
 | A facilitator or coach | [`facilitator-guide.md`](facilitator-guide.md): agenda, morning session outline, demo storyline, preparation timeline, risks |
 | Building the agents | [`agent/agent-instructions.md`](agent/agent-instructions.md) and [`ontology/business-rules.md`](ontology/business-rules.md) |
-| Changing the data | [`tools/README.md`](tools/README.md): every CSV, PDF, answer key, RDF file and notebook is regenerated from `tools/model.py` |
+| Changing the data | [`tools/README.md`](tools/README.md): finance CSVs, PDFs, RDF files and notebooks are generated from `tools/model.py`; the knowledge CSVs are then extracted from the PDFs |
 
 ## Repository map
 
@@ -50,14 +50,14 @@ Participants work independently, each in their own Fabric workspace, and can pic
 |---|---|
 | `docs` | `architecture.md` and the diagram in `images/` |
 | `data/finance` | 26 clients, 62 matters, matter-sector tags, 35 fee earners, 8,895 time entries, 414 bills, 36 financial periods (May-April year), matter x period financials, the firm's 12 sectors and 11 matter markets |
-| `data/knowledge` | Firm-to-NOSLegal sector crosswalk, market maps, SharePoint manifest of 74 know-how documents and `documents/` with the PDFs in four libraries |
-| `data/knowledge/reference_extractions` | Reviewed answer key: engagement terms, precedent clause positions, clause uses and lessons |
+| `data/knowledge` | `documents/` with the 74 know-how PDFs in four libraries, and the CSVs extracted from them: SharePoint manifest, firm-to-NOSLegal sector crosswalk and market maps (from the sector tagging guide); see the README in that folder |
+| `data/knowledge/reference_extractions` | Extracted from the PDFs: engagement terms, precedent clause positions, clause uses and lessons. Notebook 01 loads them as the baseline; notebook 02 scores AI extraction against them |
 | `data/noslegal-taxonomy/v4` | The four NOSLegal v4.02 CSV files the notebooks read (work types, sectors, places, legal system subdivisions), included unchanged; see the README in that folder |
 | `ontology` | `contoso-legal-full.rdf` (15 entity types, 33 relationship types), one smaller RDF per challenge, `bindings.md`, `business-rules.md` (rules R1-R10) |
 | `notebooks` | `01_load_lakehouses`, `02_extract_knowhow_ai_functions`, `03_sector_mapping_ai`, `04_evaluate_agents` |
 | `agent` | Agent and data source instructions, example queries |
 | `evaluation` | `question_bank.csv` (19 questions with computed answers), `evaluation_input.csv`, `expected_answers.md` |
-| `tools` | Python generators for all data, documents, answer keys, RDF files, notebooks and the architecture diagram |
+| `tools` | Python generators for the finance data, PDFs, RDF files, notebooks and architecture diagram, and `extract_knowhow.py`, which builds the knowledge CSVs from the PDFs |
 
 ## What you need
 

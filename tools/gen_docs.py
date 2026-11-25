@@ -1,4 +1,8 @@
-"""Generate the SharePoint know-how documents (PDF) plus the manifest and reference extractions."""
+"""Render the SharePoint know-how documents (PDF).
+
+This script only writes PDFs (and, through gen_data.py, the finance CSVs). The knowledge CSVs - the document
+manifest, the extractions and the crosswalks - are built from these PDFs by extract_knowhow.py.
+"""
 import os, hashlib, html
 from datetime import date, timedelta
 import pandas as pd
@@ -7,11 +11,13 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.lib import colors
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, ListFlowable, ListItem
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, ListFlowable, ListItem, PageBreak
+from reportlab import rl_config
 import model as M
 import gen_data as GD
 import gen_finance as G
 
+rl_config.invariant = 1   # same bytes on every run, so checksums only change when the content does
 KNO = GD.KNO; REF = GD.REF
 DOCS = f"{KNO}/documents"
 LIBS = {"Terms of engagement":"Terms of Engagement","Precedent clause":"Precedent Clauses",
@@ -153,18 +159,61 @@ def precedent_docs():
     return pd.DataFrame(rows), manifest, keymap
 
 # ---------------- Practice notes ----------------
+# The sector tagging guide (PN-005) was re-issued with the approved crosswalk and the market maps as appendices
+PN_REVIEWED = {"PN-005": date(2026, 9, 30)}
+CW = ParagraphStyle("cw", parent=B, fontSize=7.5, leading=9.5, spaceAfter=0)
+CWH = ParagraphStyle("cwh", parent=CW, fontName="Helvetica-Bold")
+
+def grid(rows, widths):
+    t = Table(rows, colWidths=[w * mm for w in widths], repeatRows=1)
+    t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, 0), 0.6, colors.HexColor("#1F3864")),
+                           ("LINEBELOW", (0, 1), (-1, -1), 0.25, colors.HexColor("#BBBBBB")),
+                           ("LEFTPADDING", (0, 0), (-1, -1), 2), ("RIGHTPADDING", (0, 0), (-1, -1), 2)]))
+    return t
+
+def crosswalk_appendices():
+    P = lambda s, st=CW: Paragraph(e(s), st)
+    fs = {r[0]: r[1] for r in M.FIRM_SECTORS}
+    rows = [[P(h, CWH) for h in ["Ref", "Firm sector", "NOSLegal sector", "Match", "Primary", "Status", "Confidence", "Rationale"]]]
+    for i, (f, n, t, p, c, s, r) in enumerate(M.SECTOR_MAP, 1):
+        rows.append([P(f"SM{i:03d}"), P(f"{f} {fs[f]}"), P(f"{n} {SEC[n][0]}"), P(t), P("Yes" if p else "No"), P(s), P(f"{c:.2f}"), P(r)])
+    story = [PageBreak(), Paragraph("Appendix A - Firm sector to NOSLegal sector crosswalk", H),
+             Paragraph("Prepared by the Knowledge team. Approved rows were reviewed by the Knowledge team and BD on 30 September 2026; "
+                       "Proposed rows are still under review and must not be used for reporting. Match: Exact means the same scope; "
+                       "Includes means the NOSLegal sector sits within the firm sector; Overlaps means the NOSLegal sector is shared "
+                       "with another firm sector. Primary marks the main NOSLegal sector for each firm sector.", B),
+             grid(rows, [11, 28, 30, 14, 12, 15, 17, 43])]
+    places, sectors = {}, {}
+    for m, c in M.MARKET_PLACE_MAP:
+        places.setdefault(m, []).append(c)
+    for m, c in M.MARKET_SECTOR_MAP:
+        sectors.setdefault(m, []).append(c)
+    rows = [[P(h, CWH) for h in ["Market", "Kind", "NOSLegal places", "NOSLegal sectors"]]]
+    for code, name, desc, kind in M.FIRM_MARKETS:
+        rows.append([P(f"{code} {name}"), P(kind), P("; ".join(f"{c} {PL[c][1]}" for c in places.get(code, [])) or "-"),
+                     P("; ".join(f"{c} {SEC[c][0]}" for c in sectors.get(code, [])) or "-")])
+    story += [Spacer(1, 8), Paragraph("Appendix B - Matter markets mapped to NOSLegal", H),
+              Paragraph("Markets that are places map to NOSLegal places. Markets that are sectors, client segments or themes map to NOSLegal sectors.", B),
+              grid(rows, [38, 24, 54, 54])]
+    return story
+
 def practice_notes():
     manifest = []
     for (pid, title, inf, sec, wt, jur, paras) in M.PRACTICE_NOTES:
         doc_id = f"KH-{pid}"
+        reviewed = PN_REVIEWED.get(pid, date(2026, 6, 30))
+        applies = (f"Applies to: {SEC[sec][0] if sec else 'all sectors'}; {WT[wt][0] if wt else 'all work types'}. "
+                   f"Jurisdiction: {PL[jur][1] + ' (' + jur + ')' if jur else 'all jurisdictions'}.")
         story = [Paragraph("Contoso Legal LLP - Know-how", LH), Paragraph("Practice note", S), Spacer(1, 6), Paragraph(e(title), T),
-                 Paragraph("Owner: Knowledge team. Last reviewed 30 June 2026.", S), Spacer(1, 4)]
+                 Paragraph(f"Owner: Knowledge team. Last reviewed {reviewed.strftime('%d %B %Y')}.", S), Paragraph(e(applies), S), Spacer(1, 4)]
         story += [Paragraph(e(p), B) for p in paras]
+        if pid == "PN-005":
+            story += crosswalk_appendices()
         fname = f"{doc_id}.pdf"; path = f"{DOCS}/{LIBS['Practice note']}/{fname}"
         render(path, story)
         manifest.append(dict(document_id=doc_id, title=title, document_type="Practice note", info_type_code=inf, library=LIBS["Practice note"],
                              file_name=fname, client_id=None, matter_id=None, sector_code=sec or None, work_type_code=wt or None,
-                             jurisdiction_code=jur or None, owner_team="Knowledge team", last_reviewed_on="2026-06-30", path=path))
+                             jurisdiction_code=jur or None, owner_team="Knowledge team", last_reviewed_on=reviewed.isoformat(), path=path))
     return manifest
 
 # ---------------- Close-out notes ----------------
@@ -222,20 +271,14 @@ def build():
     pc_rows, man2, keymap = precedent_docs()
     man3 = practice_notes()
     uses, lessons, man4 = closeout_docs(out["matters"], out["msec"], out["te"], out["bills"], toe_rows, keymap)
-    man = pd.DataFrame(man1 + man2 + man3 + man4)
-    man["sharepoint_url"] = [f"{M.SP_BASE}/{lib.replace(' ', '%20')}/{fn}" for lib, fn in zip(man.library, man.file_name)]
-    man["status"] = "Current"
-    man["pages"] = [len(PdfReader(p).pages) for p in man.path]
-    man["sha256"] = [hashlib.sha256(open(p, "rb").read()).hexdigest() for p in man.path]
-    man = man[["document_id","title","document_type","info_type_code","library","file_name","sharepoint_url","client_id","matter_id",
-               "sector_code","work_type_code","jurisdiction_code","owner_team","last_reviewed_on","status","pages","sha256"]]
-    GD.write(man, f"{KNO}/knowhow_documents.csv")
-    GD.write(toe_rows, f"{REF}/engagement_terms.csv"); GD.write(pc_rows, f"{REF}/precedent_clauses.csv")
-    GD.write(uses, f"{REF}/clause_uses.csv"); GD.write(lessons, f"{REF}/matter_lessons.csv")
-    out.update(dict(toe=toe_rows, pc=pc_rows, uses=uses, lessons=lessons, man=man))
+    # The rows above are the values each document was written from. They are kept in memory only (for checks);
+    # the knowledge CSVs are built from the finished PDFs by extract_knowhow.py.
+    docs = pd.DataFrame(man1 + man2 + man3 + man4)
+    docs["pages"] = [len(PdfReader(p).pages) for p in docs.path]
+    out.update(dict(toe=toe_rows, pc=pc_rows, uses=uses, lessons=lessons, docs=docs))
     return out
 
 if __name__ == "__main__":
     out = build()
-    print(len(out["man"]), "documents;", len(out["toe"]), "ToE rows;", len(out["pc"]), "precedent rows;", len(out["uses"]), "clause uses;", len(out["lessons"]), "lessons")
-    print(out["man"].groupby("document_type").pages.agg(["count","sum"]))
+    print(len(out["docs"]), "PDF documents rendered. Next: python extract_knowhow.py to build the knowledge CSVs from them.")
+    print(out["docs"].groupby("document_type").pages.agg(["count","sum"]))

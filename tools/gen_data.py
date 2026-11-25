@@ -1,4 +1,7 @@
-"""Write the structured CSV inputs (finance + knowledge) for the hackathon pack."""
+"""Write the finance CSVs (the structured silo) for the hackathon pack.
+
+The knowledge CSVs are not written here: extract_knowhow.py builds them from the know-how PDFs.
+"""
 import os, json
 from datetime import date, timedelta
 import pandas as pd
@@ -52,15 +55,12 @@ def build():
     for df, n in [(clients,"clients"),(matters,"matters"),(msec,"matter_sectors"),(fe,"fee_earners"),(te_out,"time_entries"),
                   (bills_out,"bills"),(per,"financial_periods"),(mf,"matter_financials"),(fsec,"firm_sectors"),(fmkt,"firm_markets")]:
         write(df, f"{FIN}/{n}.csv")
-    # ---------- knowledge: crosswalks ----------
+    # ---------- crosswalks: rendered into the sector tagging guide (PN-005) by gen_docs.py, kept here for checks only ----------
     sm = pd.DataFrame([dict(mapping_id=f"SM{i:03d}", firm_sector_code=f, noslegal_sector_code=n, match_type=t, is_primary=p,
                             confidence=c, status=s, rationale=r, proposed_by="Knowledge team",
                             reviewed_by="Knowledge team and BD" if s == "Approved" else None,
                             reviewed_on="2026-09-30" if s == "Approved" else None)
                        for i, (f, n, t, p, c, s, r) in enumerate(M.SECTOR_MAP, 1)])
-    write(sm, f"{KNO}/sector_mappings.csv")
-    write(pd.DataFrame(M.MARKET_PLACE_MAP, columns=["market_code","place_code"]), f"{KNO}/market_place_map.csv")
-    write(pd.DataFrame(M.MARKET_SECTOR_MAP, columns=["market_code","sector_code"]), f"{KNO}/market_sector_map.csv")
     return dict(te=te, bills=bills, per=per, mf=mf, clients=clients, matters=matters, msec=msec, fe=fe, sm=sm, fsec=fsec, fmkt=fmkt)
 
 if __name__ == "__main__":

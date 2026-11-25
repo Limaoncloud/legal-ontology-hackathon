@@ -26,8 +26,8 @@ The hackathon shows how an ontology, built on an open-source taxonomy, becomes t
 | Folder | Contents |
 |---|---|
 | `data/finance` | 26 clients, 62 matters, 89 matter-sector tags, 35 fee earners, 8,895 time entries, 414 bills, 36 financial periods (FY = 1 May to 30 April), 538 matter x period financial rows, the firm's 12 sectors and 11 matter markets |
-| `data/knowledge` | Sector crosswalk (34 rows), market maps, SharePoint manifest of 74 know-how documents, and `documents/` with the PDFs in four libraries |
-| `data/knowledge/reference_extractions` | Reviewed answer key: 38 engagement terms, 36 precedent clause positions, 22 clause uses, 38 lessons |
+| `data/knowledge` | `documents/` with the 74 know-how PDFs in four libraries, and the CSVs extracted from them: SharePoint manifest, sector crosswalk (34 rows) and market maps |
+| `data/knowledge/reference_extractions` | Extracted from the PDFs (the answer key): 38 engagement terms, 36 precedent clause positions, 22 clause uses, 38 lessons |
 | `data/noslegal-taxonomy/v4` | The published NOSLegal v4.02 CSVs (see the README in that folder); the notebooks read them as they are |
 | `ontology` | `contoso-legal-full.rdf` (15 entity types, 33 relationship types) and one smaller RDF per challenge, `bindings.md`, `business-rules.md` |
 | `notebooks` | `01_load_lakehouses`, `02_extract_knowhow_ai_functions`, `03_sector_mapping_ai`, `04_evaluate_agents` |
