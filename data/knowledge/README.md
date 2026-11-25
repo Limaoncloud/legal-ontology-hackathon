@@ -35,6 +35,43 @@ A value a document does not state is left blank:
 * An engagement letter's `effective_from` and `last_reviewed_on` are the date of the letter.
 * Close-out notes have no review date.
 
+## The sector and market mappings
+
+The finance system records each matter under one of the firm's own 12 sectors (the business development pick-list used when a matter is opened) and, for some matters, a matter market. The ontology joins everything on NOSLegal codes. These three files, read from the appendices of the sector tagging guide `KH-PN-005`, say which NOSLegal sector or place each firm sector and market corresponds to. Challenge 1, *One sector language*, is built on them.
+
+| File | What it maps | Used by |
+|---|---|---|
+| `sector_mappings.csv` | The firm's sectors to NOSLegal sectors: the knowledge team's crosswalk (Appendix A) | The `SectorMapping` entity type and the `MappingFromFirmSector` and `MappingToSector` relationships. Notebook 03, which scores its AI-proposed mappings against the Approved rows. Questions Q102 and Q105 (rule R6) |
+| `market_place_map.csv` | The six place markets, such as Scotland and Middle East, to NOSLegal places (Appendix B) | The `MarketIsPlace` relationship. Question Q106 (rule R7) |
+| `market_sector_map.csv` | The other five markets (three sectors, a client segment and a theme), such as Renewables and Data Centres, to NOSLegal sectors (Appendix B) | The `MarketIsSector` relationship (rule R7) |
+
+Notebook 01 loads all three into `lh_knowledge` and checks that every firm sector, NOSLegal sector and place code in them exists (4 of its 28 reference checks). Questions that report by NOSLegal sector, such as Q101, Q104 and Q107, do not use these files: they use the NOSLegal sectors recorded against each matter in `data/finance/matter_sectors.csv`.
+
+### Columns in `sector_mappings.csv`
+
+| Column | Meaning |
+|---|---|
+| `mapping_id` | Row reference in Appendix A, `SM001` to `SM034` |
+| `firm_sector_code` | The firm sector, from `data/finance/firm_sectors.csv`. `FS99` General / Unassigned is not a sector and has no rows |
+| `noslegal_sector_code` | The NOSLegal sector it maps to, top level or sub-sector |
+| `match_type` | How the two scopes compare. **Exact**: the same scope (3 rows, such as Real Estate and NOSLegal Real estate). **Includes**: the NOSLegal sector sits within the firm sector, which is broader (26 rows, such as Telecoms within TMT). **Overlaps**: the NOSLegal sector is shared with another firm sector, so this firm sector covers only part of it (5 rows, such as hotels, which both Consumer & Retail and Sport & Leisure claim) |
+| `is_primary` | `True` for the main NOSLegal sector of the firm sector, exactly one per firm sector (11 rows). Every Exact row is primary and no Overlaps row is. Use it when a firm sector has to be shown as a single NOSLegal sector. It is not the same as `is_primary` in `matter_sectors.csv`, which marks the one sector a matter's fees and hours are reported under (rule R5) |
+| `confidence` | The reviewers' confidence, from 0 to 1, that the mapping is right. It tracks the match type: 0.90 to 0.95 for Exact rows, 0.75 to 0.95 for Approved Includes rows, 0.60 for Approved Overlaps rows and 0.50 for the two Proposed rows. It is for reviewers only: no business rule or question filters on it |
+| `status` | `Approved` (32 rows) or `Proposed` (2 rows). Report from Approved rows only (rule R6) |
+| `rationale` | Why the mapping exists, as written in the guide |
+| `proposed_by`, `reviewed_by`, `reviewed_on` | Who proposed the row, who reviewed it and when. The review columns are blank for the Proposed rows |
+
+Notebook 03 writes its AI proposals to `sector_mappings_ai_proposed` with the same columns. There, `match_type` and `confidence` are the model's judgement, `is_primary` is always `False`, `status` is `Proposed`, and a `similarity` score is added.
+
+### Columns in the market maps
+
+| File | Columns |
+|---|---|
+| `market_place_map.csv` | `market_code`, from `data/finance/firm_markets.csv`, and `place_code`, a NOSLegal place |
+| `market_sector_map.csv` | `market_code` and `sector_code`, a NOSLegal sector |
+
+A market can map to more than one code: Middle East maps to AE, QA and SA, and Data Centres to three sectors. Each market's kind (`Place`, `Sector`, `Client segment` or `Theme`) is in `firm_markets.csv`. As the guide puts it, markets that are places map to NOSLegal places, and the rest map to NOSLegal sectors. Never report a market as if it were a sector (rule R7).
+
 ## Checks and review status
 
 The extractor checks each document as it reads it, and stops with the file name and the reason on anything it cannot read:
