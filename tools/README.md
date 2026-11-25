@@ -4,7 +4,7 @@ The data is deterministic. From this folder run, in order:
 
 ```
 python gen_docs.py           # finance CSVs and the 74 know-how PDFs
-python extract_knowhow.py    # every knowledge CSV, read from the PDFs
+python extract_knowhow.py    # every knowledge CSV and the reference extractions, read from the PDFs
 python gen_eval.py           # question bank and expected answers
 python onto.py               # RDF files and bindings.md
 python gen_nb01.py           # notebook 01
@@ -14,6 +14,6 @@ python gen_architecture.py   # docs/images/legal-ontology-architecture.png (need
 
 `model.py` describes the fictional firm: clients, matters, terms of engagement, precedents, close-out notes, practice notes, its own sectors and markets, the sector crosswalk and the "as-of" date. `gen_docs.py` turns it into the finance CSVs and the PDFs; it writes no knowledge CSVs.
 
-`extract_knowhow.py` builds everything in `data/knowledge` from the PDFs alone. It turns NOSLegal names into codes with the official files in `data/noslegal-taxonomy/v4`, and links documents to clients and matters with the finance client and matter lists. It is rule-based: it knows the layout of the firm's templates and stops with the file name and the reason when a document does not match. [`data/knowledge/README.md`](../data/knowledge/README.md) says where each value comes from.
+`extract_knowhow.py` builds everything in `data/knowledge` from the PDFs alone, and the reference extractions in `evaluation/reference_extractions`: the answer key that notebook 02 scores participants' AI extraction against, and loads if they get stuck. `gen_eval.py` computes the expected answers from them. It turns NOSLegal names into codes with the official files in `data/noslegal-taxonomy/v4`, and links documents to clients and matters with the finance client and matter lists. It is rule-based: it knows the layout of the firm's templates and stops with the file name and the reason when a document does not match. [`data/knowledge/README.md`](../data/knowledge/README.md) says where each value comes from.
 
 Requires Python 3.10+, pandas, numpy, reportlab and pypdf.

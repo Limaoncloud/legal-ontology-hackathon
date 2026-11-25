@@ -185,24 +185,24 @@ l2 = card(X["c2"], s2["ytop"], WD["c2"], "Files / workshop / input", [
     "lh_knowledge, uploaded once",
     "• taxonomy/  NOSLegal CSVs",
     "• finance/  practice and finance extracts",
-    "• knowledge/  crosswalk, manifest, answer key",
-    "• evaluation/  question bank"], COL["lake"], sub="CSV upload")
+    "• knowledge/  crosswalk, manifest",
+    "• evaluation/  question bank, reference extractions"], COL["lake"], sub="CSV upload")
 
 # ---------- column 3: notebooks ----------
-n2 = card(X["c3"], TOP, WD["c3"], "02  Extract terms", [
+n2 = card(X["c3"], TOP, WD["c3"], "02  Extract know-how", [
     "ai.extract reads the 38 engagement letters straight from PDF",
-    "Fee caps, discounts, billing frequency, liability caps, governing law",
-    "Scored against the reviewed answer key; writes engagement_terms_ai"], COL["nb"], chips=("C2",), sub="Fabric AI functions")
+    "ai.generate_response reads 12 precedents and 18 close-out notes",
+    "Scored against the reference extractions; fallback: load them"], COL["nb"], chips=("C2", "C3"), sub="Fabric AI functions")
 n1 = card(X["c3"], n2["b"] - GAP, WD["c3"], "01  Load Lakehouses", [
     "Parse NOSLegal files as published",
-    "Validate 28 cross-silo references",
-    "Write 12 tables to lh_knowledge and 10 to lh_finance"], COL["nb"], sub="Spark notebook (setup)")
+    "Validate 23 cross-silo references",
+    "Write 7 tables to lh_knowledge and 10 to lh_finance"], COL["nb"], sub="Spark notebook (setup)")
 n3 = card(X["c3"], n1["b"] - GAP, WD["c3"], "03  Map sectors", [
     "ai.similarity, ai.generate_response, ai.classify",
     "Firm sectors mapped to NOSLegal; markets classified",
     "Writes sector_mappings_ai_proposed"], COL["nb"], chips=("C1",), sub="Fabric AI functions")
 n4 = card(X["c3"], n3["b"] - GAP, WD["c3"], "Human in the loop", [
-    "Knowledge team approves sector mappings and promotes extracted terms"], COL["nb"], dashed=True)
+    "Knowledge team approves sector mappings and promotes extracted know-how"], COL["nb"], dashed=True)
 
 # ---------- column 4: lakehouses ----------
 h1 = card(X["c4"], TOP, WD["c4"], "lh_knowledge  (12 tables)", [

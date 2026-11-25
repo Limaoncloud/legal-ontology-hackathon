@@ -13,7 +13,8 @@ def nb(cells, path):
     doc = {"cells": out, "metadata": {"kernelspec": {"display_name": "Synapse PySpark", "language": "Python", "name": "synapse_pyspark"},
                                       "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    json.dump(doc, open(path, "w"), indent=1)
+    with open(path, "w", encoding="utf-8") as f:            # same layout as Jupyter and VS Code: sorted keys, UTF-8
+        f.write(json.dumps(doc, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
 
 RUNTIME = r'''
 # Runtime context: resolve the two Lakehouses and build OneLake table paths (schema-enabled Lakehouses, dbo schema)

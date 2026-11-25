@@ -21,6 +21,8 @@ Show a law firm's data team, and the knowledge team through them, that an ontolo
 
 Suggested coaches: Challenge 1 Ines, Challenge 2 David, Challenge 3 Terry, Challenge 4 David, environment and capacity Bex.
 
+Participants extract the know-how (terms of engagement, precedent clauses, clause uses and lessons) from the PDFs themselves in notebook 02. If someone has spent about 20 minutes without usable rows, point them to the reference extractions in `evaluation/reference_extractions` and the `USE_REFERENCE_EXTRACTIONS` switch in notebook 02, so they still reach their checkpoint.
+
 ## Morning session outline: ontology fundamentals and best practices (40 minutes)
 
 1. The problem in the firm's own words: matters and time recording are structured; know-how (terms of engagement, precedent clauses, past experience) sits with the knowledge team; sectors and markets are used interchangeably.
@@ -42,7 +44,7 @@ Suggested coaches: Challenge 1 Ines, Challenge 2 David, Challenge 3 Terry, Chall
 ## Demo storyline (45 minutes, reference workspace)
 
 1. SharePoint know-how libraries appear in OneLake through a shortcut; open one engagement letter.
-2. Notebook 02 (pre-run): `ai.extract` reads the letters; show the accuracy table and one quote check.
+2. Notebook 02 (pre-run): `ai.extract` reads the letters and `ai.generate_response` the precedents and close-out notes; show the accuracy tables, one quote check and the review step before rows are promoted.
 3. The full ontology canvas (`contoso-legal-full.rdf`, pre-bound): NOSLegal sectors, places and work types in the middle, finance on one side, know-how on the other.
 4. Ontology agent in Plan mode: Q301 (similar matters for a Scots law renewables acquisition).
 5. Data agent without rules, then with rules: Q201 (fee cap exposure) and Q101 (fees by primary sector).
@@ -55,7 +57,7 @@ Suggested coaches: Challenge 1 Ines, Challenge 2 David, Challenge 3 Terry, Chall
 | Fri 20 Nov | Review the new repo; invite the v-team as collaborators; agree branch and review rules | Li, David |
 | Mon 23 Nov (v-team call) | Agree scenario and challenges; decide the environment (below); confirm attendees and capacity | v-team |
 | Fri 27 Nov | Build the reference workspace end to end: notebooks 01-03, full ontology bound, rules, three agents, baseline evaluation, screenshots | David, Ines |
-| Mon 30 Nov (v-team call) | Timed dry run of each challenge by someone who did not build it; fix issues | v-team |
+| Mon 30 Nov (v-team call) | Timed dry run of each challenge by someone who did not build it, including the AI extraction in notebook 02 and its capacity use; fix issues | v-team |
 | Wed 2 Dec | Send joining instructions and a one-page pre-read to the customer; confirm access | Li |
 | Fri 4 Dec | Provision participant workspaces and run notebook 01 in each (checkpoint 0); test the SharePoint shortcut in the target tenant | Bex |
 | Mon 7 Dec | Final capacity and tenant-setting check; open each agent once to warm it up | Bex, David |
@@ -73,7 +75,7 @@ All data is synthetic, so either option is acceptable from a data-handling point
 
 ## Capacity and settings checklist
 
-* Capacity assigned to every participant workspace; size for 6 to 8 concurrent users running notebooks, AI functions and data agents.
+* Capacity assigned to every participant workspace; size for 6 to 8 concurrent users running notebooks, AI functions and data agents. Notebook 02 runs AI over up to 68 PDFs per participant (38 for Challenge 2, 30 for Challenge 3).
 * Tenant settings: users can create Fabric items, ontology (preview) items and data agents; Copilot and Azure OpenAI features enabled; cross-geo processing and storage for AI if the capacity region requires it.
 * Lakehouses created with schemas enabled.
 * Evaluation SDK can be installed in notebooks (`fabric-data-agent-sdk`).
@@ -85,7 +87,8 @@ All data is synthetic, so either option is acceptable from a data-handling point
 |---|---|
 | Preview features change before the day | Dry run on 30 November and again on 7 December; keep screenshots current |
 | Binding many entities takes too long | Challenge slices of 7 to 9 entity types; `bindings.md` lists every key and mapping |
-| Extraction takes too long or consumes too much capacity | Notebook 01 loads the reviewed answer key, so challenges 2 and 3 do not depend on AI extraction |
+| Extraction takes too long, consumes too much capacity or gives poor results | Participants set `USE_REFERENCE_EXTRACTIONS = True` in notebook 02 to load the reference extractions (`evaluation/reference_extractions`) instead, so challenges 2 to 4 never depend on AI extraction working |
+| A participant's answers differ from the checkpoints | The expected answers are computed from the reference extractions. Compare the participant's rows with the reference CSVs: a good discussion of why extracted values need review |
 | Agent answers "no data" just after setup | Warm agents up the day before; wait a few minutes and retry |
 | Participants fall behind | Every challenge starts from checkpoint 0 and has its own checkpoint answer |
 | Synthetic data feels artificial | Explain the design choices: the firm, its pick-lists and the stories (capped fees, quarterly billing, legacy sectors) mirror the scoping call |

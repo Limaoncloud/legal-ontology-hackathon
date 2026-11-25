@@ -5,34 +5,204 @@ NB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "notebooks")
 
 # ======================= 02 extract know-how =======================
 I2 = r'''
-# 02 - Turn SharePoint know-how into data (Challenge 2, stretch for Challenge 3)
+# 02 - Turn SharePoint know-how into data (Challenges 2 and 3)
 
 The use case, in a law firm data lead's words: *"rather than asking the knowledge team to find the terms of engagement for a client, extract exactly what we're after and add it as an attribute."*
 
-This notebook reads the engagement letters (PDF) directly with **Fabric AI functions** (`ai.extract` with `column_type="path"`), normalises the values (money, governing law codes), checks that the quoted fee clause really appears in the letter, compares every field with the reviewed answer key and writes `lh_knowledge.engagement_terms_ai`.
+This notebook reads the know-how PDFs directly with **Fabric AI functions** and builds the know-how tables that the ontology binds to:
 
-* No Azure resources are needed: AI functions use Fabric's built-in AI endpoint and consume capacity (watch the progress bar cost estimate).
+| Part | Reads | AI function | Ontology tables | Challenge |
+|---|---|---|---|---|
+| A | 38 engagement letters in `Terms of Engagement` | `ai.extract` | `engagement_terms`, `matter_applicable_terms` | 2 |
+| B | 12 precedents in `Precedent Clauses` | `ai.generate_response` with a JSON schema | `precedent_clauses` | 3 |
+| C | 18 close-out notes in `Matter Close-out Notes` | `ai.generate_response` with a JSON schema | `clause_uses`, `matter_lessons` | 3 |
+
+Each part normalises the AI output, scores it against the **reference extractions** (the reviewed answer key from `evaluation/reference_extractions`) and saves it for review as a `*_ai` table, marked *Provisional*. When you are happy with the rows, set `PROMOTE_TO_ONTOLOGY = True`, run the parameters cell and the last cell. The last cell checks every reference and writes the ontology tables (business rule R10: extracted values are evidence that needs review).
+
+> **Struggling to generate the data from the PDFs?** Set `USE_REFERENCE_EXTRACTIONS = True` and run the notebook. It skips the AI calls and writes the reference extractions to the same tables, so you can carry on with the ontology. To see what a correct extraction looks like, open the CSVs in `evaluation/reference_extractions` in the repo.
+
+* Use `EXTRACT_TERMS` (Challenge 2) and `EXTRACT_CLAUSES_AND_LESSONS` (Challenge 3) to run only the parts you need. Challenge 4 needs all of them.
+* No Azure resources are needed: AI functions use Fabric's built-in AI endpoint and consume capacity (watch the progress bar cost estimate). Part A reads 38 PDFs; parts B and C read 30.
 * Multimodal AI functions read PDF, images and text files. Word files must be converted to PDF first: the sample know-how is supplied as PDF.
 * `Files/knowhow` can be an uploaded copy of `data/knowledge/documents` or a OneLake shortcut to the SharePoint know-how libraries.
-* Treat AI output as **provisional** until a reviewer signs it off (business rule R10). Set `PROMOTE_TO_ONTOLOGY = True` only after review.
+* The AI reads the content. Document metadata (client, matter, jurisdiction, sector and work type tags, review dates) comes from the SharePoint manifest `knowhow_documents`, as a SharePoint library would hold it.
 '''
 P2 = r'''
 # Parameters
 KNOWLEDGE_LAKEHOUSE = "lh_knowledge"      # attach as default Lakehouse
 FINANCE_LAKEHOUSE = "lh_finance"
 KNOWHOW_DIR = "/lakehouse/default/Files/knowhow"
-TOE_FOLDER = f"{KNOWHOW_DIR}/Terms of Engagement"
-CLOSEOUT_FOLDER = f"{KNOWHOW_DIR}/Matter Close-out Notes"
-RUN_CLOSEOUT_EXTRACTION = False   # stretch: clause positions and lessons from close-out notes
-PROMOTE_TO_ONTOLOGY = False       # True replaces engagement_terms (and matter_applicable_terms) with the AI rows
-ALLOW_OVERWRITE = True            # the *_ai output tables are rewritten on every run
+REFERENCE_DIR = "/lakehouse/default/Files/workshop/input/evaluation/reference_extractions"
+EXTRACT_TERMS = True                  # part A (Challenge 2): engagement letters -> engagement_terms
+EXTRACT_CLAUSES_AND_LESSONS = True    # parts B and C (Challenge 3): precedents and close-out notes -> precedent_clauses, clause_uses, matter_lessons
+USE_REFERENCE_EXTRACTIONS = False     # struggling? True skips the AI and writes the reviewed reference extractions instead
+PROMOTE_TO_ONTOLOGY = False           # after review, True writes your AI rows to the tables the ontology binds to
+ALLOW_OVERWRITE = True                # the *_ai tables and the ontology tables are rewritten on every run
 '''
 PIP2 = "%pip install -q pypdf"
 IMPORTS2 = r'''
-import glob, json, re
+import glob, json, os, re
 import pandas as pd
 import synapse.ml.aifunc as aifunc          # adds the .ai accessor to pandas
 from pypdf import PdfReader
+'''
+TERMS_RULE = r'''
+
+# Business rule R8 as code: which terms apply to each matter (builds matter_applicable_terms)
+# applicable_terms links matters to engagement terms: matter-specific terms take precedence.
+# Otherwise selects the latest client framework effective by opening, or the earliest if none was in force.
+# Matters without either kind of terms are omitted from that link table. No Lakehouse writes occur here.
+def _day(v):
+    return None if v is None or (isinstance(v, float) and v != v) else pd.Timestamp(v).date()
+
+def applicable_terms(matters, terms):
+    """Business rule R8: matter-specific terms win; otherwise the client's framework terms in force at opening."""
+    terms = terms.assign(effective_from=terms.effective_from.map(_day))
+    spec = {t.matter_id: t.terms_id for t in terms.itertuples() if t.matter_id}
+    fw = terms[terms.matter_id.isna()].sort_values("effective_from")
+    rows = []
+    for m in matters.itertuples():
+        if m.matter_id in spec:
+            rows.append((m.matter_id, spec[m.matter_id], "Matter-specific"))
+            continue
+        cands = fw[fw.client_id == m.client_id]
+        if cands.empty:
+            continue
+        in_force = cands[cands.effective_from <= _day(m.opened_on)]
+        pick = (in_force if not in_force.empty else cands).iloc[-1 if not in_force.empty else 0]
+        rows.append((m.matter_id, pick.terms_id, "Client framework"))
+    return pd.DataFrame(rows, columns=["matter_id", "terms_id", "terms_scope"], dtype=object)
+
+# The know-how tables the ontology binds to, with their columns (the same as the reference extraction CSVs)
+REFERENCE_TABLES = ["engagement_terms", "precedent_clauses", "clause_uses", "matter_lessons"]
+REFERENCE_COLUMNS = {
+    "engagement_terms": ["terms_id", "document_id", "client_id", "matter_id", "terms_scope", "effective_from", "fee_arrangement",
+                         "discount_pct", "fee_cap_gbp", "fixed_fee_gbp", "blended_rate_gbp", "billing_frequency", "payment_terms_days",
+                         "liability_cap_gbp", "governing_law_code", "fee_clause_quote", "review_status", "extraction_method"],
+    "precedent_clauses": ["clause_id", "document_id", "clause_type", "title", "position", "jurisdiction_code", "sector_code",
+                          "work_type_code", "summary", "key_term", "last_reviewed_on"],
+    "clause_uses": ["clause_use_id", "matter_id", "clause_id", "document_id", "agreed_position", "negotiation_note"],
+    "matter_lessons": ["lesson_id", "matter_id", "document_id", "lesson_category", "lesson_text"],
+}
+KEYS = {"engagement_terms": "terms_id", "precedent_clauses": "clause_id", "clause_uses": "clause_use_id", "matter_lessons": "lesson_id"}
+N1_TYPES = TYPES
+'''
+NEW_HELPERS = r'''
+
+# --- Parts B and C: precedents and close-out notes ---
+POSITIONS = {"standard": "Standard", "fallback": "Fallback", "walk-away": "Walk-away", "walk away": "Walk-away", "walkaway": "Walk-away"}
+
+def clean(v):
+    v = first(v)
+    return None if _empty(v) else re.sub(r"\s+", " ", str(v)).strip()
+
+def position(v):
+    v = clean(v)
+    return POSITIONS.get(v.lower()) if v else None
+
+def clause_ref(v):
+    """Precedent position references such as PC-WAR-SC-F: upper case, no spaces."""
+    v = clean(v)
+    return re.sub(r"\s+", "", v).upper() if v else None
+
+def parse_json(v):
+    if isinstance(v, dict):
+        return v
+    try:
+        return json.loads(v)
+    except (TypeError, ValueError):
+        return {}
+
+def normalise_precedents(raw, manifest):
+    """One row per position. The AI reads the content; title, tags and review date come from the manifest."""
+    man = manifest.set_index("document_id")
+    rows = []
+    for r in raw.itertuples():
+        j, d = parse_json(r.response), man.loc[r.document_id]
+        for p in j.get("positions", []):
+            rows.append(dict(clause_id=clause_ref(p.get("clause_id")), document_id=r.document_id, clause_type=clean(j.get("clause_type")),
+                             title=d.title, position=position(p.get("position")), jurisdiction_code=d.jurisdiction_code,
+                             sector_code=d.sector_code, work_type_code=d.work_type_code, summary=clean(p.get("summary")),
+                             key_term=clean(p.get("key_term")), last_reviewed_on=d.last_reviewed_on))
+    out = pd.DataFrame(rows, columns=REFERENCE_COLUMNS["precedent_clauses"])
+    out["review_status"] = "Provisional"
+    out["extraction_method"] = "Fabric AI functions (ai.generate_response)"
+    return out
+
+def normalise_closeouts(raw):
+    """Clause positions agreed and lessons learned, numbered in document order (CU001..., LL001...)."""
+    uses, lessons = [], []
+    for r in raw.sort_values("document_id").itertuples():
+        j = parse_json(r.response)
+        uses += [dict(matter_id=r.matter_id, clause_id=clause_ref(c.get("clause_id")), document_id=r.document_id,
+                      agreed_position=position(c.get("agreed_position")), negotiation_note=clean(c.get("negotiation_note")))
+                 for c in j.get("clauses", [])]
+        lessons += [dict(matter_id=r.matter_id, document_id=r.document_id, lesson_category=clean(l.get("lesson_category")),
+                         lesson_text=clean(l.get("lesson_text"))) for l in j.get("lessons", [])]
+    uses = pd.DataFrame(uses, columns=REFERENCE_COLUMNS["clause_uses"][1:])
+    uses.insert(0, "clause_use_id", [f"CU{i:03d}" for i in range(1, len(uses) + 1)])
+    lessons = pd.DataFrame(lessons, columns=REFERENCE_COLUMNS["matter_lessons"][1:])
+    lessons.insert(0, "lesson_id", [f"LL{i:03d}" for i in range(1, len(lessons) + 1)])
+    for t in (uses, lessons):
+        t["review_status"] = "Provisional"
+        t["extraction_method"] = "Fabric AI functions (ai.generate_response)"
+    return uses, lessons
+
+# --- Scoring against the reference extractions ---
+def canon(v):
+    """Text for comparison: one space between words, straight quotes and dashes, no closing full stop, case-insensitive."""
+    v = clean(v)
+    if v is None:
+        return ""
+    v = v.replace("\u2019", "'").replace("\u2018", "'").replace("\u2013", "-").replace("\u2014", "-")
+    return v.rstrip(" .;:").casefold()
+
+def keys(df, cols):
+    return {tuple(canon(v) for v in row) for row in df[cols].itertuples(index=False, name=None)}
+
+def score_sets(pred, gold):
+    agreed = len(pred & gold)
+    return dict(extracted=len(pred), expected=len(gold), agreed=agreed,
+                precision=round(agreed / max(len(pred), 1), 2), recall=round(agreed / max(len(gold), 1), 2))
+
+def field_accuracy(ai, ref, on, fields):
+    """Share of matched rows where each field equals the reference (after canon)."""
+    m = ai.merge(ref, on=on, suffixes=("_ai", "_ref"))
+    on = [on] if isinstance(on, str) else on
+    rows = []
+    for f in fields:
+        ok = [canon(a) == canon(b) for a, b in zip(m[f + "_ai"], m[f + "_ref"])]
+        bad = [" / ".join(map(str, k)) for k, good in zip(m[on].itertuples(index=False, name=None), ok) if not good]
+        rows.append(dict(field=f, rows_compared=len(ok), accuracy_pct=round(100 * sum(ok) / max(len(ok), 1), 1),
+                         mismatches=", ".join(bad[:8]) + (" ..." if len(bad) > 8 else "")))
+    return pd.DataFrame(rows)
+
+# --- Reference checks before anything reaches the ontology ---
+def drop_bad_references(final, manifest, clients, matters, places):
+    """Keep the rows whose key is unique and whose references resolve; list the rest (they would break ontology relationships)."""
+    valid = {"document_id": set(manifest.document_id), "client_id": set(clients.client_id), "matter_id": set(matters.matter_id),
+             "governing_law_code": set(places.place_code), "jurisdiction_code": set(places.place_code)}
+    checks = {"engagement_terms": ["document_id", "client_id", "matter_id", "governing_law_code"],
+              "precedent_clauses": ["document_id", "jurisdiction_code"],
+              "clause_uses": ["document_id", "matter_id", "clause_id"],
+              "matter_lessons": ["document_id", "matter_id"]}
+    out = {}
+    for t in REFERENCE_TABLES:                                   # precedents are checked before the clause uses that point at them
+        if t not in final:
+            continue
+        df, key = final[t].reset_index(drop=True), KEYS[t]
+        if t == "clause_uses":
+            valid["clause_id"] = set(out["precedent_clauses"].clause_id) if "precedent_clauses" in out else set()
+        reasons = {i: f"missing or duplicate {key}" for i in df.index[df[key].isna() | df.duplicated(key, keep="first")]}
+        for col in checks[t]:
+            for i in df.index[df[col].notna() & ~df[col].isin(list(valid[col]))]:
+                reasons.setdefault(i, f"{col} {df.at[i, col]} not found")
+        if reasons:
+            print(f"{t}: {len(reasons)} row(s) left out")
+            for i, why in reasons.items():
+                print(f"   {df.at[i, key]} from {df.at[i, 'document_id']}: {why}")
+        out[t] = df.drop(index=list(reasons)).reset_index(drop=True)
+    return out
 '''
 HELPERS2 = r'''
 # Normalisation, grounding and comparison helpers (plain Python - easy to unit test)
@@ -116,10 +286,11 @@ def compare(ai, ref):
 
 def normalise(raw, manifest):
     man = manifest.set_index("document_id")
+    matter_ids = [m if isinstance(m, str) and m else None for m in raw.matter_id]
     out = pd.DataFrame({
         "terms_id": [d.replace("KH-", "") for d in raw.document_id],
         "document_id": raw.document_id, "client_id": raw.client_id,
-        "matter_id": [m if isinstance(m, str) and m else None for m in raw.matter_id],
+        "matter_id": matter_ids,
         "effective_from": [man.loc[d, "last_reviewed_on"] for d in raw.document_id],
         "fee_arrangement": raw.fee_arrangement.map(first),
         "discount_pct": raw.discount_pct.map(lambda v: number(v, 0.0)),
@@ -131,24 +302,47 @@ def normalise(raw, manifest):
         "governing_law_code": raw.governing_law.map(law_code),
         "fee_clause_quote": raw.fee_clause_quote.map(first),
     })
-    out.insert(4, "terms_scope", ["Matter-specific" if m else "Client framework" for m in out.matter_id])
+    out.insert(4, "terms_scope", ["Matter-specific" if m else "Client framework" for m in matter_ids])
+    out["matter_id"] = pd.Series(matter_ids, index=out.index, dtype=object)       # keep None (not NaN) for framework terms
     out["review_status"] = "Provisional"
     out["extraction_method"] = "Fabric AI functions (ai.extract)"
     return out
-'''
-LIST2 = r'''
-# Find the engagement letters and join them to the SharePoint manifest (document metadata)
+''' + NEW_HELPERS
+LOAD2 = r'''
+# Inputs: the manifest and lookups written by notebook 01, the reference extractions and the PDFs in each library
 manifest = read_table(KNOWLEDGE_LAKEHOUSE, "knowhow_documents")
-reference = read_table(KNOWLEDGE_LAKEHOUSE, "engagement_terms")      # reviewed answer key loaded by notebook 01
-toe = pd.DataFrame({"file_path": sorted(glob.glob(f"{TOE_FOLDER}/*.pdf"))})
-toe["file_name"] = toe.file_path.str.split("/").str[-1]
-toe = toe.merge(manifest[["document_id", "file_name", "client_id", "matter_id"]], on="file_name", how="left")
-if toe.document_id.isna().any():
-    raise ValueError(f"Files not in the manifest: {list(toe[toe.document_id.isna()].file_name)}")
-print(f"{len(toe)} engagement letters ready for extraction")
+places = read_table(KNOWLEDGE_LAKEHOUSE, "noslegal_places")
+clients = read_table(FINANCE_LAKEHOUSE, "clients")
+matters = read_table(FINANCE_LAKEHOUSE, "matters")
+reference = {t: load_csv(f"{REFERENCE_DIR}/{t}.csv", t) for t in REFERENCE_TABLES if os.path.exists(f"{REFERENCE_DIR}/{t}.csv")}
+print("Reference extractions found:", ", ".join(f"{t} ({len(df)} rows)" for t, df in reference.items()) or "none")
+if USE_REFERENCE_EXTRACTIONS:
+    missing = [t for t in REFERENCE_TABLES if t not in reference]
+    if missing:
+        raise FileNotFoundError(f"USE_REFERENCE_EXTRACTIONS is True but {missing} are missing: upload evaluation/reference_extractions to {REFERENCE_DIR}")
+    print("USE_REFERENCE_EXTRACTIONS is True: the AI cells are skipped and the last cell writes the reference extractions.")
+RUN_A = EXTRACT_TERMS and not USE_REFERENCE_EXTRACTIONS
+RUN_B_C = EXTRACT_CLAUSES_AND_LESSONS and not USE_REFERENCE_EXTRACTIONS
+
+def list_pdfs(library):
+    """The PDFs in one know-how library, joined to the manifest (document id, client, matter)."""
+    files = pd.DataFrame({"file_path": sorted(glob.glob(f"{KNOWHOW_DIR}/{library}/*.pdf"))}, dtype=object)
+    if files.empty:
+        raise FileNotFoundError(f"No PDFs in {KNOWHOW_DIR}/{library}: upload data/knowledge/documents to Files/knowhow or create the shortcut")
+    files["file_name"] = files.file_path.str.split("/").str[-1]
+    files = files.merge(manifest[["document_id", "file_name", "client_id", "matter_id"]], on="file_name", how="left")
+    if files.document_id.isna().any():
+        raise ValueError(f"Files in {library} that are not in the manifest: {list(files[files.document_id.isna()].file_name)}")
+    print(f"{library}: {len(files)} PDFs")
+    return files
+
+toe = list_pdfs("Terms of Engagement") if RUN_A else None
+prec = list_pdfs("Precedent Clauses") if RUN_B_C else None
+co = list_pdfs("Matter Close-out Notes") if RUN_B_C else None
 '''
-EXTRACT2 = r'''
-# Extract the terms of engagement straight from the PDFs (this code uses AI - always review the output)
+MD_A = "## Part A - Terms of engagement from the engagement letters (Challenge 2)"
+EXTRACT_A = r'''
+# Part A, step 1 - extract the terms of engagement straight from the PDFs (this code uses AI - always review the output)
 LABELS = [
     aifunc.ExtractLabel("fee_arrangement", description="How professional fees are charged.", max_items=1,
                         properties={"enum": ["Hourly rates", "Discounted hourly rates", "Blended rate", "Capped fee", "Fixed fee"]}),
@@ -164,66 +358,147 @@ LABELS = [
                         properties={"enum": ["England and Wales", "Scotland", "Northern Ireland", "Ireland", "Singapore", "Other"]}),
     aifunc.ExtractLabel("fee_clause_quote", description="The exact sentence in the Fees section that states how fees are charged.", max_items=1),
 ]
-extracted = toe["file_path"].ai.extract(*LABELS, column_type="path")
-raw = pd.concat([toe.reset_index(drop=True), extracted.reset_index(drop=True)], axis=1)
-ai_terms = normalise(raw, manifest)
-ai_terms["quote_found_in_document"] = [bool(q) and norm_text(q) in norm_text(pdf_text(p)) for q, p in zip(ai_terms.fee_clause_quote, raw.file_path)]
-display(ai_terms)
+if RUN_A:
+    extracted = toe["file_path"].ai.extract(*LABELS, column_type="path")
+    raw = pd.concat([toe.reset_index(drop=True), extracted.reset_index(drop=True)], axis=1)
+    ai_terms = normalise(raw, manifest)
+    ai_terms["quote_found_in_document"] = [bool(q) and norm_text(q) in norm_text(pdf_text(p)) for q, p in zip(ai_terms.fee_clause_quote, raw.file_path)]
+    display(ai_terms)
+else:
+    print("Part A skipped (EXTRACT_TERMS is False or USE_REFERENCE_EXTRACTIONS is True).")
 '''
-COMPARE2 = r'''
-# How good is the extraction? Field-level accuracy against the reviewed answer key
-scores, joined = compare(ai_terms, reference)
-display(scores)
-print("Quotes found verbatim in the source letter:", int(ai_terms.quote_found_in_document.sum()), "of", len(ai_terms))
-# Discussion: which fields are hardest? Look at '£180k', '£10m', 'English law' and 'Scots law' wording in the letters.
+SCORE_A = r'''
+# Part A, step 2 - how good is the extraction? Field-level accuracy against the reference extractions, then save the rows for review
+if RUN_A:
+    if "engagement_terms" in reference:
+        scores, joined = compare(ai_terms, reference["engagement_terms"])
+        display(scores)
+    else:
+        print("No reference extractions to score against: upload evaluation/reference_extractions to", REFERENCE_DIR)
+    print("Quotes found verbatim in the source letter:", int(ai_terms.quote_found_in_document.sum()), "of", len(ai_terms))
+    write_tables([(KNOWLEDGE_LAKEHOUSE, "engagement_terms_ai", ai_terms, dict(N1_TYPES["engagement_terms"], quote_found_in_document="bool"))],
+                 ALLOW_OVERWRITE)
+# Discussion: which fields are hardest? Look at the '£180k', '£10m', 'English law' and 'Scots law' wording in the letters.
 '''
-WRITE2 = r'''
-# Save the AI rows next to the answer key; optionally promote them to the ontology-bound table
-TYPES2 = dict(N1_TYPES["engagement_terms"]); TYPES2["quote_found_in_document"] = "bool"
-plan = [(KNOWLEDGE_LAKEHOUSE, "engagement_terms_ai", ai_terms, TYPES2)]
-if PROMOTE_TO_ONTOLOGY:
-    matters = read_table(FINANCE_LAKEHOUSE, "matters")
-    promoted = ai_terms.drop(columns=["quote_found_in_document"])
-    plan += [(KNOWLEDGE_LAKEHOUSE, "engagement_terms", promoted, N1_TYPES["engagement_terms"]),
-             (KNOWLEDGE_LAKEHOUSE, "matter_applicable_terms", applicable_terms(matters, promoted), {})]
-write_tables(plan, ALLOW_OVERWRITE)
+MD_B = "## Part B - Precedent clause positions from the clause library (Challenge 3)"
+EXTRACT_B = r'''
+# Part B, step 1 - read every position in each precedent with a JSON schema (this code uses AI - always review the output)
+PRECEDENT_SCHEMA = {"type": "json_schema", "json_schema": {"name": "precedent", "strict": True, "schema": {
+    "type": "object", "additionalProperties": False, "required": ["clause_type", "positions"],
+    "properties": {
+        "clause_type": {"type": "string", "description": "The clause type in the header, for example Limitation of liability"},
+        "positions": {"type": "array", "items": {"type": "object", "additionalProperties": False,
+                      "required": ["clause_id", "position", "summary", "key_term"],
+                      "properties": {"clause_id": {"type": "string", "description": "Position reference in brackets after the heading, for example PC-LOL-EW-S"},
+                                     "position": {"type": "string", "enum": ["Standard", "Fallback", "Walk-away"]},
+                                     "summary": {"type": "string", "description": "The paragraph under the position heading, word for word"},
+                                     "key_term": {"type": "string", "description": "The text after 'Key term:', word for word"}}}}}}}}
+PRECEDENT_PROMPT = ("This PDF is a precedent from a law firm's clause library. Return the clause type shown in the header and every position "
+                    "(standard, fallback and walk-away) with its reference in brackets, the paragraph under its heading as the summary, "
+                    "and the text after 'Key term:'. Copy the wording exactly. Return JSON.")
+if RUN_B_C:
+    prec["response"] = prec["file_path"].ai.generate_response(prompt=PRECEDENT_PROMPT, column_type="path", response_format=PRECEDENT_SCHEMA)
+    ai_clauses = normalise_precedents(prec, manifest)
+    display(ai_clauses)
+else:
+    print("Part B skipped (EXTRACT_CLAUSES_AND_LESSONS is False or USE_REFERENCE_EXTRACTIONS is True).")
 '''
-CLOSEOUT2 = r'''
-# Stretch: clause positions and lessons learned from matter close-out notes (this code uses AI - review the output)
+SCORE_B = r'''
+# Part B, step 2 - score against the reference extractions, then save the rows for review
+if RUN_B_C:
+    if "precedent_clauses" in reference:
+        ref = reference["precedent_clauses"]
+        display(pd.DataFrame([dict(check="positions found (clause_id)", **score_sets(keys(ai_clauses, ["clause_id"]), keys(ref, ["clause_id"])))]))
+        display(field_accuracy(ai_clauses, ref, "clause_id", ["clause_type", "position", "summary", "key_term"]))
+    else:
+        print("No reference extractions to score against: upload evaluation/reference_extractions to", REFERENCE_DIR)
+    write_tables([(KNOWLEDGE_LAKEHOUSE, "precedent_clauses_ai", ai_clauses, N1_TYPES["precedent_clauses"])], ALLOW_OVERWRITE)
+'''
+MD_C = "## Part C - Clause positions agreed and lessons learned from the matter close-out notes (Challenge 3)"
+EXTRACT_C = r'''
+# Part C, step 1 - list the clause positions agreed and the lessons in each close-out note (this code uses AI - always review the output)
 CLOSEOUT_SCHEMA = {"type": "json_schema", "json_schema": {"name": "closeout", "strict": True, "schema": {
     "type": "object", "additionalProperties": False, "required": ["clauses", "lessons"],
     "properties": {
         "clauses": {"type": "array", "items": {"type": "object", "additionalProperties": False,
-                    "required": ["clause_id", "agreed_position", "note"],
-                    "properties": {"clause_id": {"type": "string", "description": "Precedent position id shown in brackets, e.g. PC-WAR-SC-F"},
+                    "required": ["clause_id", "agreed_position", "negotiation_note"],
+                    "properties": {"clause_id": {"type": "string", "description": "Precedent position reference in brackets, for example PC-WAR-SC-F"},
                                    "agreed_position": {"type": "string", "enum": ["Standard", "Fallback", "Walk-away"]},
-                                   "note": {"type": "string"}}}},
-        "lessons": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["category", "text"],
-                    "properties": {"category": {"type": "string", "enum": ["Scoping", "Staffing", "Fees", "Process", "Risk"]},
-                                   "text": {"type": "string"}}}}}}}}
-if RUN_CLOSEOUT_EXTRACTION:
-    co = pd.DataFrame({"file_path": sorted(glob.glob(f"{CLOSEOUT_FOLDER}/*.pdf"))})
-    co["file_name"] = co.file_path.str.split("/").str[-1]
-    co = co.merge(manifest[["document_id", "file_name", "matter_id"]], on="file_name")
-    co["json"] = co["file_path"].ai.generate_response(
-        prompt="List the precedent clauses used (with the position agreed) and the lessons learned in this matter close-out note. Return JSON.",
-        column_type="path", response_format=CLOSEOUT_SCHEMA)
-    uses, lessons = [], []
-    for r in co.itertuples():
-        j = json.loads(r.json)
-        uses += [dict(matter_id=r.matter_id, document_id=r.document_id, **c) for c in j["clauses"]]
-        lessons += [dict(matter_id=r.matter_id, document_id=r.document_id, **l) for l in j["lessons"]]
-    uses, lessons = pd.DataFrame(uses), pd.DataFrame(lessons)
-    ref_uses = read_table(KNOWLEDGE_LAKEHOUSE, "clause_uses")
-    gold = set(zip(ref_uses.matter_id, ref_uses.clause_id)); got = set(zip(uses.matter_id, uses.clause_id))
-    print(f"Clause uses: precision {len(gold & got) / max(len(got), 1):.0%}, recall {len(gold & got) / max(len(gold), 1):.0%}")
-    print(f"Lessons extracted: {len(lessons)} (answer key: {len(read_table(KNOWLEDGE_LAKEHOUSE, 'matter_lessons'))})")
-    write_tables([(KNOWLEDGE_LAKEHOUSE, "clause_uses_ai", uses, {}), (KNOWLEDGE_LAKEHOUSE, "matter_lessons_ai", lessons, {})], ALLOW_OVERWRITE)
+                                   "negotiation_note": {"type": "string", "description": "The sentence after 'agreed at the ... position', word for word"}}}},
+        "lessons": {"type": "array", "items": {"type": "object", "additionalProperties": False,
+                    "required": ["lesson_category", "lesson_text"],
+                    "properties": {"lesson_category": {"type": "string", "enum": ["Scoping", "Staffing", "Fees", "Process", "Risk"]},
+                                   "lesson_text": {"type": "string", "description": "The lesson after the category and colon, word for word"}}}}}}}}
+CLOSEOUT_PROMPT = ("This PDF is a matter close-out note from a law firm. Under 'Precedent clauses used', list every clause with its position "
+                   "reference in brackets (for example PC-WAR-SC-F), the position agreed and the negotiation note that follows. If the note "
+                   "has no such section, return an empty list of clauses. Under 'Lessons learned', list every lesson with its category "
+                   "(the word before the colon) and the text after the colon. Copy the wording exactly. Return JSON.")
+if RUN_B_C:
+    co["response"] = co["file_path"].ai.generate_response(prompt=CLOSEOUT_PROMPT, column_type="path", response_format=CLOSEOUT_SCHEMA)
+    ai_uses, ai_lessons = normalise_closeouts(co)
+    display(ai_uses)
+    display(ai_lessons)
 else:
-    print("Skipped: set RUN_CLOSEOUT_EXTRACTION = True to try the stretch goal.")
+    print("Part C skipped (EXTRACT_CLAUSES_AND_LESSONS is False or USE_REFERENCE_EXTRACTIONS is True).")
 '''
-SHARED2 = "# Shared definitions from notebook 01 (types and the applicable-terms rule)\n" + \
-    N1.LOADERS.replace("import pandas as pd\n", "import pandas as pd\nfrom datetime import date\n") + "\nN1_TYPES = TYPES\n"
+SCORE_C = r'''
+# Part C, step 2 - score against the reference extractions, then save the rows for review
+if RUN_B_C:
+    if "clause_uses" in reference and "matter_lessons" in reference:
+        ru, rl = reference["clause_uses"], reference["matter_lessons"]
+        display(pd.DataFrame([
+            dict(check="clause positions agreed (matter, clause, position)", **score_sets(keys(ai_uses, ["matter_id", "clause_id", "agreed_position"]),
+                                                                                       keys(ru, ["matter_id", "clause_id", "agreed_position"]))),
+            dict(check="lessons (matter, category, text)", **score_sets(keys(ai_lessons, ["matter_id", "lesson_category", "lesson_text"]),
+                                                                      keys(rl, ["matter_id", "lesson_category", "lesson_text"]))),
+            dict(check="lessons, ignoring the category", **score_sets(keys(ai_lessons, ["matter_id", "lesson_text"]), keys(rl, ["matter_id", "lesson_text"]))),
+        ]))
+        display(field_accuracy(ai_uses, ru, ["matter_id", "clause_id"], ["agreed_position", "negotiation_note"]))
+    else:
+        print("No reference extractions to score against: upload evaluation/reference_extractions to", REFERENCE_DIR)
+    write_tables([(KNOWLEDGE_LAKEHOUSE, "clause_uses_ai", ai_uses, N1_TYPES["clause_uses"]),
+                  (KNOWLEDGE_LAKEHOUSE, "matter_lessons_ai", ai_lessons, N1_TYPES["matter_lessons"])], ALLOW_OVERWRITE)
+# Discussion: which close-out notes have no clause positions? Did the model invent any? Which lessons changed category?
+'''
+MD_W = "## Write the ontology tables (after review, or from the reference extractions)"
+PROMOTE2 = r'''
+# Write the tables the ontology binds to: your reviewed AI rows (PROMOTE_TO_ONTOLOGY) or the reference extractions (USE_REFERENCE_EXTRACTIONS)
+parts = (["engagement_terms"] if EXTRACT_TERMS else []) + (["precedent_clauses", "clause_uses", "matter_lessons"] if EXTRACT_CLAUSES_AND_LESSONS else [])
+
+def read_ai(table):
+    try:
+        return read_table(KNOWLEDGE_LAKEHOUSE, f"{table}_ai")[REFERENCE_COLUMNS[table]]
+    except Exception as e:
+        raise RuntimeError(f"{table}_ai not found: run its part of this notebook first, or set USE_REFERENCE_EXTRACTIONS = True") from e
+
+if USE_REFERENCE_EXTRACTIONS:
+    final, source = {t: reference[t] for t in parts}, "the reference extractions"
+elif PROMOTE_TO_ONTOLOGY:
+    final, source = {t: read_ai(t) for t in parts}, "your AI extraction (the *_ai tables)"
+else:
+    final, source = {}, None
+    print("Nothing written to the ontology tables yet. Review the AI rows and scores above, then set PROMOTE_TO_ONTOLOGY = True,\n"
+          "run the parameters cell and run this cell again. Struggling? Set USE_REFERENCE_EXTRACTIONS = True and run the notebook again.")
+if final:
+    final = drop_bad_references(final, manifest, clients, matters, places)
+    plan = [(KNOWLEDGE_LAKEHOUSE, t, df, N1_TYPES[t]) for t, df in final.items()]
+    if "engagement_terms" in final:
+        plan.append((KNOWLEDGE_LAKEHOUSE, "matter_applicable_terms", applicable_terms(matters, final["engagement_terms"]), {}))
+    write_tables(plan, ALLOW_OVERWRITE)
+    print(f"Ontology tables written from {source}.")
+    if "engagement_terms" in final:
+        print("Checkpoint for Challenge 2: matter_applicable_terms should have 62 rows, one per matter.")
+'''
+
+
+def shared2():
+    """Notebook 01's column types and typed CSV loader (without its comment header), plus R8 and the know-how table layouts."""
+    code = N1.LOADERS.split("import pandas as pd", 1)[1]
+    return ("# Shared definitions: column types and the typed CSV loader from notebook 01, business rule R8 and the know-how table layouts\n"
+            "import pandas as pd\nfrom datetime import date" + code.rstrip("\n") + TERMS_RULE)
+
+
+SHARED2 = shared2()
 
 # ======================= 03 sector mapping =======================
 I3 = r'''
@@ -342,6 +617,8 @@ Use the Fabric data agent SDK to run the question bank against several agent con
 | `agent_ontology_rules` | The ontology plus the business rules (R1-R10) in the agent instructions and ontology rules |
 
 Upload `evaluation/question_bank.csv` to `lh_knowledge/Files/workshop/input/evaluation/`. Each question is tagged with the challenge it belongs to and the business rule it tests.
+
+The Challenge 2 and 3 questions need the know-how tables from notebook `02_extract_knowhow_ai_functions`: run it with both parts, or with `USE_REFERENCE_EXTRACTIONS = True` to load the reference extractions. Your agents' answers are compared with expected answers computed from the reference extractions, so AI-extracted values that differ from them can cost marks.
 '''
 PIP4 = "%pip install -q -U fabric-data-agent-sdk"
 P4 = r'''
@@ -393,7 +670,9 @@ display(qb[["question_id", "challenge", "tests_business_rule"]])
 
 if __name__ == "__main__":
     nb([("markdown", I2), ("code", P2), ("code", PIP2), ("code", RUNTIME), ("code", IMPORTS2), ("code", SHARED2), ("code", HELPERS2),
-        ("code", SPARK_WRITE), ("code", LIST2), ("code", EXTRACT2), ("code", COMPARE2), ("code", WRITE2), ("code", CLOSEOUT2)],
+        ("code", SPARK_WRITE), ("code", LOAD2), ("markdown", MD_A), ("code", EXTRACT_A), ("code", SCORE_A), ("markdown", MD_B),
+        ("code", EXTRACT_B), ("code", SCORE_B), ("markdown", MD_C), ("code", EXTRACT_C), ("code", SCORE_C), ("markdown", MD_W),
+        ("code", PROMOTE2)],
        f"{NB}/02_extract_knowhow_ai_functions.ipynb")
     nb([("markdown", I3), ("code", P3), ("code", RUNTIME), ("code", IMPORTS3), ("code", SPARK_WRITE), ("code", LOAD3), ("code", SCORE3),
         ("code", JUDGE3), ("code", EVAL3_HELPERS), ("code", EVAL3), ("code", SAVE3), ("code", MKT3)], f"{NB}/03_sector_mapping_ai.ipynb")

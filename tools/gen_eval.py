@@ -5,7 +5,7 @@ import pandas as pd
 import model as M
 
 PACK = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-FIN = f"{PACK}/data/finance"; KNO = f"{PACK}/data/knowledge"; REF = f"{KNO}/reference_extractions"
+FIN = f"{PACK}/data/finance"; KNO = f"{PACK}/data/knowledge"; REF = f"{PACK}/evaluation/reference_extractions"
 EV = f"{PACK}/evaluation"; os.makedirs(EV, exist_ok=True)
 rd = lambda p, **k: pd.read_csv(p, **k)
 SECN = {c: n for c, n, _ in M.SECTORS}; SECP = {c: p for c, _, p in M.SECTORS}

@@ -9,8 +9,10 @@ This notebook builds the two data "silos" that the ontology joins:
 
 | Lakehouse | Owner in the story | Tables |
 |---|---|---|
-| `lh_knowledge` | Knowledge team | NOSLegal sectors, work types and places (from the open-source taxonomy files), the firm-to-NOSLegal sector crosswalk, market maps, the SharePoint know-how manifest, and the know-how extractions (terms of engagement, precedent clauses, clause uses, lessons) |
+| `lh_knowledge` | Knowledge team | NOSLegal sectors, work types and places (from the open-source taxonomy files), the firm-to-NOSLegal sector crosswalk, market maps and the SharePoint know-how manifest |
 | `lh_finance` | Data / finance team | Clients, matters, matter sectors, fee earners, time entries, bills, financial periods (FY = 1 May to 30 April), the matter x period financial fact, firm sectors and matter markets |
+
+The know-how itself (terms of engagement, precedent clauses, clause uses and lessons) is not loaded here. You extract it from the PDFs with notebook `02_extract_knowhow_ai_functions`.
 
 **Before you run:** create both Lakehouses with *Lakehouse schemas* enabled, attach `lh_knowledge` as the default Lakehouse, and upload the inputs:
 
@@ -18,14 +20,21 @@ This notebook builds the two data "silos" that the ontology joins:
 |---|---|
 | `data/noslegal-taxonomy/v4/*.csv` (at least sectors core, work types, places core, legal system subdivisions) | `Files/workshop/input/taxonomy/` |
 | `data/finance/*.csv` | `Files/workshop/input/finance/` |
-| `data/knowledge/*.csv` and `data/knowledge/reference_extractions/*.csv` | `Files/workshop/input/knowledge/` (keep the `reference_extractions` subfolder) |
+| `data/knowledge/*.csv` | `Files/workshop/input/knowledge/` |
 | `data/knowledge/documents/` (or a SharePoint shortcut to the know-how libraries) | `Files/knowhow/` |
+| `evaluation/question_bank.csv` and the `evaluation/reference_extractions` folder (used by notebooks 02 and 04, not by this one) | `Files/workshop/input/evaluation/` |
+
+**Checkpoint 0:** both SQL analytics endpoints list their tables (7 in `lh_knowledge`, 10 in `lh_finance`) and `lh_knowledge.knowhow_documents` has 74 rows.
 
 All client, matter and financial data is fictional. The NOSLegal taxonomy is open source (Apache 2.0, https://github.com/noslegal/taxonomy).
 '''
 
 PARAMS = r'''
 # Parameters
+# Sets the two destination Lakehouses and input folders under the default knowledge Lakehouse.
+# TAXONOMY_VERSION labels parsed records; it does not download or select a taxonomy release.
+# ALLOW_OVERWRITE protects existing target tables by default; enable it only to replace their contents.
+# Run this cell first so later cells use the same paths and loading options.
 KNOWLEDGE_LAKEHOUSE = "lh_knowledge"      # attach as default Lakehouse
 FINANCE_LAKEHOUSE = "lh_finance"
 INPUT_ROOT = "/lakehouse/default/Files/workshop/input"
@@ -33,12 +42,18 @@ TAXONOMY_DIR = f"{INPUT_ROOT}/taxonomy"
 FINANCE_DIR = f"{INPUT_ROOT}/finance"
 KNOWLEDGE_DIR = f"{INPUT_ROOT}/knowledge"
 TAXONOMY_VERSION = "4.02"
-USE_REFERENCE_EXTRACTIONS = True   # load reviewed answer-key extractions so every challenge starts from the same baseline
 ALLOW_OVERWRITE = False            # set True to replace tables from an earlier run
 '''
 
 PARSERS = r'''
 # NOSLegal parsers: read the open-source CSVs as published, record provenance and log data-quality fixes
+# Converts taxonomy CSVs into structured records, not legal-document or clause extractions.
+# Shared helpers normalize headers, locate inputs, read CSVs and calculate hierarchy levels.
+# Sectors: capture industry classifications and NACE mappings; repair known CSV and parent-code issues.
+# Work types: capture legal-work categories, definitions and topics; validate parent relationships.
+# Places: combine countries and legal subdivisions into a super-region > country > jurisdiction hierarchy.
+# Records retain version and source filename; sectors and work types also retain a SHA-256 fingerprint.
+# This cell only defines parsers. Later cells call them, print DQ_LOG, validate and write Lakehouse tables.
 import csv, glob, hashlib, io, os, re
 from datetime import date
 
@@ -181,6 +196,11 @@ def parse_places(core_path, subdivisions_path):
 
 LOADERS = r'''
 # Typed CSV loading for the finance and knowledge inputs
+# Defines loaders and table groups; the next cell calls them to read the input files.
+# TYPES declares date, numeric and boolean columns; all other columns remain strings.
+# load_csv reads text first, trims values and converts empty fields to None before applying types.
+# Boolean conversion treats true/1/yes as True and all other non-empty values as False.
+# TYPES also covers the know-how extraction tables, which notebook 02 writes. No Lakehouse writes occur here.
 import pandas as pd
 
 TYPES = {
@@ -229,37 +249,20 @@ def load_csv(path, table):
 FINANCE_TABLES = ["clients", "matters", "matter_sectors", "fee_earners", "time_entries", "bills", "financial_periods",
                   "matter_financials", "firm_sectors", "firm_markets"]
 KNOWLEDGE_TABLES = ["sector_mappings", "market_place_map", "market_sector_map", "knowhow_documents"]
-REFERENCE_TABLES = ["engagement_terms", "precedent_clauses", "clause_uses", "matter_lessons"]
-
-def applicable_terms(matters, terms):
-    """Business rule R8: matter-specific terms win; otherwise the client's framework terms in force at opening."""
-    spec = {t.matter_id: t.terms_id for t in terms.itertuples() if t.matter_id}
-    fw = terms[terms.matter_id.isna()].sort_values("effective_from")
-    rows = []
-    for m in matters.itertuples():
-        if m.matter_id in spec:
-            rows.append((m.matter_id, spec[m.matter_id], "Matter-specific"))
-            continue
-        cands = fw[fw.client_id == m.client_id]
-        if cands.empty:
-            continue
-        in_force = cands[cands.effective_from <= m.opened_on]
-        pick = (in_force if not in_force.empty else cands).iloc[-1 if not in_force.empty else 0]
-        rows.append((m.matter_id, pick.terms_id, "Client framework"))
-    return pd.DataFrame(rows, columns=["matter_id", "terms_id", "terms_scope"], dtype=object)
 '''
 
 BUILD = r'''
 # Build every table in memory (no writes yet)
+# Finds the required taxonomy CSVs and runs the parsers to create three pandas DataFrames.
+# Loads finance inputs into fin and knowledge inputs into kno, keyed by their destination table names.
+# Prints row counts and the accumulated taxonomy data-quality fixes for inspection.
+# All results stay in memory for the following validation cell; no Lakehouse tables are changed.
 sectors = pd.DataFrame(parse_sectors(find_file(TAXONOMY_DIR, "*5.0_sectors_core*.csv")), dtype=object)
 work_types = pd.DataFrame(parse_work_types(find_file(TAXONOMY_DIR, "*1.0_work_types.csv")), dtype=object)
 places = pd.DataFrame(parse_places(find_file(TAXONOMY_DIR, "*6.0_places_core.csv"),
                                    find_file(TAXONOMY_DIR, "*6.5_xp_legal_system_subdivisions.csv")), dtype=object)
 fin = {t: load_csv(f"{FINANCE_DIR}/{t}.csv", t) for t in FINANCE_TABLES}
 kno = {t: load_csv(f"{KNOWLEDGE_DIR}/{t}.csv", t) for t in KNOWLEDGE_TABLES}
-if USE_REFERENCE_EXTRACTIONS:
-    kno.update({t: load_csv(f"{KNOWLEDGE_DIR}/reference_extractions/{t}.csv", t) for t in REFERENCE_TABLES})
-    kno["matter_applicable_terms"] = applicable_terms(fin["matters"], kno["engagement_terms"])
 print(f"NOSLegal: {len(sectors)} sectors, {len(work_types)} work types, {len(places)} places")
 for k, v in {**fin, **kno}.items():
     print(f"{k}: {len(v)} rows")
@@ -270,6 +273,13 @@ for line in DQ_LOG:
 
 VALIDATE = r'''
 # Validate keys and references across the two silos before writing anything
+# Checks the in-memory knowledge and finance data before the later Lakehouse write step.
+# require_unique rejects duplicate IDs/codes in the taxonomy and selected finance/knowledge tables.
+# require_ref checks that each non-None reference exists in its target table, including cross-silo links.
+# These links connect clients, matters, time, bills and documents to each other and to taxonomy codes.
+# For each matter represented in matter_sectors, checks that exactly one sector is marked primary.
+# The first failed check raises ValueError; duplicate/reference errors show up to 10 offending values.
+# On success, prints the reference-check count. This cell does not write or modify Lakehouse tables.
 def require_unique(df, key, name):
     d = df[df.duplicated(key, keep=False)]
     if len(d):
@@ -316,14 +326,6 @@ checks = [
  (kno["knowhow_documents"], "matter_id", fin["matters"], "matter_id", "knowhow_documents"),
  (kno["knowhow_documents"], "sector_code", sectors, "sector_code", "knowhow_documents"),
 ]
-if USE_REFERENCE_EXTRACTIONS:
-    checks += [
-     (kno["engagement_terms"], "document_id", kno["knowhow_documents"], "document_id", "engagement_terms"),
-     (kno["engagement_terms"], "governing_law_code", places, "place_code", "engagement_terms"),
-     (kno["clause_uses"], "clause_id", kno["precedent_clauses"], "clause_id", "clause_uses"),
-     (kno["clause_uses"], "matter_id", fin["matters"], "matter_id", "clause_uses"),
-     (kno["matter_lessons"], "matter_id", fin["matters"], "matter_id", "matter_lessons"),
-    ]
 for c in checks:
     require_ref(*c)
 prim = fin["matter_sectors"].groupby("matter_id").is_primary.sum()
@@ -334,6 +336,11 @@ print(f"Validation passed: {len(checks)} reference checks across lh_knowledge an
 
 WRITE = r'''
 # Write all tables (refuses to overwrite unless ALLOW_OVERWRITE = True)
+# Builds the write plan: taxonomy and knowledge frames go to knowledge; finance frames go to finance.
+# The know-how extraction tables are not written here: notebook 02 creates them from the PDFs.
+# Calls write_tables to perform the target-existence precheck, typed Delta writes and row-count checks.
+# This is the cell that persists data; run the preceding validation cell successfully before running it.
+# After completion, confirm tables appear in both SQL analytics endpoints before building the ontology.
 plan = [(KNOWLEDGE_LAKEHOUSE, "noslegal_sectors", sectors, TYPES["noslegal_sectors"]),
         (KNOWLEDGE_LAKEHOUSE, "noslegal_work_types", work_types, TYPES["noslegal_work_types"]),
         (KNOWLEDGE_LAKEHOUSE, "noslegal_places", places, TYPES["noslegal_places"])]
@@ -341,9 +348,30 @@ plan += [(FINANCE_LAKEHOUSE, t, df, TYPES[t]) for t, df in fin.items()]
 plan += [(KNOWLEDGE_LAKEHOUSE, t, df, TYPES[t]) for t, df in kno.items()]
 write_tables(plan, ALLOW_OVERWRITE)
 print("Done. Check both Lakehouse SQL analytics endpoints show the tables before you build the ontology.")
+print(f"Checkpoint 0: lh_knowledge.knowhow_documents has {len(kno['knowhow_documents'])} rows (expected 74).")
 '''
 
+RUNTIME_NOTES = """# Requires the configured knowledge Lakehouse to be attached as the notebook's default.
+# Gets the current workspace and knowledge Lakehouse IDs, then looks up the finance Lakehouse there.
+# table_path builds absolute OneLake paths to dbo tables in either Lakehouse without switching defaults.
+# read_table is a helper for reading a Delta table into pandas; no table is read until it is called.
+# Prints the resolved IDs for confirmation; this cell does not write any data."""
+
+SPARK_WRITE_NOTES = """# Defines conversion and write helpers only; the next cell calls write_tables to persist data.
+# to_spark uses TYPES to build a nullable Spark schema, avoiding inference problems for empty/null columns.
+# _clean converts None/NaN to null and normalizes numeric and boolean values for that schema.
+# write_tables checks every target path first and refuses existing targets unless overwrite is allowed.
+# Writes each table as Delta, replacing its schema, then reads it back to verify its row count.
+# Writes are sequential, not one cross-table transaction: a later failure can leave earlier tables written."""
+
+
+def with_notes(src, notes):
+    """Insert explanatory comment lines after a cell's first (title) line."""
+    lines = src.strip("\n").split("\n")
+    return "\n".join(lines[:1] + notes.split("\n") + lines[1:]) + "\n"
+
+
 if __name__ == "__main__":
-    nb([("markdown", INTRO), ("code", PARAMS), ("code", RUNTIME), ("code", PARSERS), ("code", LOADERS), ("code", BUILD),
-        ("code", VALIDATE), ("code", SPARK_WRITE), ("code", WRITE)], OUT)
+    nb([("markdown", INTRO), ("code", PARAMS), ("code", with_notes(RUNTIME, RUNTIME_NOTES)), ("code", PARSERS), ("code", LOADERS),
+        ("code", BUILD), ("code", VALIDATE), ("code", with_notes(SPARK_WRITE, SPARK_WRITE_NOTES)), ("code", WRITE)], OUT)
     print("written", OUT)

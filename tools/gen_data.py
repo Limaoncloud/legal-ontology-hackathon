@@ -9,8 +9,8 @@ import model as M
 import gen_finance as G
 
 PACK = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-FIN = f"{PACK}/data/finance"; KNO = f"{PACK}/data/knowledge"; REF = f"{KNO}/reference_extractions"
-for p in (FIN, KNO, REF): os.makedirs(p, exist_ok=True)
+FIN = f"{PACK}/data/finance"; KNO = f"{PACK}/data/knowledge"
+for p in (FIN, KNO): os.makedirs(p, exist_ok=True)
 
 SEC = {c: (n, p) for c, n, p in M.SECTORS}
 WT = {c: (n, p) for c, n, p in M.WORK_TYPES}

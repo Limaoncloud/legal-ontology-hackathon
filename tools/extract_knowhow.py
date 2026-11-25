@@ -3,13 +3,17 @@
 Reads every PDF under data/knowledge/documents/<library>/ and writes:
 
   data/knowledge/knowhow_documents.csv                        one row per document (the manifest)
-  data/knowledge/reference_extractions/engagement_terms.csv   terms from each engagement letter
-  data/knowledge/reference_extractions/precedent_clauses.csv  standard, fallback and walk-away positions
-  data/knowledge/reference_extractions/clause_uses.csv        positions agreed on past matters (close-out notes)
-  data/knowledge/reference_extractions/matter_lessons.csv     lessons learned (close-out notes)
   data/knowledge/sector_mappings.csv                          firm-to-NOSLegal crosswalk (sector tagging guide, Appendix A)
   data/knowledge/market_place_map.csv                         matter markets to NOSLegal places (Appendix B)
   data/knowledge/market_sector_map.csv                        matter markets to NOSLegal sectors (Appendix B)
+
+and the reference extractions: the answer key that notebook 02 scores AI extraction against, and the fallback it
+loads when a participant cannot generate the data from the PDFs:
+
+  evaluation/reference_extractions/engagement_terms.csv       terms from each engagement letter
+  evaluation/reference_extractions/precedent_clauses.csv      standard, fallback and walk-away positions
+  evaluation/reference_extractions/clause_uses.csv            positions agreed on past matters (close-out notes)
+  evaluation/reference_extractions/matter_lessons.csv         lessons learned (close-out notes)
 
 Where each value comes from:
   * the text of a PDF;
@@ -26,7 +30,8 @@ not match, rather than guessing. Notebook 02 does the same job with Fabric AI fu
 the files written here.
 
 Usage (from the tools folder):
-    python extract_knowhow.py [--documents DIR] [--taxonomy DIR] [--finance DIR] [--out DIR] [--site-url URL]
+    python extract_knowhow.py [--documents DIR] [--taxonomy DIR] [--finance DIR] [--out DIR] [--reference-out DIR]
+                              [--site-url URL]
 Requires Python 3.10+, pandas and pypdf.
 """
 import argparse, hashlib, os, re, sys
@@ -448,13 +453,15 @@ def main():
     ap.add_argument("--taxonomy", default=f"{PACK}/data/noslegal-taxonomy/v4")
     ap.add_argument("--finance", default=f"{PACK}/data/finance")
     ap.add_argument("--out", default=f"{PACK}/data/knowledge")
+    ap.add_argument("--reference-out", default=f"{PACK}/evaluation/reference_extractions",
+                    help="folder for the reference extractions (the answer key)")
     ap.add_argument("--site-url", default=SITE_URL, help="address of the know-how libraries, used to build sharepoint_url")
     a = ap.parse_args()
     try:
         t = extract(a.documents, a.taxonomy, a.finance, a.site_url.rstrip("/"))
     except ExtractionError as err:
         sys.exit(f"Extraction stopped: {err}")
-    ref = os.path.join(a.out, "reference_extractions")
+    ref = a.reference_out
     os.makedirs(ref, exist_ok=True)
     for name, df in t.items():
         folder = ref if name in ("engagement_terms", "precedent_clauses", "clause_uses", "matter_lessons") else a.out

@@ -2,13 +2,11 @@
 
 Every CSV in this folder is extracted from the know-how PDFs in `documents/` by [`tools/extract_knowhow.py`](../../tools/extract_knowhow.py). None is written directly by the data generator.
 
+The same extractor writes the reference extractions (terms of engagement, precedent clause positions, clause uses and lessons) to [`evaluation/reference_extractions`](../../evaluation/reference_extractions). They are not inputs to the knowledge Lakehouse: participants extract those tables from the PDFs themselves in notebook 02, and use the reference extractions to check their rows or, if they get stuck, load them instead. This README covers both sets of files.
+
 | File | Rows | Extracted from |
 |---|---|---|
 | `knowhow_documents.csv` | 74 | Every PDF: its title and the client, matter, sector, work type, jurisdiction, owner and review date it states, plus its library folder, file name, page count and checksum |
-| `reference_extractions/engagement_terms.csv` | 38 | Sections 3 to 6 of each engagement letter: fee arrangement and amount, billing, payment terms, liability cap, governing law, and the fee clause word for word |
-| `reference_extractions/precedent_clauses.csv` | 36 | The standard, fallback and walk-away positions in each of the 12 precedents |
-| `reference_extractions/clause_uses.csv` | 22 | The "Precedent clauses used" bullets in the matter close-out notes |
-| `reference_extractions/matter_lessons.csv` | 38 | The "Lessons learned" bullets in the 18 matter close-out notes |
 | `sector_mappings.csv` | 34 | Appendix A of the sector tagging guide, `KH-PN-005` |
 | `market_place_map.csv` | 8 | Appendix B of the sector tagging guide |
 | `market_sector_map.csv` | 8 | Appendix B of the sector tagging guide |
@@ -45,7 +43,7 @@ The finance system records each matter under one of the firm's own 12 sectors (t
 | `market_place_map.csv` | The six place markets, such as Scotland and Middle East, to NOSLegal places (Appendix B) | The `MarketIsPlace` relationship. Question Q106 (rule R7) |
 | `market_sector_map.csv` | The other five markets (three sectors, a client segment and a theme), such as Renewables and Data Centres, to NOSLegal sectors (Appendix B) | The `MarketIsSector` relationship (rule R7) |
 
-Notebook 01 loads all three into `lh_knowledge` and checks that every firm sector, NOSLegal sector and place code in them exists (4 of its 28 reference checks). Questions that report by NOSLegal sector, such as Q101, Q104 and Q107, do not use these files: they use the NOSLegal sectors recorded against each matter in `data/finance/matter_sectors.csv`.
+Notebook 01 loads all three into `lh_knowledge` and checks that every firm sector, NOSLegal sector and place code in them exists (4 of its 23 reference checks). Questions that report by NOSLegal sector, such as Q101, Q104 and Q107, do not use these files: they use the NOSLegal sectors recorded against each matter in `data/finance/matter_sectors.csv`.
 
 ### Columns in `sector_mappings.csv`
 
@@ -82,7 +80,7 @@ The extractor checks each document as it reads it, and stops with the file name 
 * Every precedent position used in a close-out note exists in the precedent library.
 * Every crosswalk row names a known firm sector and a known NOSLegal sector.
 
-Rows it writes are marked `Reviewed`. Notebook 02 does the same extraction with Fabric AI functions, marks its rows `Provisional` and scores them against these files.
+The reference extractions it writes are marked `Reviewed`. In notebook 02, participants do the same extraction with Fabric AI functions; their rows are marked `Provisional` and scored against the reference extractions.
 
 The extractor is rule-based. It knows the layout of the firm's templates, so it is exact on these documents but will stop on a document in a different layout. For documents in other layouts, use AI extraction (notebook 02).
 
@@ -90,5 +88,5 @@ The extractor is rule-based. It knows the layout of the firm's templates, so it 
 
 From `tools`, run `python extract_knowhow.py`. Options:
 
-* `--documents`, `--taxonomy`, `--finance` and `--out` change the folders.
+* `--documents`, `--taxonomy`, `--finance`, `--out` and `--reference-out` change the folders. `--reference-out` defaults to `evaluation/reference_extractions`.
 * `--site-url` sets the address that every `sharepoint_url` starts with. The default is the KnowHow site's document library. If you put the PDFs on another site, keep the four folder names and pass that site's library address, for example `--site-url https://<tenant>.sharepoint.com/sites/<site>/Shared%20Documents`.
