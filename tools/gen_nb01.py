@@ -257,6 +257,8 @@ BUILD = r'''
 # Loads finance inputs into fin and knowledge inputs into kno, keyed by their destination table names.
 # Prints row counts and the accumulated taxonomy data-quality fixes for inspection.
 # All results stay in memory for the following validation cell; no Lakehouse tables are changed.
+import pandas as pd  # Ensure pandas is available as pd
+
 sectors = pd.DataFrame(parse_sectors(find_file(TAXONOMY_DIR, "*5.0_sectors_core*.csv")), dtype=object)
 work_types = pd.DataFrame(parse_work_types(find_file(TAXONOMY_DIR, "*1.0_work_types.csv")), dtype=object)
 places = pd.DataFrame(parse_places(find_file(TAXONOMY_DIR, "*6.0_places_core.csv"),
