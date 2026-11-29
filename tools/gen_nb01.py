@@ -9,8 +9,10 @@ This notebook builds the two data "silos" that the ontology joins:
 
 | Lakehouse | Owner in the story | Tables |
 |---|---|---|
-| `lh_knowledge` | Knowledge team | NOSLegal sectors, work types and places (from the open-source taxonomy files), the firm-to-NOSLegal sector crosswalk, market maps and the SharePoint know-how manifest |
+| `lh_knowledge` | Knowledge team | NOSLegal sectors, work types and places (from the open-source taxonomy files), the firm-to-NOSLegal sector crosswalk, market maps and the SharePoint know-how manifest, tagged with NOSLegal codes |
 | `lh_finance` | Data / finance team | Clients, matters, matter sectors, fee earners, time entries, bills, financial periods (FY = 1 May to 30 April), the matter x period financial fact, firm sectors and matter markets |
+
+The manifest, `knowhow_documents.csv`, holds what each SharePoint document states: its client and matter, and the names of its sector, work type and jurisdiction. The *Tag the know-how documents* cell turns those names into NOSLegal codes and gives each document the NOSLegal information type of its library, so documents join to the same sectors, work types and places as clients and matters.
 
 The know-how itself (terms of engagement, precedent clauses, clause uses and lessons) is not loaded here. You extract it from the PDFs with notebook `02_extract_knowhow_ai_functions`.
 
@@ -256,9 +258,7 @@ BUILD = r'''
 # Finds the required taxonomy CSVs and runs the parsers to create three pandas DataFrames.
 # Loads finance inputs into fin and knowledge inputs into kno, keyed by their destination table names.
 # Prints row counts and the accumulated taxonomy data-quality fixes for inspection.
-# All results stay in memory for the following validation cell; no Lakehouse tables are changed.
-import pandas as pd  # Ensure pandas is available as pd
-
+# All results stay in memory for the tagging and validation cells; no Lakehouse tables are changed.
 sectors = pd.DataFrame(parse_sectors(find_file(TAXONOMY_DIR, "*5.0_sectors_core*.csv")), dtype=object)
 work_types = pd.DataFrame(parse_work_types(find_file(TAXONOMY_DIR, "*1.0_work_types.csv")), dtype=object)
 places = pd.DataFrame(parse_places(find_file(TAXONOMY_DIR, "*6.0_places_core.csv"),
@@ -271,6 +271,71 @@ for k, v in {**fin, **kno}.items():
 print("\nData-quality fixes applied to the open-source files:")
 for line in DQ_LOG:
     print(" -", line)
+'''
+
+TAG = r'''
+# Tag the know-how documents with NOSLegal codes (no writes yet)
+# knowhow_documents.csv holds what each SharePoint document states, as library columns would: its client and matter,
+# and the names of its sector, work type and jurisdiction. This cell adds the NOSLegal codes the ontology joins on.
+# Names are matched to the NOSLegal tables built above, ignoring case. A name used at two levels (v4.02 has
+# 'Education' as a sector and as its only sub-sector) takes the more specific code.
+# A blank name (the document states none, or applies to all) leaves the code blank.
+# The information type (NOSLegal facet 8, Information types) is set once per library in INFO_TYPE_BY_LIBRARY.
+# Stops with the names it cannot match. The table keeps the codes in the same columns as before; names stay in the CSV.
+INFO_TYPE_BY_LIBRARY = {
+    "Terms of Engagement": "inf-5",     # Administrative material: NOSLegal lists engagement letters as an example
+    "Precedent Clauses": "inf-1",       # Legal document: wording intended to have legal effect, templates included
+    "Practice Notes": "inf-2",          # Legal analysis: material describing or applying the law
+    "Matter Close-out Notes": "inf-4",  # Process material: a record of how the legal work was done
+}
+KNOWHOW_DOCUMENT_COLUMNS = ["document_id", "title", "document_type", "info_type_code", "library", "file_name", "sharepoint_url",
+                            "client_id", "matter_id", "sector_code", "work_type_code", "jurisdiction_code", "owner_team",
+                            "last_reviewed_on", "status", "pages", "sha256"]
+
+def name_index(df, code_col, name_col, level_col=None):
+    """NOSLegal name in lower case -> [(level, code)]."""
+    idx = {}
+    for _, r in df.iterrows():
+        idx.setdefault(r[name_col].strip().casefold(), []).append((r[level_col] if level_col else 0, r[code_col]))
+    return idx
+
+def names_to_codes(names, idx, kind):
+    codes, unknown, ambiguous = [], set(), set()
+    for n in names:
+        hits = idx.get(n.strip().casefold()) if n is not None else None
+        if n is not None and not hits:
+            unknown.add(n)
+        if not hits:
+            codes.append(None)
+            continue
+        top = max(level for level, _ in hits)
+        found = sorted({code for level, code in hits if level == top})
+        if len(found) > 1:
+            ambiguous.add(f"{n} ({', '.join(found)})")
+        codes.append(found[0])
+    if unknown or ambiguous:
+        raise ValueError(f"knowhow_documents: {kind} names not found in NOSLegal {TAXONOMY_VERSION}: {sorted(unknown)}"
+                         + (f"; names matching more than one code: {sorted(ambiguous)}" if ambiguous else ""))
+    return pd.Series(codes, index=names.index, dtype=object)     # keep None (not NaN) for blanks
+
+docs = kno["knowhow_documents"]
+unknown_libraries = sorted(set(docs.library) - set(INFO_TYPE_BY_LIBRARY))
+if unknown_libraries:
+    raise ValueError(f"knowhow_documents: no NOSLegal information type set for libraries {unknown_libraries}")
+docs["info_type_code"] = docs.library.map(INFO_TYPE_BY_LIBRARY).astype(object)
+docs["sector_code"] = names_to_codes(docs.sector_name, name_index(sectors, "sector_code", "sector_name", "sector_level"), "sector")
+docs["work_type_code"] = names_to_codes(docs.work_type_name,
+                                        name_index(work_types, "work_type_code", "work_type_name", "work_type_level"), "work type")
+docs["jurisdiction_code"] = names_to_codes(docs.jurisdiction_name, name_index(places, "place_code", "place_name"), "jurisdiction")
+
+print(f"Tagged {len(docs)} know-how documents with NOSLegal codes:")
+print(" - information type:", ", ".join(f"{c} {n}" for c, n in docs.info_type_code.value_counts().sort_index().items()))
+for kind, name_col, code_col in [("sector", "sector_name", "sector_code"), ("work type", "work_type_name", "work_type_code"),
+                                 ("jurisdiction", "jurisdiction_name", "jurisdiction_code")]:
+    tagged = docs[docs[code_col].notna()]
+    pairs = tagged.groupby([name_col, code_col]).size()
+    print(f" - {kind}, {len(tagged)} of {len(docs)} documents:", "; ".join(f"{name} = {code} ({n})" for (name, code), n in pairs.items()))
+kno["knowhow_documents"] = docs[KNOWHOW_DOCUMENT_COLUMNS]
 '''
 
 VALIDATE = r'''
@@ -375,5 +440,5 @@ def with_notes(src, notes):
 
 if __name__ == "__main__":
     nb([("markdown", INTRO), ("code", PARAMS), ("code", with_notes(RUNTIME, RUNTIME_NOTES)), ("code", PARSERS), ("code", LOADERS),
-        ("code", BUILD), ("code", VALIDATE), ("code", with_notes(SPARK_WRITE, SPARK_WRITE_NOTES)), ("code", WRITE)], OUT)
+        ("code", BUILD), ("code", TAG), ("code", VALIDATE), ("code", with_notes(SPARK_WRITE, SPARK_WRITE_NOTES)), ("code", WRITE)], OUT)
     print("written", OUT)

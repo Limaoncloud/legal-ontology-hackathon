@@ -43,7 +43,7 @@ Participants extract the know-how (terms of engagement, precedent clauses, claus
 
 ## Demo storyline (45 minutes, reference workspace)
 
-1. SharePoint know-how libraries appear in OneLake through a shortcut; open one engagement letter.
+1. SharePoint know-how libraries appear in OneLake through a shortcut; open one engagement letter. Then show the output of notebook 01's tagging cell (pre-run): the sector, work type and jurisdiction names the documents state, turned into NOSLegal codes.
 2. Notebook 02 (pre-run): `ai.extract` reads the letters and `ai.generate_response` the precedents and close-out notes; show the accuracy tables, one quote check and the review step before rows are promoted.
 3. The full ontology canvas (`contoso-legal-full.rdf`, pre-bound): NOSLegal sectors, places and work types in the middle, finance on one side, know-how on the other.
 4. Ontology agent in Plan mode: Q301 (similar matters for a Scots law renewables acquisition).
@@ -89,6 +89,7 @@ All data is synthetic, so either option is acceptable from a data-handling point
 | Binding many entities takes too long | Challenge slices of 7 to 9 entity types; `bindings.md` lists every key and mapping |
 | Extraction takes too long, consumes too much capacity or gives poor results | Participants set `USE_REFERENCE_EXTRACTIONS = True` in notebook 02 to load the reference extractions (`evaluation/reference_extractions`) instead, so challenges 2 to 4 never depend on AI extraction working |
 | A participant's answers differ from the checkpoints | The expected answers are computed from the reference extractions. Compare the participant's rows with the reference CSVs: a good discussion of why extracted values need review |
+| Notebook 01 stops on a NOSLegal name it cannot match | A taxonomy file is missing, from another release or was re-saved in Excel: upload the four v4.02 files from `data/noslegal-taxonomy/v4` unchanged. The message lists the names |
 | Agent answers "no data" just after setup | Warm agents up the day before; wait a few minutes and retry |
 | Participants fall behind | Every challenge starts from checkpoint 0 and has its own checkpoint answer |
 | Synthetic data feels artificial | Explain the design choices: the firm, its pick-lists and the stories (capped fees, quarterly billing, legacy sectors) mirror the scoping call |

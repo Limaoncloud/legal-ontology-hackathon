@@ -18,12 +18,17 @@ loads when a participant cannot generate the data from the PDFs:
 Where each value comes from:
   * the text of a PDF;
   * the file itself: name, library folder, page count and checksum;
-  * a lookup that turns a name or reference printed in a PDF into a code: NOSLegal sector, work type and place
-    names through the official taxonomy files, client names and matter numbers through the finance client and
-    matter lists;
-  * library-level settings (document type, NOSLegal information type, default owner, status, site address),
-    set once per library in LIBRARIES below, as a SharePoint library would hold them.
+  * a lookup that turns a name or reference printed in a PDF into a code: client names and matter numbers through
+    the finance client and matter lists, and, in the reference extractions, NOSLegal sector, work type and place
+    names through the official taxonomy files;
+  * library-level settings (document type, default owner, status, site address), set once per library in
+    LIBRARIES below, as a SharePoint library would hold them.
 A value a document does not state is left blank. Nothing is read from model.py.
+
+knowhow_documents.csv keeps the NOSLegal sector, work type and jurisdiction a document states as names, spelt as in
+the taxonomy, the way SharePoint library columns would hold them. The extractor checks every name against the taxonomy
+files; notebook 01 turns the names into NOSLegal codes and adds each document's NOSLegal information type from its
+library.
 
 The parser is rule-based: it knows the layout of the firm's templates and stops with an error when a document does
 not match, rather than guessing. Notebook 02 does the same job with Fabric AI functions and scores itself against
@@ -44,12 +49,13 @@ PACK = os.path.abspath(os.path.join(TOOLS, ".."))
 # Document library of the KnowHow SharePoint site. Pass --site-url when the PDFs are hosted on another site.
 SITE_URL = "https://microsofteur.sharepoint.com/sites/knowhow-8cae1c/Shared%20Documents"
 
-# Library folder -> (document type, NOSLegal information type, default owner when the document names none)
+# Library folder -> (document type, default owner when the document names none).
+# The NOSLegal information type of each library is set in notebook 01, not here.
 LIBRARIES = {
-    "Terms of Engagement": ("Terms of engagement", "inf-5", "Risk and Compliance"),
-    "Precedent Clauses": ("Precedent clause", "inf-1", "Knowledge team"),
-    "Practice Notes": ("Practice note", "inf-2", "Knowledge team"),
-    "Matter Close-out Notes": ("Matter close-out note", "inf-4", "Matter team"),
+    "Terms of Engagement": ("Terms of engagement", "Risk and Compliance"),
+    "Precedent Clauses": ("Precedent clause", "Knowledge team"),
+    "Practice Notes": ("Practice note", "Knowledge team"),
+    "Matter Close-out Notes": ("Matter close-out note", "Matter team"),
 }
 STATUS = "Current"
 FOOTERS = [re.compile(r"^Contoso Legal LLP - fictional sample document"), re.compile(r"^Page \d+$")]
@@ -121,6 +127,7 @@ class Lookups:
         self.work_type = self._index(work_types, "work_type_code", "work_type_name", "work_type_level")
         self.place = self._index(places, "place_code", "place_name", None)
         self.sector_codes = {r["sector_code"]: r["sector_name"] for r in sectors}
+        self.work_type_codes = {r["work_type_code"]: r["work_type_name"] for r in work_types}
         self.place_codes = {r["place_code"]: r["place_name"] for r in places}
         clients = pd.read_csv(f"{finance_dir}/clients.csv", dtype=str)
         matters = pd.read_csv(f"{finance_dir}/matters.csv", dtype=str)
@@ -151,6 +158,17 @@ class Lookups:
 
     def place_of(self, name, doc):
         return self._pick(self.place, name, "place", doc)
+
+    # The name as the taxonomy spells it, for the register (letters print work types in lower case mid-sentence).
+    # Each stops if the name is not in the taxonomy.
+    def sector_name(self, name, doc):
+        return self.sector_codes[self.sector_of(name, doc)]
+
+    def work_type_name(self, name, doc):
+        return self.work_type_codes[self.work_type_of(name, doc)]
+
+    def place_name(self, name, doc):
+        return self.place_codes[self.place_of(name, doc)]
 
     def client_of(self, name, doc):
         need(name in self.client_by_name, doc, f"client '{name}' is not in the finance client list")
@@ -228,7 +246,7 @@ def parse_toe(doc_id, lines, lk):
     addressee, title = lines[i + 1], join(lines[j + 1:k])
     s = toe_sections(lines, doc_id)
     client_id = lk.client_of(addressee, doc_id)
-    matter_id, work_type = None, None
+    matter_id, work_type_name = None, None
     if title.startswith("Framework terms of engagement"):
         scope = "Client framework"
     else:
@@ -238,7 +256,7 @@ def parse_toe(doc_id, lines, lk):
         need(mt.client_id == client_id, doc_id, f"matter {ref} belongs to {mt.client_id}, letter is addressed to {client_id}")
         named = re.search(r"following matter: (.+?)\. Our work covers (.+?) work as discussed", s["Scope of work"])
         need(named and named.group(1) == mt.matter_name, doc_id, "matter name in the scope does not match the matter list")
-        matter_id, work_type = mt.matter_id, lk.work_type_of(named.group(2), doc_id)
+        matter_id, work_type_name = mt.matter_id, lk.work_type_name(named.group(2), doc_id)
     fees = s["Fees"]
     quote = re.split(r" Schedule - standard hourly rates| Disbursements, such as", fees)[0].strip()
     freq, days = billing(s["Billing and payment"], doc_id)
@@ -250,8 +268,9 @@ def parse_toe(doc_id, lines, lk):
                governing_law_code=governing_law(s["Governing law and jurisdiction"], lk, doc_id), fee_clause_quote=quote)
     # The parser stops on anything it cannot read or cross-check, so every row it writes has passed its checks
     row.update(review_status="Reviewed", extraction_method=METHOD)
-    meta = dict(title=title, client_id=client_id, matter_id=matter_id, sector_code=None, work_type_code=work_type,
-                jurisdiction_code=row["governing_law_code"], owner_team=None, last_reviewed_on=letter_date)
+    # The register keeps names, as SharePoint columns would; notebook 01 turns them into NOSLegal codes
+    meta = dict(title=title, client_id=client_id, matter_id=matter_id, sector_name=None, work_type_name=work_type_name,
+                jurisdiction_name=lk.place_codes[row["governing_law_code"]], owner_team=None, last_reviewed_on=letter_date)
     return meta, row
 
 
@@ -274,8 +293,9 @@ def parse_precedent(doc_id, lines, lk):
                          jurisdiction_code=jcode, sector_code=sector, work_type_code=work_type, summary=p.group(3),
                          key_term=p.group(4), last_reviewed_on=iso(reviewed)))
     need([r["position"] for r in rows] == ["Standard", "Fallback", "Walk-away"], doc_id, "expected standard, fallback and walk-away positions")
-    meta = dict(title=title, client_id=None, matter_id=None, sector_code=sector, work_type_code=work_type, jurisdiction_code=jcode,
-                owner_team=owner, last_reviewed_on=iso(reviewed))
+    meta = dict(title=title, client_id=None, matter_id=None, sector_name=None if sname == "all sectors" else lk.sector_name(sname, doc_id),
+                work_type_name=None if wname == "all work types" else lk.work_type_name(wname, doc_id),
+                jurisdiction_name=lk.place_codes[jcode], owner_team=owner, last_reviewed_on=iso(reviewed))
     return meta, rows
 
 
@@ -291,9 +311,9 @@ def parse_practice_note(doc_id, lines, lk):
     need(jur == "all jurisdictions" or (jm and lk.place_codes.get(jm.group(2), "").casefold() == jm.group(1).casefold()),
          doc_id, f"jurisdiction '{jur}' not in NOSLegal places")
     return dict(title=title, client_id=None, matter_id=None,
-                sector_code=None if sname == "all sectors" else lk.sector_of(sname, doc_id),
-                work_type_code=None if wname == "all work types" else lk.work_type_of(wname, doc_id),
-                jurisdiction_code=jm.group(2) if jm else None, owner_team=owner, last_reviewed_on=iso(reviewed)), t
+                sector_name=None if sname == "all sectors" else lk.sector_name(sname, doc_id),
+                work_type_name=None if wname == "all work types" else lk.work_type_name(wname, doc_id),
+                jurisdiction_name=lk.place_codes[jm.group(2)] if jm else None, owner_team=owner, last_reviewed_on=iso(reviewed)), t
 
 
 A_HEAD = re.compile(r"Ref Firm sector NOSLegal sector Match Primary Status Confiden ?ce Rationale")
@@ -383,22 +403,22 @@ def parse_closeout(doc_id, lines, lk):
         l = re.match(r"([A-Z][A-Za-z ]*?): (.+)$", b)
         need(l, doc_id, f"lesson bullet not recognised: '{b}'")
         lessons.append(dict(matter_id=mt.matter_id, document_id=doc_id, lesson_category=l.group(1), lesson_text=l.group(2)))
-    meta = dict(title=title, client_id=client_id, matter_id=mt.matter_id, sector_code=lk.sector_of(sname, doc_id),
-                work_type_code=lk.work_type_of(wname, doc_id), jurisdiction_code=lk.place_of(law, doc_id), owner_team=None,
+    meta = dict(title=title, client_id=client_id, matter_id=mt.matter_id, sector_name=lk.sector_name(sname, doc_id),
+                work_type_name=lk.work_type_name(wname, doc_id), jurisdiction_name=lk.place_name(law, doc_id), owner_team=None,
                 last_reviewed_on=None)
     return meta, uses, lessons
 
 
 # ---------------------------------------------------------------- run
-MANIFEST_COLUMNS = ["document_id", "title", "document_type", "info_type_code", "library", "file_name", "sharepoint_url", "client_id",
-                    "matter_id", "sector_code", "work_type_code", "jurisdiction_code", "owner_team", "last_reviewed_on", "status",
+MANIFEST_COLUMNS = ["document_id", "title", "document_type", "library", "file_name", "sharepoint_url", "client_id",
+                    "matter_id", "sector_name", "work_type_name", "jurisdiction_name", "owner_team", "last_reviewed_on", "status",
                     "pages", "sha256"]
 
 
 def extract(documents, taxonomy, finance, site_url=SITE_URL):
     lk = Lookups(taxonomy, finance)
     manifest, terms, clauses, uses, lessons, crosswalk = [], [], [], [], [], None
-    for library, (doc_type, info_type, default_owner) in LIBRARIES.items():
+    for library, (doc_type, default_owner) in LIBRARIES.items():
         folder = os.path.join(documents, library)
         files = sorted(f for f in os.listdir(folder) if f.lower().endswith(".pdf"))
         for fname in files:
@@ -420,7 +440,7 @@ def extract(documents, taxonomy, finance, site_url=SITE_URL):
             else:
                 meta, u, l = parse_closeout(doc_id, lines, lk); uses += u; lessons += l
             raw = open(path, "rb").read()
-            manifest.append(dict(document_id=doc_id, document_type=doc_type, info_type_code=info_type, library=library, file_name=fname,
+            manifest.append(dict(document_id=doc_id, document_type=doc_type, library=library, file_name=fname,
                                  sharepoint_url=f"{site_url}/{library.replace(' ', '%20')}/{fname}", status=STATUS,
                                  pages=len(PdfReader(path).pages), sha256=hashlib.sha256(raw).hexdigest(),
                                  **{**meta, "owner_team": meta["owner_team"] or default_owner}))

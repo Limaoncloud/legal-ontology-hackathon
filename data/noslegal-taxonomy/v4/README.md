@@ -26,7 +26,11 @@ The files are left as published; the notebook deals with these issues in memory 
 
 ## Moving to a later release
 
-Replace the four files with the new release's CSVs, keeping names that match the patterns above, and change `TAXONOMY_VERSION` in notebook `01`. Before it writes any tables, the notebook checks that every sector, work type and place code used by the hackathon data exists, and stops with the missing codes if any are not found.
+Replace the four files with the new release's CSVs, keeping names that match the patterns above, and change `TAXONOMY_VERSION` in notebook `01`. Before it writes any tables, the notebook checks that every sector, work type and place code used by the hackathon data exists, and stops with the missing codes if any are not found. It also looks up the sector, work type and jurisdiction names in `data/knowledge/knowhow_documents.csv` to tag the know-how documents with codes, and stops with any name the new release does not contain.
+
+## Information types
+
+Facet 8, Information types, is not loaded from a file. Notebook `01` gives each know-how library its NOSLegal information type (`inf-1` Legal document, `inf-2` Legal analysis, `inf-4` Process material or `inf-5` Administrative material); see [`data/knowledge/README.md`](../../knowledge/README.md#noslegal-codes-for-the-documents).
 
 ## Source and licence
 

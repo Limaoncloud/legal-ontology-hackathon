@@ -26,7 +26,7 @@ Know-how is read from SharePoint through a OneLake shortcut; finance data and th
 
 | Challenge | Goal | Checkpoint |
 |---|---|---|
-| 0. Setup | Load both Lakehouses with notebook `01` | `lh_knowledge.knowhow_documents` has 74 rows |
+| 0. Setup | Load both Lakehouses with notebook `01`, which also tags the know-how documents with NOSLegal codes | `lh_knowledge.knowhow_documents` has 74 rows |
 | 1. One sector language | Map the firm's sectors to NOSLegal and report fees on the open-source definitions | FY26 fees billed for Hotels and accommodation services: £190,662 |
 | 2. Terms of engagement as data | Extract fee caps, discounts, billing frequency, liability caps and governing law from engagement letters with Fabric AI functions | Two open capped-fee matters at or above 90% of cap |
 | 3. Learn from past matters | Extract clause positions and lessons from the precedents and close-out notes, then find similar closed matters for a new matter, with their hours, fees, clause positions and lessons | The two similar Scots law wind farm acquisitions |

@@ -25,7 +25,7 @@ Each part normalises the AI output, scores it against the **reference extraction
 * No Azure resources are needed: AI functions use Fabric's built-in AI endpoint and consume capacity (watch the progress bar cost estimate). Part A reads 38 PDFs; parts B and C read 30.
 * Multimodal AI functions read PDF, images and text files. Word files must be converted to PDF first: the sample know-how is supplied as PDF.
 * `Files/knowhow` can be an uploaded copy of `data/knowledge/documents` or a OneLake shortcut to the SharePoint know-how libraries.
-* The AI reads the content. Document metadata (client, matter, jurisdiction, sector and work type tags, review dates) comes from the SharePoint manifest `knowhow_documents`, as a SharePoint library would hold it.
+* The AI reads the content. Document metadata (client, matter, review dates, and the NOSLegal jurisdiction, sector and work type codes that notebook 01 adds to the names each document states) comes from the SharePoint manifest table `knowhow_documents`, as a SharePoint library would hold it.
 '''
 P2 = r'''
 # Parameters

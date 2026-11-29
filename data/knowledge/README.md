@@ -6,7 +6,7 @@ The same extractor writes the reference extractions (terms of engagement, preced
 
 | File | Rows | Extracted from |
 |---|---|---|
-| `knowhow_documents.csv` | 74 | Every PDF: its title and the client, matter, sector, work type, jurisdiction, owner and review date it states, plus its library folder, file name, page count and checksum |
+| `knowhow_documents.csv` | 74 | Every PDF: its title, the client and matter it names, the names of the sector, work type and jurisdiction it states, its owner and review date, plus its library folder, file name, page count and checksum. Notebook 01 adds the NOSLegal codes: see [NOSLegal codes for the documents](#noslegal-codes-for-the-documents) |
 | `sector_mappings.csv` | 34 | Appendix A of the sector tagging guide, `KH-PN-005` |
 | `market_place_map.csv` | 8 | Appendix B of the sector tagging guide |
 | `market_sector_map.csv` | 8 | Appendix B of the sector tagging guide |
@@ -15,23 +15,46 @@ The same extractor writes the reference extractions (terms of engagement, preced
 
 * **The document text.** Amounts, dates, positions, notes, lessons, owners and review dates, as printed.
 * **The file.** Document id (the start of the file name), library (the folder it sits in), page count and SHA-256 checksum.
-* **Lookups.** NOSLegal names printed in a document become codes through the official v4.02 files in `data/noslegal-taxonomy/v4`. Client names and matter numbers become IDs through `data/finance/clients.csv` and `matters.csv`. The extractor stops if a name or number is not found.
+* **Lookups.** Client names and matter numbers become IDs through `data/finance/clients.csv` and `matters.csv`. NOSLegal sector, work type and place names are checked against the official v4.02 files in `data/noslegal-taxonomy/v4` and written with the taxonomy's spelling: as names in `knowhow_documents.csv`, and as codes in the reference extractions. The extractor stops if a name or number is not found.
 * **Library settings,** set once per library as SharePoint would hold them:
 
-| Library | Document type | NOSLegal information type | Owner if the document names none |
-|---|---|---|---|
-| Terms of Engagement | Terms of engagement | inf-5 | Risk and Compliance |
-| Precedent Clauses | Precedent clause | inf-1 | Knowledge team |
-| Practice Notes | Practice note | inf-2 | Knowledge team |
-| Matter Close-out Notes | Matter close-out note | inf-4 | Matter team |
+| Library | Document type | Owner if the document names none |
+|---|---|---|
+| Terms of Engagement | Terms of engagement | Risk and Compliance |
+| Precedent Clauses | Precedent clause | Knowledge team |
+| Practice Notes | Practice note | Knowledge team |
+| Matter Close-out Notes | Matter close-out note | Matter team |
 
 `status` is `Current` for every document. `sharepoint_url` opens the file on the KnowHow SharePoint site: the site's document library, `https://microsofteur.sharepoint.com/sites/knowhow-8cae1c/Shared%20Documents`, then the folder and the file name. The links open only for people who have access to that site.
 
 A value a document does not state is left blank:
 
-* Engagement letters carry no sector tag, so `sector_code` is blank for them. Reach the sector through the client.
+* Engagement letters carry no sector tag, so `sector_name` is blank for them. Reach the sector through the client.
+* Precedents and practice notes that apply to all sectors, work types or jurisdictions leave that name blank.
 * An engagement letter's `effective_from` and `last_reviewed_on` are the date of the letter.
 * Close-out notes have no review date.
+
+## NOSLegal codes for the documents
+
+`knowhow_documents.csv` holds names, as SharePoint library columns would. Notebook 01 turns them into the NOSLegal codes the ontology joins on, and writes `lh_knowledge.knowhow_documents` with the codes in place of the names:
+
+| In the CSV | In the table | How notebook 01 sets it |
+|---|---|---|
+| `sector_name` | `sector_code` | Looked up in the NOSLegal sectors (facet 5) |
+| `work_type_name` | `work_type_code` | Looked up in the NOSLegal work types (facet 1) |
+| `jurisdiction_name` | `jurisdiction_code` | Looked up in the NOSLegal places (facet 6), which include the England and Wales, Scotland and Northern Ireland jurisdictions |
+| `library` | `info_type_code` | The NOSLegal information type (facet 8) set for the library, below |
+
+Names are matched ignoring case. A name used at two levels takes the more specific code (v4.02 has *Education* as a sector and as its only sub-sector). A blank name leaves the code blank. The notebook stops and lists any name it cannot match, for example one that a later taxonomy release has renamed.
+
+| Library | NOSLegal information type | Why |
+|---|---|---|
+| Terms of Engagement | `inf-5` Administrative material | NOSLegal lists engagement letters as an example |
+| Precedent Clauses | `inf-1` Legal document | Wording intended to have legal effect; NOSLegal's worked examples class an approved template as a legal document |
+| Practice Notes | `inf-2` Legal analysis | Material describing or applying the law |
+| Matter Close-out Notes | `inf-4` Process material | A record of how the work was done: positions agreed and lessons learned |
+
+The information type is set per library, as a SharePoint library or content type would hold it. Some practice notes, such as the due-diligence checklist `KH-PN-002`, are closer to process material. To classify documents one by one, add a column to the CSV and use it in notebook 01 in place of the library setting.
 
 ## The sector and market mappings
 
