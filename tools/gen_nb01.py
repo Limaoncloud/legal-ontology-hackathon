@@ -259,6 +259,8 @@ BUILD = r'''
 # Loads finance inputs into fin and knowledge inputs into kno, keyed by their destination table names.
 # Prints row counts and the accumulated taxonomy data-quality fixes for inspection.
 # All results stay in memory for the tagging and validation cells; no Lakehouse tables are changed.
+import pandas as pd  # Ensure pandas is available as pd
+
 sectors = pd.DataFrame(parse_sectors(find_file(TAXONOMY_DIR, "*5.0_sectors_core*.csv")), dtype=object)
 work_types = pd.DataFrame(parse_work_types(find_file(TAXONOMY_DIR, "*1.0_work_types.csv")), dtype=object)
 places = pd.DataFrame(parse_places(find_file(TAXONOMY_DIR, "*6.0_places_core.csv"),
@@ -282,6 +284,7 @@ TAG = r'''
 # A blank name (the document states none, or applies to all) leaves the code blank.
 # The information type (NOSLegal facet 8, Information types) is set once per library in INFO_TYPE_BY_LIBRARY.
 # Stops with the names it cannot match. The table keeps the codes in the same columns as before; names stay in the CSV.
+import pandas as pd  # Ensure pandas is available as pd
 INFO_TYPE_BY_LIBRARY = {
     "Terms of Engagement": "inf-5",     # Administrative material: NOSLegal lists engagement letters as an example
     "Precedent Clauses": "inf-1",       # Legal document: wording intended to have legal effect, templates included
