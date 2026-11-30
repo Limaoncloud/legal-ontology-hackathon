@@ -40,9 +40,14 @@ USE_REFERENCE_EXTRACTIONS = False     # struggling? True skips the AI and writes
 PROMOTE_TO_ONTOLOGY = False           # after review, True writes your AI rows to the tables the ontology binds to
 ALLOW_OVERWRITE = True                # the *_ai tables and the ontology tables are rewritten on every run
 '''
-PIP2 = "%pip install -q pypdf"
+PIP2 = "%pip install -q pypdf nest_asyncio"
 IMPORTS2 = r'''
 import glob, json, os, re
+import nest_asyncio
+
+# Let pandas AI functions reuse the notebook's running event loop.
+nest_asyncio.apply()
+
 import pandas as pd
 import synapse.ml.aifunc as aifunc          # adds the .ai accessor to pandas
 from pypdf import PdfReader
