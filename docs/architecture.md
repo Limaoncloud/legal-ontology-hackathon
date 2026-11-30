@@ -99,6 +99,10 @@ Rules that matter for the notebooks:
 
 Reference: [Create a OneDrive or SharePoint shortcut](https://learn.microsoft.com/en-us/fabric/onelake/shortcuts/create-onedrive-sharepoint-shortcut) (Microsoft Learn).
 
+## Extraction in production
+
+The hackathon uses Fabric AI functions in layer 3 because they need no Azure resources and write straight to the Lakehouse. For production, consider Azure Content Understanding in Foundry Tools to read the know-how documents: it reads Word files directly and returns a confidence score and source location for every field, so confident values can be approved automatically and the rest sent to the knowledge team with a link to the passage. Its output goes into the same `*_ai` review tables, so layers 4 to 6 don't change. Keep AI functions for work on table rows, such as the sector crosswalk in notebook `03`. The comparison with Document Intelligence, costs and a production pattern are in [`extraction-options.md`](extraction-options.md).
+
 ## Security and governance
 
 * Data agents query the bound Lakehouses with the asking user's permissions.

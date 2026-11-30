@@ -44,7 +44,7 @@ Participants extract the know-how (terms of engagement, precedent clauses, claus
 ## Demo storyline (45 minutes, reference workspace)
 
 1. SharePoint know-how libraries appear in OneLake through a shortcut; open one engagement letter. Then show the output of notebook 01's tagging cell (pre-run): the sector, work type and jurisdiction names the documents state, turned into NOSLegal codes.
-2. Notebook 02 (pre-run): `ai.extract` reads the letters and `ai.generate_response` the precedents and close-out notes; show the accuracy tables, one quote check and the review step before rows are promoted.
+2. Notebook 02 (pre-run): `ai.extract` reads the letters and `ai.generate_response` the precedents and close-out notes; show the accuracy tables, one quote check and the review step before rows are promoted. Then give the production message in one sentence: AI functions suit the hackathon because they need no Azure resources; for production the firm should consider Azure Content Understanding, which adds a confidence score and source location to every field (see `docs/extraction-options.md`).
 3. The full ontology canvas (`contoso-legal-full.rdf`, pre-bound): NOSLegal sectors, places and work types in the middle, finance on one side, know-how on the other.
 4. Ontology agent in Plan mode: Q301 (similar matters for a Scots law renewables acquisition).
 5. Data agent without rules, then with rules: Q201 (fee cap exposure) and Q101 (fees by primary sector).
@@ -103,6 +103,6 @@ All data is synthetic, so either option is acceptable from a data-handling point
 
 ## Follow-ups to offer the customer sponsor
 
-* Extracting attributes from SharePoint documents in Fabric today: SharePoint shortcut plus AI functions (as in notebook 02), with Document Intelligence as an alternative for scanned documents.
+* Extracting attributes from SharePoint documents in production: keep the SharePoint shortcut, and evaluate Azure Content Understanding for the documents (Word files read directly, a confidence score and source location for every field), with AI functions for work on table rows such as the sector crosswalk. Document Intelligence suits high volumes of fixed-format forms or on-premises processing. See `docs/extraction-options.md`.
 * Mapping the firm's real sectors and markets to NOSLegal with the notebook 03 approach, reviewed by the knowledge team.
 * A follow-up session with the knowledge team on review workflows for extracted terms.

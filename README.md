@@ -40,6 +40,7 @@ Participants work independently, each in their own Fabric workspace, and can pic
 |---|---|
 | A participant | [`hackathon-instructions.md`](hackathon-instructions.md): setup (Part 0), the common ontology steps and each challenge |
 | Looking for the big picture | [`docs/architecture.md`](docs/architecture.md): layers, data flow, ontology model, SharePoint connection options |
+| Planning for production | [`docs/extraction-options.md`](docs/extraction-options.md): why the hackathon uses AI functions, why production should consider Azure Content Understanding, and where Document Intelligence fits |
 | A facilitator or coach | [`facilitator-guide.md`](facilitator-guide.md): agenda, morning session outline, demo storyline, preparation timeline, risks |
 | Building the agents | [`agent/agent-instructions.md`](agent/agent-instructions.md) and [`ontology/business-rules.md`](ontology/business-rules.md) |
 | Changing the data | [`tools/README.md`](tools/README.md): finance CSVs, PDFs, RDF files and notebooks are generated from `tools/model.py`; the knowledge CSVs are then extracted from the PDFs |
@@ -48,7 +49,7 @@ Participants work independently, each in their own Fabric workspace, and can pic
 
 | Path | Contents |
 |---|---|
-| `docs` | `architecture.md` and the diagram in `images/` |
+| `docs` | `architecture.md`, `extraction-options.md` (which extraction service to use, for the hackathon and for production) and the diagram in `images/` |
 | `data/finance` | 26 clients, 62 matters, matter-sector tags, 35 fee earners, 8,895 time entries, 414 bills, 36 financial periods (May-April year), matter x period financials, the firm's 12 sectors and 11 matter markets |
 | `data/knowledge` | `documents/` with the 74 know-how PDFs in four libraries, and the CSVs extracted from them: SharePoint manifest, firm-to-NOSLegal sector crosswalk and market maps (from the sector tagging guide); see the README in that folder |
 | `data/noslegal-taxonomy/v4` | The four NOSLegal v4.02 CSV files the notebooks read (work types, sectors, places, legal system subdivisions), included unchanged; see the README in that folder |
@@ -62,7 +63,7 @@ Participants work independently, each in their own Fabric workspace, and can pic
 
 * A Microsoft Fabric capacity and one workspace per participant.
 * Fabric tenant settings for ontology (preview) items, data agents, and Copilot and Azure OpenAI-powered features (AI functions). Cross-geo processing may be needed depending on the capacity region.
-* No Azure AI resources: extraction uses Fabric AI functions, which run on the capacity.
+* No Azure AI resources: extraction uses Fabric AI functions, which run on the capacity. For production, consider Azure Content Understanding; see [`docs/extraction-options.md`](docs/extraction-options.md).
 * Optional: a SharePoint site with the four know-how libraries, to show the SharePoint shortcut pattern instead of uploading the PDFs.
 
 ## Quick start

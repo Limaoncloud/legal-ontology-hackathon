@@ -130,4 +130,5 @@ Stretch: index `Files/knowhow` in Azure AI Search and add it to the same agent (
 * Add "Support group by in GQL" to agent instructions to help aggregation.
 * Multimodal AI functions read PDF, images and text files, not Word: convert .docx to PDF or extract text first.
 * AI functions consume capacity: notebook 02 reads up to 68 PDFs. The progress bar's stats mode estimates CU use; `USE_REFERENCE_EXTRACTIONS = True` skips the AI calls entirely.
+* Why AI functions? They need no Azure resources, so everyone can run them in their own workspace. For production, the firm should consider Azure Content Understanding, which reads Word files and returns a confidence score and source location for every field: see `docs/extraction-options.md`.
 * Stuck generating the data from the PDFs? Use the reference extractions in `evaluation/reference_extractions`, as described under Part 1.
