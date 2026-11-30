@@ -51,6 +51,12 @@ nest_asyncio.apply()
 import pandas as pd
 import synapse.ml.aifunc as aifunc          # adds the .ai accessor to pandas
 from pypdf import PdfReader
+
+# Runtime 2.0 can default to an unavailable deployment; use the supported PDF configuration.
+aifunc.default_conf.model_deployment_name = "gpt-5-mini"
+aifunc.default_conf.api_type = "responses"
+aifunc.default_conf.reasoning_effort = "high"
+aifunc.default_conf.temperature = None
 '''
 TERMS_RULE = r'''
 
