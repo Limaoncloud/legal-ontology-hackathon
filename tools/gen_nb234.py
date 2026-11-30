@@ -670,7 +670,7 @@ display(qb[["question_id", "challenge", "tests_business_rule"]])
 '''
 
 if __name__ == "__main__":
-    nb([("markdown", I2), ("code", P2), ("code", PIP2), ("code", RUNTIME), ("code", IMPORTS2), ("code", SHARED2), ("code", HELPERS2),
+    nb([("markdown", I2), ("code", PIP2), ("code", IMPORTS2), ("code", P2), ("code", RUNTIME), ("code", SHARED2), ("code", HELPERS2),
         ("code", SPARK_WRITE), ("code", LOAD2), ("markdown", MD_A), ("code", EXTRACT_A), ("code", SCORE_A), ("markdown", MD_B),
         ("code", EXTRACT_B), ("code", SCORE_B), ("markdown", MD_C), ("code", EXTRACT_C), ("code", SCORE_C), ("markdown", MD_W),
         ("code", PROMOTE2)],
