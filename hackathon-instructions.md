@@ -145,10 +145,12 @@ After publication succeeds, select **Home > Export > RDF/XML (.rdf)** and save t
 
 #### 4. Compare structure, bindings and business meaning
 
-Switch back to **Plan** mode. Attach the matching reference RDF, [bindings.md](ontology/bindings.md) and [business-rules.md](ontology/business-rules.md) to the same ontology agent conversation. Ask:
+Switch back to **Plan** mode. **Use a plain-text copy of the reference RDF for chat attachments.** The chat uploader can reject `.rdf` even though **Import ontology** supports it. Make a separate copy with a `.txt` extension, keeping the RDF/XML content unchanged. Do not rename or overwrite the repository original; continue using the original `.rdf` for ontology import.
+
+Attach the `.txt` copy, [bindings.md](ontology/bindings.md) and [business-rules.md](ontology/business-rules.md) to the same ontology agent conversation. Ask:
 
 ```text
-Compare this generated ontology with the attached reference RDF.
+Compare this generated ontology with the reference RDF/XML in the attached .txt file.
 Report matching, missing, additional and conflicting entity types,
 properties and data types, and relationships with source, target and direction.
 Distinguish naming-only differences from semantic differences.
