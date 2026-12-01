@@ -5,7 +5,7 @@ NB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "notebooks")
 
 # ======================= 02 extract know-how =======================
 I2 = r'''
-# 02 - Turn SharePoint know-how into data (Challenges 2 and 3)
+# 02 - Turn SharePoint know-how into data (Challenges 1 and 2)
 
 The use case, in a law firm data lead's words: *"rather than asking the knowledge team to find the terms of engagement for a client, extract exactly what we're after and add it as an attribute."*
 
@@ -13,15 +13,14 @@ This notebook reads the know-how PDFs directly with **Fabric AI functions** and 
 
 | Part | Reads | AI function | Ontology tables | Challenge |
 |---|---|---|---|---|
-| A | 38 engagement letters in `Terms of Engagement` | `ai.extract` | `engagement_terms`, `matter_applicable_terms` | 2 |
-| B | 12 precedents in `Precedent Clauses` | `ai.generate_response` with a JSON schema | `precedent_clauses` | 3 |
-| C | 18 close-out notes in `Matter Close-out Notes` | `ai.generate_response` with a JSON schema | `clause_uses`, `matter_lessons` | 3 |
+| A | 38 engagement letters in `Terms of Engagement` | `ai.extract` | `engagement_terms`, `matter_applicable_terms` | 1 |
+| B | 12 precedents in `Precedent Clauses` | `ai.generate_response` with a JSON schema | `precedent_clauses` | 2 |
+| C | 18 close-out notes in `Matter Close-out Notes` | `ai.generate_response` with a JSON schema | `clause_uses`, `matter_lessons` | 2 |
 
 Each part normalises the AI output, scores it against the **reference extractions** (the reviewed answer key from `evaluation/reference_extractions`) and saves it for review as a `*_ai` table, marked *Provisional*. When you are happy with the rows, set `PROMOTE_TO_ONTOLOGY = True`, run the parameters cell and the last cell. The last cell checks every reference and writes the ontology tables (business rule R10: extracted values are evidence that needs review).
 
-> **Struggling to generate the data from the PDFs?** Set `USE_REFERENCE_EXTRACTIONS = True` and run the notebook. It skips the AI calls and writes the reference extractions to the same tables, so you can carry on with the ontology. To see what a correct extraction looks like, open the CSVs in `evaluation/reference_extractions` in the repo.
 
-* Use `EXTRACT_TERMS` (Challenge 2) and `EXTRACT_CLAUSES_AND_LESSONS` (Challenge 3) to run only the parts you need. Challenge 4 needs all of them.
+* Run all three parts in Challenge 1 (the default): part A is for Challenge 1, and parts B and C are for Challenge 2, so those rows are ready when you get there. Promoting writes the tables of every part that is switched on. To rerun one part later, switch the other off with `EXTRACT_TERMS` or `EXTRACT_CLAUSES_AND_LESSONS`.
 * No Azure resources are needed: AI functions use Fabric's built-in AI endpoint and consume capacity (watch the progress bar cost estimate). Part A reads 38 PDFs; parts B and C read 30.
 * Multimodal AI functions read PDF, images and text files. Word files must be converted to PDF first: the sample know-how is supplied as PDF.
 * **In production**, consider Azure Content Understanding for this step: it reads Word files directly and returns a confidence score and source location for every field, which can replace the quote check and focus the review. See `docs/extraction-options.md` in the repo.
@@ -34,8 +33,8 @@ KNOWLEDGE_LAKEHOUSE = "lh_knowledge"      # attach as default Lakehouse
 FINANCE_LAKEHOUSE = "lh_finance"
 KNOWHOW_DIR = "/lakehouse/default/Files/knowhow"
 REFERENCE_DIR = "/lakehouse/default/Files/workshop/input/evaluation/reference_extractions"
-EXTRACT_TERMS = True                  # part A (Challenge 2): engagement letters -> engagement_terms
-EXTRACT_CLAUSES_AND_LESSONS = True    # parts B and C (Challenge 3): precedents and close-out notes -> precedent_clauses, clause_uses, matter_lessons
+EXTRACT_TERMS = True                  # part A (Challenge 1): engagement letters -> engagement_terms
+EXTRACT_CLAUSES_AND_LESSONS = True    # parts B and C (Challenge 2): precedents and close-out notes -> precedent_clauses, clause_uses, matter_lessons
 USE_REFERENCE_EXTRACTIONS = False     # struggling? True skips the AI and writes the reviewed reference extractions instead
 PROMOTE_TO_ONTOLOGY = False           # after review, True writes your AI rows to the tables the ontology binds to
 ALLOW_OVERWRITE = True                # the *_ai tables and the ontology tables are rewritten on every run
@@ -352,9 +351,9 @@ toe = list_pdfs("Terms of Engagement") if RUN_A else None
 prec = list_pdfs("Precedent Clauses") if RUN_B_C else None
 co = list_pdfs("Matter Close-out Notes") if RUN_B_C else None
 '''
-MD_A = "## Part A - Terms of engagement from the engagement letters (Challenge 2)"
+MD_A = "## Part A - Terms of engagement from the engagement letters (Challenge 1)"
 EXTRACT_A = r'''
-# Part A, step 1 - extract the terms of engagement straight from the PDFs (this code uses AI - always review the output)
+# Part A, step 1 - extract the terms of engagement straight from the PDFs
 LABELS = [
     aifunc.ExtractLabel("fee_arrangement", description="How professional fees are charged.", max_items=1,
                         properties={"enum": ["Hourly rates", "Discounted hourly rates", "Blended rate", "Capped fee", "Fixed fee"]}),
@@ -392,9 +391,9 @@ if RUN_A:
                  ALLOW_OVERWRITE)
 # Discussion: which fields are hardest? Look at the '£180k', '£10m', 'English law' and 'Scots law' wording in the letters.
 '''
-MD_B = "## Part B - Precedent clause positions from the clause library (Challenge 3)"
+MD_B = "## Part B - Precedent clause positions from the clause library (Challenge 2)"
 EXTRACT_B = r'''
-# Part B, step 1 - read every position in each precedent with a JSON schema (this code uses AI - always review the output)
+# Part B, step 1 - read every position in each precedent with a JSON schema
 PRECEDENT_SCHEMA = {"type": "json_schema", "json_schema": {"name": "precedent", "strict": True, "schema": {
     "type": "object", "additionalProperties": False, "required": ["clause_type", "positions"],
     "properties": {
@@ -426,9 +425,9 @@ if RUN_B_C:
         print("No reference extractions to score against: upload evaluation/reference_extractions to", REFERENCE_DIR)
     write_tables([(KNOWLEDGE_LAKEHOUSE, "precedent_clauses_ai", ai_clauses, N1_TYPES["precedent_clauses"])], ALLOW_OVERWRITE)
 '''
-MD_C = "## Part C - Clause positions agreed and lessons learned from the matter close-out notes (Challenge 3)"
+MD_C = "## Part C - Clause positions agreed and lessons learned from the matter close-out notes (Challenge 2)"
 EXTRACT_C = r'''
-# Part C, step 1 - list the clause positions agreed and the lessons in each close-out note (this code uses AI - always review the output)
+# Part C, step 1 - list the clause positions agreed and the lessons in each close-out note 
 CLOSEOUT_SCHEMA = {"type": "json_schema", "json_schema": {"name": "closeout", "strict": True, "schema": {
     "type": "object", "additionalProperties": False, "required": ["clauses", "lessons"],
     "properties": {
@@ -499,7 +498,7 @@ if final:
     write_tables(plan, ALLOW_OVERWRITE)
     print(f"Ontology tables written from {source}.")
     if "engagement_terms" in final:
-        print("Checkpoint for Challenge 2: matter_applicable_terms should have 62 rows, one per matter.")
+        print("Checkpoint for Challenge 1: matter_applicable_terms should have 62 rows, one per matter.")
 '''
 
 
@@ -514,7 +513,7 @@ SHARED2 = shared2()
 
 # ======================= 03 sector mapping =======================
 I3 = r'''
-# 03 - One sector language: map the firm's sectors to NOSLegal with AI, then review (Challenge 1)
+# 03 - One sector language: map the firm's sectors to NOSLegal with AI, then review (Challenge 4, optional)
 
 The use case, in a law firm data lead's words: *"if we've got our own customised sectors and an open-source one, how do you map them, so we get the benefit of the open-source descriptions and labels?"*
 
@@ -618,25 +617,27 @@ display(markets[["market_code", "market_name", "market_kind", "market_kind_ai", 
 
 # ======================= 04 evaluate agents =======================
 I4 = r'''
-# 04 - Prove it: evaluate data agents with and without the ontology (Challenge 4)
+# 04 - Prove it: evaluate data agents with and without the ontology (Challenge 3)
 
 Use the Fabric data agent SDK to run the question bank against several agent configurations and compare accuracy:
 
 | Agent (create and publish these first) | Configuration |
 |---|---|
 | `agent_lakehouses` | Both Lakehouses added as plain data sources, no ontology, minimal instructions |
-| `agent_ontology` | The ontology added as a source (Preview runtime), no business rules |
-| `agent_ontology_rules` | The ontology plus the business rules (R1-R10) in the agent instructions and ontology rules |
+| `agent_ontology` | The shared ontology from Challenges 1 and 2 added as a source (Preview runtime), no business rules in the agent instructions |
+| `agent_ontology_rules` | The same ontology plus the business rules (R1-R10) in the agent instructions |
 
-Upload `evaluation/question_bank.csv` to `lh_knowledge/Files/workshop/input/evaluation/`. Each question is tagged with the challenge it belongs to and the business rule it tests.
+Both ontology agents use the same ontology, including the rules you added to it, so the difference between them is the rules written into the agent instructions.
 
-The Challenge 2 and 3 questions need the know-how tables from notebook `02_extract_knowhow_ai_functions`: run it with both parts, or with `USE_REFERENCE_EXTRACTIONS = True` to load the reference extractions. Your agents' answers are compared with expected answers computed from the reference extractions, so AI-extracted values that differ from them can cost marks.
+Upload `evaluation/question_bank.csv` to `lh_knowledge/Files/workshop/input/evaluation/`. Each question is tagged with the challenge it belongs to and the business rule it tests. `CHALLENGES` in the next cell picks the questions: by default the Challenge 1 and 2 questions, which the shared ontology covers. If you finished only Challenge 1, keep only `"1 Terms of engagement"`: the agents cannot answer questions about entity types you have not bound. The Challenge 4 questions (`"4 Sector alignment"`) need an ontology with the sector entity types, such as the full model.
+
+The questions need the know-how tables from notebook `02_extract_knowhow_ai_functions`: your promoted AI rows, or the reference extractions loaded with `USE_REFERENCE_EXTRACTIONS = True`. Your agents' answers are compared with expected answers computed from the reference extractions, so AI-extracted values that differ from them can cost marks.
 '''
 PIP4 = "%pip install -q -U fabric-data-agent-sdk"
 P4 = r'''
 QUESTION_FILE = "/lakehouse/default/Files/workshop/input/evaluation/question_bank.csv"
 AGENTS = {"agent_lakehouses": "Lakehouses only", "agent_ontology": "Ontology", "agent_ontology_rules": "Ontology + business rules"}
-CHALLENGES = ["1 Sector alignment", "2 Terms of engagement", "3 Matter intelligence"]   # keep only the slices you built
+CHALLENGES = ["1 Terms of engagement", "2 Matter intelligence"]   # finished only Challenge 1? keep "1 Terms of engagement"
 WORKSPACE_NAME = None              # None = the notebook's workspace
 DATA_AGENT_STAGE = "production"    # publish each agent first, or use "sandbox"
 '''

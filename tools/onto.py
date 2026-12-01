@@ -1,4 +1,4 @@
-"""Ontology specification -> RDF/XML files (full + challenge slices), binding guide and business rules."""
+"""Ontology specification -> RDF/XML files (the full model, the ontology Challenges 1 and 2 share, the Challenge 4 slice) and the binding guide."""
 import os
 from xml.sax.saxutils import escape
 PACK = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); OD = f"{PACK}/ontology"; os.makedirs(OD, exist_ok=True)
@@ -134,17 +134,24 @@ R = [
 ("LessonForMatter","MatterLesson","Matter",K,"matter_lessons","lesson_id","matter_id","The lesson was learned on this matter."),
 ("LessonFromDocument","MatterLesson","KnowHowDocument",K,"matter_lessons","lesson_id","document_id","The close-out note that records the lesson."),
 ]
+# Which challenge binds each entity type and relationship type. Challenges 1 and 2 share one ontology:
+# Challenge 1 imports it and binds its part, Challenge 2 binds the rest. Challenge 4 (optional) builds its own.
+BIND = {
+ "1": (["KnowHowDocument","EngagementTerms","Client","Matter","Place","MatterFinancials","FinancialPeriod"],
+       ["TermsFromDocument","TermsForClient","TermsForMatter","TermsGovernedBy","MatterHasApplicableTerms","MatterForClient","DocumentForClient",
+        "FinancialsForMatter","FinancialsInPeriod"]),
+ "2": (["Sector","WorkType","PrecedentClause","ClauseUse","MatterLesson"],
+       ["MatterInSector","MatterHasWorkType","MatterGovernedBy","SectorHasParent","WorkTypeHasParent","ClauseUseOnMatter","ClauseUseOfPrecedent",
+        "LessonForMatter"]),
+ "4": (["Sector","FirmSector","SectorMapping","FirmMarket","Place","Client","Matter","MatterFinancials","FinancialPeriod"],
+       ["SectorHasParent","MappingFromFirmSector","MappingToSector","MarketIsPlace","MarketIsSector","ClientPrimarySector","MatterForClient","MatterInSector",
+        "MatterRecordedUnderFirmSector","MatterInMarket","FinancialsForMatter","FinancialsInPeriod"]),
+}
 SLICES = {
  "full": (list(E), [r[0] for r in R], "Complete reference model (facilitator build)"),
- "challenge-1-sector-alignment": (["Sector","FirmSector","SectorMapping","FirmMarket","Place","Client","Matter","MatterFinancials","FinancialPeriod"],
-   ["SectorHasParent","MappingFromFirmSector","MappingToSector","MarketIsPlace","MarketIsSector","ClientPrimarySector","MatterForClient","MatterInSector",
-    "MatterRecordedUnderFirmSector","MatterInMarket","FinancialsForMatter","FinancialsInPeriod"], "Challenge 1 - one sector language"),
- "challenge-2-terms-of-engagement": (["KnowHowDocument","EngagementTerms","Client","Matter","Place","MatterFinancials","FinancialPeriod"],
-   ["TermsFromDocument","TermsForClient","TermsForMatter","TermsGovernedBy","MatterHasApplicableTerms","MatterForClient","DocumentForClient",
-    "FinancialsForMatter","FinancialsInPeriod"], "Challenge 2 - terms of engagement as data"),
- "challenge-3-matter-intelligence": (["Matter","Client","Sector","WorkType","Place","PrecedentClause","ClauseUse","MatterLesson","MatterFinancials"],
-   ["MatterForClient","MatterInSector","MatterHasWorkType","MatterGovernedBy","SectorHasParent","WorkTypeHasParent","ClauseUseOnMatter",
-    "ClauseUseOfPrecedent","LessonForMatter","FinancialsForMatter"], "Challenge 3 - learn from past matters"),
+ "challenges-1-2-know-how": (BIND["1"][0] + BIND["2"][0], BIND["1"][1] + BIND["2"][1],
+   "Challenges 1 and 2 - know-how as data (one shared ontology: Challenge 1 binds its part, Challenge 2 the rest)"),
+ "challenge-4-sector-alignment": (BIND["4"][0], BIND["4"][1], "Challenge 4 (optional) - one sector language"),
 }
 
 def lit(v): return f'<rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">{escape(v)}</rdfs:label>'
@@ -172,16 +179,19 @@ def rdf(name, ents, rels, label):
     return sum(len(E[e][5]) for e in ents)
 
 def binding_md():
-    md = ["# Ontology bindings\n", "Import the RDF for your challenge into a new, empty ontology item, then bind each entity type and relationship type as below. "
+    md = ["# Ontology bindings\n", "Challenges 1 and 2 build one shared ontology. In Challenge 1, import `contoso-legal-challenges-1-2-know-how.rdf` into a new, "
+          "empty ontology item and bind the entity types and relationship types marked **1** below. In Challenge 2, bind the ones marked **2** in the same "
+          "ontology. Challenge 4 (optional) imports `contoso-legal-challenge-4-sector-alignment.rdf` into a second new ontology and binds the ones marked **4**. "
+          "Rows marked - are only in `contoso-legal-full.rdf`, the complete model the facilitators bind for the demo.\n",
           "All relationship types use **Use mapping table: On**; the *Match with* columns are columns of the mapping table. "
           "Lakehouse `lh_knowledge` holds taxonomy and know-how; `lh_finance` holds clients, matters and financials. The ontology joins the two silos.\n",
-          "\n## Entity types\n", "| Entity type | Lakehouse | Table | Key property | Properties | Used in |", "|---|---|---|---|---|---|"]
+          "\n## Entity types\n", "| Entity type | Lakehouse | Table | Key property | Properties | Bind in challenge |", "|---|---|---|---|---|---|"]
     for en, (lh, tb, key, *_ , props) in E.items():
-        used = ", ".join(s.split("-")[1] for s in SLICES if s != "full" and en in SLICES[s][0])
+        used = ", ".join(k for k in BIND if en in BIND[k][0])
         md.append(f"| {en} | `{lh}` | `{tb}` | `{key}` | {len(props)} | {used or '-'} |")
-    md += ["\n## Relationship types\n", "| Relationship | Origin -> Target | Mapping table | Match with origin | Match with target | Used in |", "|---|---|---|---|---|---|"]
+    md += ["\n## Relationship types\n", "| Relationship | Origin -> Target | Mapping table | Match with origin | Match with target | Bind in challenge |", "|---|---|---|---|---|---|"]
     for r in R:
-        used = ", ".join(s.split("-")[1] for s in SLICES if s != "full" and r[0] in SLICES[s][1])
+        used = ", ".join(k for k in BIND if r[0] in BIND[k][1])
         md.append(f"| `{r[0]}` | {r[1]} -> {r[2]} | `{r[3]}.{r[4]}` | `{r[5]}` | `{r[6]}` | {used or '-'} |")
     md += ["\nOrigin entity property = the origin entity's key; target entity property = the target entity's key. Rows whose target column is empty "
            "(for example a framework engagement with no matter) simply produce no relationship instance.\n"]

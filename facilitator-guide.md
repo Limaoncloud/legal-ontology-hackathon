@@ -12,14 +12,16 @@ Show a law firm's data team, and the knowledge team through them, that an ontolo
 | 10:15 | Ontology fundamentals and best practices (see outline below) | Li Ma, Ines Lantero Oraa |
 | 10:55 | Break | |
 | 11:05 | End-to-end demo on the reference workspace | David Pizzi |
-| 11:50 | Challenge briefing, environment check, pick a challenge | Terry Pollard, Bex Netteryd |
+| 11:50 | Challenge briefing (the route: Challenges 1 to 3, then the optional Challenge 4) and environment check | Terry Pollard, Bex Netteryd |
 | 12:15 | Lunch | |
 | 13:00 | Hack: independent work, coaches in breakout rooms plus a drop-in chat | All |
 | 15:15 | Show and tell, 5 minutes each | Participants |
 | 15:45 | Wrap-up: value, next steps, feedback | Li Ma |
 | 16:00 | Close | |
 
-Suggested coaches: Challenge 1 Ines, Challenge 2 David, Challenge 3 Terry, Challenge 4 David, environment and capacity Bex.
+Suggested coaches: Challenge 1 David, Challenge 2 Terry, Challenge 3 David, Challenge 4 Ines, environment and capacity Bex. Everyone starts on Challenge 1, so every coach helps there at the start.
+
+Timing: at the typical times in the participant guide, Challenges 1 to 3 take 3 hours 15 minutes against 2 hours 15 minutes of hacking, so expect most participants to finish Challenge 1 and part of Challenge 2. The demo's evaluation table shows everyone what Challenge 3 measures.
 
 Participants extract the know-how (terms of engagement, precedent clauses, clause uses and lessons) from the PDFs themselves in notebook 02. If someone has spent about 20 minutes without usable rows, point them to the reference extractions in `evaluation/reference_extractions` and the `USE_REFERENCE_EXTRACTIONS` switch in notebook 02, so they still reach their checkpoint.
 
@@ -46,8 +48,8 @@ Participants extract the know-how (terms of engagement, precedent clauses, claus
 1. SharePoint know-how libraries appear in OneLake through a shortcut; open one engagement letter. Then show the output of notebook 01's tagging cell (pre-run): the sector, work type and jurisdiction names the documents state, turned into NOSLegal codes.
 2. Notebook 02 (pre-run): `ai.extract` reads the letters and `ai.generate_response` the precedents and close-out notes; show the accuracy tables, one quote check and the review step before rows are promoted. Then give the production message in one sentence: AI functions suit the hackathon because they need no Azure resources; for production the firm should consider Azure Content Understanding, which adds a confidence score and source location to every field (see `docs/extraction-options.md`).
 3. The full ontology canvas (`contoso-legal-full.rdf`, pre-bound): NOSLegal sectors, places and work types in the middle, finance on one side, know-how on the other.
-4. Ontology agent in Plan mode: Q301 (similar matters for a Scots law renewables acquisition).
-5. Data agent without rules, then with rules: Q201 (fee cap exposure) and Q101 (fees by primary sector).
+4. Ontology agent in Plan mode: Q201 (similar matters for a Scots law renewables acquisition).
+5. Data agent without rules, then with rules: Q101 (fee cap exposure) and Q401 (fees by primary sector).
 6. The evaluation table from notebook 04 (pre-run) showing accuracy by configuration.
 
 ## Preparation timeline
@@ -75,28 +77,29 @@ All data is synthetic, so either option is acceptable from a data-handling point
 
 ## Capacity and settings checklist
 
-* Capacity assigned to every participant workspace; size for 6 to 8 concurrent users running notebooks, AI functions and data agents. Notebook 02 runs AI over up to 68 PDFs per participant (38 for Challenge 2, 30 for Challenge 3).
+* Capacity assigned to every participant workspace; size for 6 to 8 concurrent users running notebooks, AI functions and data agents. Notebook 02 runs AI over up to 68 PDFs per participant (38 for Challenge 1, 30 for Challenge 2) in one run at the start of Challenge 1, so expect the capacity peak early in the afternoon.
 * Tenant settings: users can create Fabric items, ontology (preview) items and data agents; Copilot and Azure OpenAI features enabled; cross-geo processing and storage for AI if the capacity region requires it.
 * Lakehouses created with schemas enabled.
 * Evaluation SDK can be installed in notebooks (`fabric-data-agent-sdk`).
-* Optional: Azure AI Search with role-based access for the Challenge 3 stretch.
+* Optional: Azure AI Search with role-based access for the Challenge 2 stretch.
 
 ## Risks and mitigations
 
 | Risk | Mitigation |
 |---|---|
 | Preview features change before the day | Dry run on 30 November and again on 7 December; keep screenshots current |
-| Binding many entities takes too long | Challenge slices of 7 to 9 entity types; `bindings.md` lists every key and mapping |
-| Extraction takes too long, consumes too much capacity or gives poor results | Participants set `USE_REFERENCE_EXTRACTIONS = True` in notebook 02 to load the reference extractions (`evaluation/reference_extractions`) instead, so challenges 2 to 4 never depend on AI extraction working |
+| Binding many entities takes too long | Challenge 1 binds 7 entity types and Challenge 2 adds 5 to the same ontology; Challenge 4's ontology has 9. `bindings.md` lists every key and mapping |
+| The data agent struggles with the shared ontology while Challenge 2's 5 entity types are still unbound | Check in the 7 December dry run that the Challenge 1 questions work before those types are bound. If they do not, participants bind all 12 entity types in Challenge 1: every table exists once notebook 02 has promoted all three parts |
+| Extraction takes too long, consumes too much capacity or gives poor results | Participants set `USE_REFERENCE_EXTRACTIONS = True` in notebook 02 to load the reference extractions (`evaluation/reference_extractions`) instead, so Challenges 1 to 3 never depend on AI extraction working |
 | A participant's answers differ from the checkpoints | The expected answers are computed from the reference extractions. Compare the participant's rows with the reference CSVs: a good discussion of why extracted values need review |
 | Notebook 01 stops on a NOSLegal name it cannot match | A taxonomy file is missing, from another release or was re-saved in Excel: upload the four v4.02 files from `data/noslegal-taxonomy/v4` unchanged. The message lists the names |
 | Agent answers "no data" just after setup | Warm agents up the day before; wait a few minutes and retry |
-| Participants fall behind | Every challenge starts from checkpoint 0 and has its own checkpoint answer |
+| Participants fall behind | Each challenge has its own checkpoint answer. After about 20 minutes without usable rows from the PDFs, participants switch to the reference extractions. Challenge 3 also works on the Challenge 1 questions alone |
 | Synthetic data feels artificial | Explain the design choices: the firm, its pick-lists and the stories (capped fees, quarterly billing, legacy sectors) mirror the scoping call |
 
 ## Success measures
 
-* Every participant reaches the checkpoint of at least one challenge.
+* Every participant reaches the Challenge 1 checkpoint.
 * At least three hero questions answered correctly per challenge, with the evidence checked against `expected_answers.md`.
 * The evaluation shows the effect of the ontology and of the business rules.
 * The firm names two real use cases and the data and knowledge owners for each.

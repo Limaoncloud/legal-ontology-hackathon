@@ -16,10 +16,10 @@ Law firms typically have two silos. Matters, time recording and fees billed are 
 
 The hackathon shows how an ontology, built on an open-source taxonomy, becomes the shared business language that joins the silos:
 
-* **One sector language:** map the firm's own sectors to NOSLegal and report on the open-source definitions.
 * **Know-how as data:** extract exactly what is needed from engagement letters (fee caps, discounts, billing frequency, liability caps, governing law) and add it as attributes.
 * **Learn from past matters:** when a new matter comes in, find similar matters with their hours, fees, agreed clause positions and lessons.
 * **Prove it:** measure whether the ontology and business rules make a data agent's answers more accurate.
+* **One sector language (optional):** map the firm's own sectors to NOSLegal and report on the open-source definitions.
 
 ## What is in the pack
 
@@ -28,7 +28,7 @@ The hackathon shows how an ontology, built on an open-source taxonomy, becomes t
 | `data/finance` | 26 clients, 62 matters, 89 matter-sector tags, 35 fee earners, 8,895 time entries, 414 bills, 36 financial periods (FY = 1 May to 30 April), 538 matter x period financial rows, the firm's 12 sectors and 11 matter markets |
 | `data/knowledge` | `documents/` with the 74 know-how PDFs in four libraries, and the CSVs extracted from them: SharePoint manifest, sector crosswalk (34 rows) and market maps |
 | `data/noslegal-taxonomy/v4` | The published NOSLegal v4.02 CSVs (see the README in that folder); the notebooks read them as they are |
-| `ontology` | `contoso-legal-full.rdf` (15 entity types, 33 relationship types) and one smaller RDF per challenge, `bindings.md`, `business-rules.md` |
+| `ontology` | `contoso-legal-full.rdf` (15 entity types, 33 relationship types), `contoso-legal-challenges-1-2-know-how.rdf` (the ontology Challenges 1 and 2 share), `contoso-legal-challenge-4-sector-alignment.rdf`, `bindings.md`, `business-rules.md` |
 | `notebooks` | `01_load_lakehouses`, `02_extract_knowhow_ai_functions`, `03_sector_mapping_ai`, `04_evaluate_agents` |
 | `agent` | Agent and data source instructions, example queries |
 | `evaluation` | `question_bank.csv` (19 questions with expected answers), `expected_answers.md`, and `reference_extractions/`: the reviewed answer key for the know-how you extract from the PDFs (38 engagement terms, 36 precedent clause positions, 22 clause uses, 38 lessons). Notebook 02 scores your extraction against it and can load it if you get stuck |
@@ -39,83 +39,92 @@ The hackathon shows how an ontology, built on an open-source taxonomy, becomes t
 2. **One workspace per participant**, assigned to the capacity. Create two Lakehouses with **Lakehouse schemas** enabled: `lh_knowledge` and `lh_finance`.
 3. **Know-how documents.** Either upload `data/knowledge/documents` to `lh_knowledge/Files/knowhow`, or (to show the real pattern) put the four libraries on a SharePoint site and create a **OneDrive or SharePoint shortcut** named `knowhow` under `lh_knowledge/Files`. The shortcut needs read access to the site for the connection identity. The `sharepoint_url` links in `knowhow_documents.csv` open the same PDFs on the facilitators' KnowHow site (`https://microsofteur.sharepoint.com/sites/knowhow-8cae1c`), so they work only for people with access to it.
 4. **Inputs.** Upload NOSLegal CSVs from `data/noslegal-taxonomy/v4` to `lh_knowledge/Files/workshop/input/`: `taxonomy/`, Upload data/finance/*.csv to `lh_knowledge/Files/workshop/input/`: `finance/`, upload `data/knowledge/*.csv` to `lh_knowledge/Files/workshop/input/`: `knowledge/` and upload  `evaluation/question_bank.csv` and the `evaluation/reference_extractions` folder, keeping its name to `lh_knowledge/Files/workshop/input/`: `evaluation/`.
-5. **Run `01_load_lakehouses`** with `lh_knowledge` attached as the default Lakehouse. It parses the NOSLegal files as published (and logs two data-quality fixes it applies to v4.02: a mistyped parent code and an unquoted comma), tags the 74 know-how documents with NOSLegal codes (the sector, work type and jurisdiction names each document states become codes, and each library gets its NOSLegal information type), validates 23 cross-silo references and writes 7 tables to `lh_knowledge` and 10 to `lh_finance`. It does not load the know-how itself: you extract that from the PDFs in Challenges 2 and 3.
+5. **Run `01_load_lakehouses`** with `lh_knowledge` attached as the default Lakehouse. It parses the NOSLegal files as published (and logs two data-quality fixes it applies to v4.02: a mistyped parent code and an unquoted comma), tags the 74 know-how documents with NOSLegal codes (the sector, work type and jurisdiction names each document states become codes, and each library gets its NOSLegal information type), validates 23 cross-silo references and writes 7 tables to `lh_knowledge` and 10 to `lh_finance`. It does not load the know-how itself: you extract that from the PDFs in Challenges 1 and 2.
 
 **Checkpoint 0:** both SQL analytics endpoints list their tables; `lh_knowledge.knowhow_documents` has 74 rows.
 
-## Part 1 - Pick a challenge
+## Part 1 - The route
 
-Choose one challenge for the afternoon. Each starts from checkpoint 0, so nobody depends on anyone else. Challenge 4 can be added once you have an agent working.
+Work through the challenges in order. Challenges 1 and 2 build one ontology between them, Challenge 3 measures it, and Challenge 4 is optional.
 
 | Challenge | Business question | You will use | Typical time |
 |---|---|---|---|
-| 1 One sector language | How do our sectors map to NOSLegal, and what do fees look like on the open-source definitions? | Notebook 03, slice 1 RDF, data agent | 90 min |
-| 2 Terms of engagement as data | Which capped-fee matters are about to breach their cap? Which clients are billed behind their terms? | Notebook 02 part A, slice 2 RDF, data agent | 90 min |
-| 3 Learn from past matters | A new matter comes in: what did similar matters take, what did we agree and what did we learn? | Notebook 02 parts B and C, slice 3 RDF, data agent, optional AI Search | 90 min |
-| 4 Prove it | Does the ontology, with business rules, improve answers? | Notebook 04, three agents and all the know-how tables | 45 min |
+| 1 Terms of engagement as data | Which capped-fee matters are about to breach their cap? Which clients are billed behind their terms? | Notebook 02 (all three parts), the shared ontology (7 of its 12 entity types), a data agent | 90 min |
+| 2 Learn from past matters | A new matter comes in: what did similar matters take, what did we agree and what did we learn? | Notebook 02 parts B and C (already run), the other 5 entity types of the same ontology, the same data agent, optional AI Search | 60 min |
+| 3 Prove it | Does the ontology, with business rules, improve answers? | Notebook 04 and three agents on the shared ontology | 45 min |
+| 4 One sector language (optional) | How do our sectors map to NOSLegal, and what do fees look like on the open-source definitions? | Notebook 03, a second ontology, its own data agent | 90 min |
+
+The hack lasts 2 hours 15 minutes, so go as far as you get: the morning demo shows the Challenge 3 results on the facilitators' workspace. If you have spent about 20 minutes without usable rows from the PDFs, switch to the reference extractions (below) and keep going.
 
 ### The know-how tables: you generate them from the PDFs
 
-Notebook 01 does not load the terms of engagement, precedent clauses, clause uses or lessons. In Challenges 2 and 3 you extract them from the PDFs with notebook `02_extract_knowhow_ai_functions`: part A reads the engagement letters (Challenge 2), parts B and C the precedents and close-out notes (Challenge 3). Each part scores your rows against the reference extractions and saves them as a `*_ai` table for review. When you are happy with them, set `PROMOTE_TO_ONTOLOGY = True`, run the parameters cell and the last cell: it checks every reference and writes the tables the ontology binds to.
+Notebook 01 does not load the terms of engagement, precedent clauses, clause uses or lessons. You extract them from the PDFs with notebook `02_extract_knowhow_ai_functions` at the start of Challenge 1, running all three parts together: part A reads the engagement letters (Challenge 1), parts B and C the precedents and close-out notes (Challenge 2). Each part scores your rows against the reference extractions and saves them as a `*_ai` table for review. When you are happy with them, set `PROMOTE_TO_ONTOLOGY = True`, run the parameters cell and the last cell: it checks every reference and writes the tables the ontology binds to.
 
 > **Struggling to generate the data from the PDFs?** Use the reference extractions in `evaluation/reference_extractions`. They are the reviewed answer key, extracted from the same PDFs: 38 engagement terms, 36 precedent clause positions, 22 clause uses and 38 lessons. Set `USE_REFERENCE_EXTRACTIONS = True` in notebook 02 and run it: it skips the AI and writes them to the same tables, so you can carry on with the ontology. You can also open the CSVs to compare them with your own rows.
 
-## Common steps for challenges 1 to 3: build the ontology slice
+## Build the ontology: common steps
 
-1. In your workspace select **+ New item > Ontology**, name it (for example `onto_c1_sectors`) and select **Import ontology**. Browse to your challenge's RDF in `ontology/` and **Start import**. Download the import log before closing the summary. Import works only into an empty ontology.
-2. For each entity type, open **Bind data**, choose the table from `bindings.md` and map the properties (names match the column names). Set the key property listed in `bindings.md`.
-3. For each relationship type, turn **Use mapping table** on and use the mapping table and *Match with* columns from `bindings.md`.
+Challenges 1 and 2 share one ontology: Challenge 1 imports it and binds part of it, and Challenge 2 binds the rest. Challenge 4 builds a second, separate ontology. The *Bind in challenge* column of `ontology/bindings.md` says which challenge binds each entity type and relationship type.
+
+1. **Import (Challenges 1 and 4).** In your workspace select **+ New item > Ontology**, name it (for example `onto_know_how` in Challenge 1 or `onto_sectors` in Challenge 4) and select **Import ontology**. Browse to the challenge's RDF in `ontology/` and **Start import**. Download the import log before closing the summary. Import works only into an empty ontology, so Challenge 2 skips this step and carries on in the Challenge 1 ontology.
+2. For each entity type marked with your challenge in `bindings.md`, open **Bind data**, choose the table and map the properties (names match the column names). Set the key property listed in `bindings.md`.
+3. For each relationship type marked with your challenge, turn **Use mapping table** on and use the mapping table and *Match with* columns from `bindings.md`.
 4. Add the business rules your challenge needs from `business-rules.md` (**+ Add > Rule**) and link the concepts.
 5. Test in the **Ontology agent** (Plan mode) with one of your hero questions and read the reasoning.
-6. Create a **data agent**, switch **Runtime** to **Preview**, add the ontology as a source, and paste the instructions from `agent/agent-instructions.md` (Block A first; add Block B later to see the difference).
+6. **Data agent.** In Challenges 1 and 4, create a **data agent**, switch **Runtime** to **Preview**, add the ontology as a source, and paste the instructions from `agent/agent-instructions.md` (Block A first; add Block B later to see the difference). In Challenge 2, keep the Challenge 1 agent and refresh its ontology context so it sees the new bindings.
 
-Tip: if the agent says there is no data straight after you add the ontology, wait a few minutes and ask again.
+Tip: if the agent says there is no data straight after you add or change the ontology, wait a few minutes and ask again. The agent picks up ontology changes within 10 minutes, or straight away when you refresh its ontology context (see [Use Ontology as context in Fabric data agent](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-ontology-sources)).
 
-## Challenge 1 - One sector language
-
-*Firm sectors were defined by business development and consolidated over time. Hotels sit in two firm sectors, Transport & Logistics was merged into Infrastructure & Projects, and some matters were opened as General / Unassigned. Matter markets mix places, sectors and client segments.*
-
-1. Run **`03_sector_mapping_ai`**. It scores every firm sector against every NOSLegal sector with `ai.similarity`, asks the model to judge the top candidates (Exact, Includes, Overlaps, Not related) with `ai.generate_response`, compares the proposals with the knowledge team's approved crosswalk, and classifies the matter markets with `ai.classify`. Proposals are saved as `sector_mappings_ai_proposed` with status Proposed.
-2. Discuss the differences: which mappings would you approve? Where is the open-source description better than the firm's?
-3. Build the slice from `ontology/contoso-legal-challenge-1-sector-alignment.rdf` (9 entity types, 12 relationship types). Add rules R1, R2, R5, R6 and R7.
-4. Ask the hero questions **Q101 to Q108** from `evaluation/question_bank.csv`. Compare with `evaluation/expected_answers.md`.
-
-**Checkpoint 1 (Q104):** FY26 fees billed for matters whose primary NOSLegal sector is Hotels and accommodation services total **£190,662**, split between Consumer & Retail (£96,216) and Sport & Leisure (£94,446). One open-source sector, two firm sectors.
-
-Stretch: bind `FirmMarket` and `Place` and ask Q106; add `ClientRecordedUnderFirmSector` from the full model and look for clients whose CRM sector disagrees with their matters.
-
-## Challenge 2 - Terms of engagement as data
+## Challenge 1 - Terms of engagement as data
 
 *Every client has framework terms; some matters have their own letter. The terms live in PDFs that only the knowledge team reads.*
 
-1. Run **`02_extract_knowhow_ai_functions`** (part A; set `EXTRACT_CLAUSES_AND_LESSONS = False` if you are only doing this challenge). It reads the 38 engagement letters directly from PDF with `ai.extract`, normalises money (for example £180k, £10m) and governing law (English law, Scots law), checks that the quoted fee clause appears in the letter and scores each field against the reference extractions. Results go to `engagement_terms_ai`.
-2. Review the mismatches. When you are happy with the rows, set `PROMOTE_TO_ONTOLOGY = True`, run the parameters cell and the last cell. It writes `engagement_terms` and `matter_applicable_terms`, which should have 62 rows. Struggling? Set `USE_REFERENCE_EXTRACTIONS = True` and run the notebook to use the reference extractions instead.
-3. Build the slice from `ontology/contoso-legal-challenge-2-terms-of-engagement.rdf` (7 entity types, 9 relationship types). Add rules R1 to R4, R8 and R10.
-4. Ask **Q201 to Q206**.
+1. Run **`02_extract_knowhow_ai_functions`** from the top with the default settings, so all three parts run. Part A reads the 38 engagement letters directly from PDF with `ai.extract`, normalises money (for example £180k, £10m) and governing law (English law, Scots law), checks that the quoted fee clause appears in the letter and scores each field against the reference extractions. Results go to `engagement_terms_ai`. Parts B and C read the documents for Challenge 2, so their rows are ready when you get there.
+2. Review part A's mismatches. When you are happy with the rows, set `PROMOTE_TO_ONTOLOGY = True`, run the parameters cell and the last cell. It writes the tables for all three parts; `matter_applicable_terms` should have 62 rows, one per matter. Struggling? Set `USE_REFERENCE_EXTRACTIONS = True` and run the notebook to use the reference extractions instead.
+3. Build the shared ontology from `ontology/contoso-legal-challenges-1-2-know-how.rdf` (12 entity types, 17 relationship types). Bind the 7 entity types and 9 relationship types marked **1** in `bindings.md`, and leave the other 5 entity types for Challenge 2. Add rules R1 to R4, R8 and R10.
+4. Ask **Q101 to Q106**.
 
-**Checkpoint 2 (Q201):** at 30 November 2026, two open capped-fee matters are at or above 90% of their cap: *Adjudication - Riverside Tower final account* (cap £75,000, billed £65,480, WIP £17,118, 110.1%: over cap) and *Kessock Bank offshore wind - project finance* (cap £180,000, billed £158,642, WIP £12,761, 95.2%). If your answer differs, compare your `engagement_terms` rows for those two matters with `evaluation/reference_extractions/engagement_terms.csv`.
+**Checkpoint 1 (Q101):** at 30 November 2026, two open capped-fee matters are at or above 90% of their cap: *Adjudication - Riverside Tower final account* (cap £75,000, billed £65,480, WIP £17,118, 110.1%: over cap) and *Kessock Bank offshore wind - project finance* (cap £180,000, billed £158,642, WIP £12,761, 95.2%). If your answer differs, compare your `engagement_terms` rows for those two matters with `evaluation/reference_extractions/engagement_terms.csv`.
 
-Stretch: pick the field with the lowest accuracy in part A, improve its label description or its normalisation, run part A again and compare the scores.
+Stretch: pick the field with the lowest accuracy in part A, improve its label description or its normalisation, run part A again (set `EXTRACT_CLAUSES_AND_LESSONS = False` to skip parts B and C) and compare the scores.
 
-## Challenge 3 - Learn from past matters
+## Challenge 2 - Learn from past matters
 
 *A partner asks: "We've been instructed on an M&A deal in renewable electricity under Scots law. What did similar deals take, what did we agree, what went wrong?"*
 
-1. Run **`02_extract_knowhow_ai_functions`** (parts B and C; set `EXTRACT_TERMS = False` if you are only doing this challenge). Part B reads the 12 precedents and part C the 18 matter close-out notes with `ai.generate_response` and a JSON schema, and each is scored against the reference extractions. Review the rows: did the model invent a clause position or miss a lesson? Then set `PROMOTE_TO_ONTOLOGY = True`, run the parameters cell and the last cell to write `precedent_clauses`, `clause_uses` and `matter_lessons`. The last cell leaves out any clause use that points at a position the precedent library does not have. Struggling? Set `USE_REFERENCE_EXTRACTIONS = True` and run the notebook to use the reference extractions instead.
-2. Build the slice from `ontology/contoso-legal-challenge-3-matter-intelligence.rdf` (9 entity types, 10 relationship types). Add rules R5 and R9.
-3. Ask **Q301 to Q305**, starting with Q301. Then rephrase in the partner's own words, for example "onshore wind acquisition in Scotland".
-4. Look at how the agent uses the NOSLegal hierarchy: Building and Infrastructure roll up to Construction (Q302), and Electricity (renewable) sits under Energy supply.
+1. Back in `02_extract_knowhow_ai_functions`, review parts B and C. Part B read the 12 precedents and part C the 18 matter close-out notes with `ai.generate_response` and a JSON schema, and each was scored against the reference extractions. Did the model invent a clause position or miss a lesson? You promoted these rows in Challenge 1 as `precedent_clauses`, `clause_uses` and `matter_lessons`. To change them, set `EXTRACT_TERMS = False`, run the notebook again and promote; the last cell leaves out any clause use that points at a position the precedent library does not have. Struggling? Set `EXTRACT_TERMS = False` and `USE_REFERENCE_EXTRACTIONS = True` and run the notebook: it loads the reference clauses and lessons and leaves your engagement terms as they are.
+2. In the Challenge 1 ontology, bind the 5 entity types and 8 relationship types marked **2** in `bindings.md`. Add rules R5 and R9. Then refresh the ontology context in your data agent.
+3. Ask **Q201 to Q205**, starting with Q201. Then rephrase in the partner's own words, for example "onshore wind acquisition in Scotland".
+4. Look at how the agent uses the NOSLegal hierarchy: Building and Infrastructure roll up to Construction (Q202), and Electricity (renewable) sits under Energy supply.
 
-**Checkpoint 3 (Q301):** the two similar closed matters are *Acquisition of Ardmore Hill onshore wind farm* (583.2 hours, £204,601 billed; Scots warranty limitations at the fallback position, grid long-stop at the standard position) and *Acquisition of Corran Ridge wind portfolio* (719.8 hours, £252,300 billed; warranty standard, grid long-stop fallback).
+**Checkpoint 2 (Q201):** the two similar closed matters are *Acquisition of Ardmore Hill onshore wind farm* (583.2 hours, £204,601 billed; Scots warranty limitations at the fallback position, grid long-stop at the standard position) and *Acquisition of Corran Ridge wind portfolio* (719.8 hours, £252,300 billed; warranty standard, grid long-stop fallback).
 
 Stretch: index `Files/knowhow` in Azure AI Search and add it to the same agent (see `agent/agent-instructions.md`), then ask a narrative question such as "What does our practice note say about effort on onshore wind acquisitions in Scotland?" alongside the numbers.
 
-## Challenge 4 - Prove it
+## Challenge 3 - Prove it
 
-1. Make sure all five know-how tables are in `lh_knowledge`: run notebook 02 with all three parts and promote your rows, or run it with `USE_REFERENCE_EXTRACTIONS = True`. The expected answers are computed from the reference extractions.
-2. Create and publish three agents as described in `agent/agent-instructions.md`: `agent_lakehouses`, `agent_ontology` and `agent_ontology_rules`.
-3. Run **`04_evaluate_agents`**. It runs the question bank through the Fabric data agent evaluation SDK with a critic prompt tuned for amounts, codes and names, and shows accuracy per configuration.
-4. Look at the failures and the `tests_business_rule` column. Typical patterns: the financial year treated as a calendar year (R1), WIP added up across periods (R3), multi-sector matters double counted (R5), markets reported as sectors (R7).
+Measure the shared ontology from Challenges 1 and 2. If you finished only Challenge 1, you can still do this challenge on its questions.
+
+1. Create and publish three agents as described in `agent/agent-instructions.md`: `agent_lakehouses`, `agent_ontology` and `agent_ontology_rules`. Your agent from Challenges 1 and 2 can be one of the last two: give it the matching name and instructions.
+2. Open **`04_evaluate_agents`** and check `CHALLENGES` in its parameters cell. By default it scores the 11 questions of Challenges 1 and 2. If you finished only Challenge 1, set it to `["1 Terms of engagement"]`: the agents cannot answer questions about entity types you have not bound.
+3. Run the notebook. It runs the questions through the Fabric data agent evaluation SDK with a critic prompt tuned for amounts, codes and names, and shows accuracy per configuration. The expected answers are computed from the reference extractions, so AI-extracted values that differ from them can cost marks.
+4. Look at the failures and the `tests_business_rule` column. Typical patterns: quarters taken from the calendar year rather than the May to April financial year (R1), WIP added up across periods (R3), fee cap exposure without WIP (R4), the client's framework terms used where the matter has its own (R8), similar matters not matched on sector and work type (R9).
+5. Read the scores with the set-up in mind: `agent_lakehouses` has no ontology, while `agent_ontology` and `agent_ontology_rules` use the same ontology, including the rules you added to it. The difference between those two is the rules written into the agent instructions (Block B).
+
+## Challenge 4 (optional) - One sector language
+
+*Firm sectors were defined by business development and consolidated over time. Hotels sit in two firm sectors, Transport & Logistics was merged into Infrastructure & Projects, and some matters were opened as General / Unassigned. Matter markets mix places, sectors and client segments.*
+
+This challenge builds a second ontology and needs nothing from Challenges 1 to 3: everything it uses is loaded in setup.
+
+1. Run **`03_sector_mapping_ai`**. It scores every firm sector against every NOSLegal sector with `ai.similarity`, asks the model to judge the top candidates (Exact, Includes, Overlaps, Not related) with `ai.generate_response`, compares the proposals with the knowledge team's approved crosswalk, and classifies the matter markets with `ai.classify`. Proposals are saved as `sector_mappings_ai_proposed` with status Proposed. Short of time? Skip this notebook: the next steps use the knowledge team's approved crosswalk, which setup loads.
+2. Discuss the differences: which mappings would you approve? Where is the open-source description better than the firm's?
+3. Build a second ontology from `ontology/contoso-legal-challenge-4-sector-alignment.rdf` (9 entity types, 12 relationship types) and bind the types marked **4** in `bindings.md`. Add rules R1, R2, R5, R6 and R7, and create a data agent for it.
+4. Ask the hero questions **Q401 to Q408** from `evaluation/question_bank.csv`. Compare with `evaluation/expected_answers.md`.
+
+**Checkpoint 4 (Q404):** FY26 fees billed for matters whose primary NOSLegal sector is Hotels and accommodation services total **£190,662**, split between Consumer & Retail (£96,216) and Sport & Leisure (£94,446). One open-source sector, two firm sectors.
+
+Stretch: add `ClientRecordedUnderFirmSector` from the full model and look for clients whose CRM sector disagrees with their matters.
 
 ## Show and tell (5 minutes each)
 

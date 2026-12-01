@@ -192,7 +192,7 @@ l2 = card(X["c2"], s2["ytop"], WD["c2"], "Files / workshop / input", [
 n2 = card(X["c3"], TOP, WD["c3"], "02  Extract know-how", [
     "ai.extract reads the 38 engagement letters straight from PDF",
     "ai.generate_response reads 12 precedents and 18 close-out notes",
-    "Scored against the reference extractions; fallback: load them"], COL["nb"], chips=("C2", "C3"), sub="Fabric AI functions")
+    "Scored against the reference extractions; fallback: load them"], COL["nb"], chips=("C1", "C2"), sub="Fabric AI functions")
 n1 = card(X["c3"], n2["b"] - GAP, WD["c3"], "01  Load Lakehouses", [
     "Parse NOSLegal files as published",
     "Validate 23 cross-silo references",
@@ -200,7 +200,7 @@ n1 = card(X["c3"], n2["b"] - GAP, WD["c3"], "01  Load Lakehouses", [
 n3 = card(X["c3"], n1["b"] - GAP, WD["c3"], "03  Map sectors", [
     "ai.similarity, ai.generate_response, ai.classify",
     "Firm sectors mapped to NOSLegal; markets classified",
-    "Writes sector_mappings_ai_proposed"], COL["nb"], chips=("C1",), sub="Fabric AI functions")
+    "Writes sector_mappings_ai_proposed"], COL["nb"], chips=("C4",), sub="Fabric AI functions")
 n4 = card(X["c3"], n3["b"] - GAP, WD["c3"], "Human in the loop", [
     "Knowledge team approves sector mappings and promotes extracted know-how"], COL["nb"], dashed=True)
 
@@ -232,7 +232,7 @@ o2 = card(X["c5"], o1["b"] - GAP, WD["c5"], "Business rules R1 to R10", [
     "Financial year, fees billed, WIP, fee-cap exposure, primary sector, approved mappings, similar matters"], COL["onto"])
 o3 = card(X["c5"], o2["b"] - GAP, WD["c5"], "Explore and test", [
     "Graph view and Ontology agent (Plan mode)",
-    "One RDF slice per challenge: C1, C2, C3"], COL["onto"])
+    "C1 and C2 share one ontology; C4 builds its own"], COL["onto"])
 
 # ---------- column 6: agents ----------
 a1 = card(X["c6"], TOP, WD["c6"], "Fabric data agents", [
@@ -241,10 +241,10 @@ a1 = card(X["c6"], TOP, WD["c6"], "Fabric data agents", [
     "• agent_ontology_rules: ontology plus rules R1 to R10",
     "Answers in GBP by financial period and cite the document_id"], COL["agent"], sub="Preview runtime")
 a2 = card(X["c6"], a1["b"] - GAP - 2.5, WD["c6"], "Azure AI Search", [
-    "Optional full-text index of Files/knowhow for narrative questions, added as an extra agent source"], COL["agent"], chips=("C3",), dashed=True, sub="Optional, outside Fabric")
+    "Optional full-text index of Files/knowhow for narrative questions, added as an extra agent source"], COL["agent"], chips=("C2",), dashed=True, sub="Optional, outside Fabric")
 a3 = card(X["c6"], a2["b"] - GAP - 1.5, WD["c6"], "04  Evaluate agents", [
-    "19-question bank through the data agent evaluation SDK",
-    "Accuracy for each agent configuration"], COL["agent"], chips=("C4",), sub="Spark notebook")
+    "Challenge 1 and 2 questions through the data agent evaluation SDK",
+    "Accuracy for each agent configuration"], COL["agent"], chips=("C3",), sub="Spark notebook")
 
 lowest = min(c["b"] for c in [s3, l2, n4, h2, o3, a3])
 print("lowest card bottom:", round(lowest, 2), file=sys.stderr)
@@ -293,7 +293,7 @@ poly_arrow([(a3["r"], a3["cy"]), (rx, a3["cy"]), (rx, a1["cy"] - 4), (a1["r"], a
 # ---------- legend and footer ----------
 ly = lowest - 4.5
 ax.text(2.0, ly, "Challenges:", fontsize=10.6, fontweight="bold", color=INK, va="center")
-items = [("C1", "One sector language"), ("C2", "Terms of engagement as data"), ("C3", "Learn from past matters"), ("C4", "Prove it")]
+items = [("C1", "Terms of engagement as data"), ("C2", "Learn from past matters"), ("C3", "Prove it"), ("C4", "One sector language (optional)")]
 lx = 2.0 + tw("Challenges:", 10.6, "bold") + 1.5
 for c, t in items:
     cw = tw(c, 9.2, "bold") + 1.4

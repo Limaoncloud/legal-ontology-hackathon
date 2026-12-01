@@ -2,13 +2,15 @@
 
 Create agents with **Runtime: Preview** (recommended for ontology context). The ontology is a context source: the agent reads its entity types, relationships, synonyms and bindings, then generates SQL against the bound Lakehouses using the asking user's permissions.
 
-## Agents for Challenge 4
+## Agents for Challenge 3
 
 | Agent | Sources | Instructions |
 |---|---|---|
 | `agent_lakehouses` | `lh_finance` and `lh_knowledge` added as plain Lakehouse sources (select all tables) | Block A only |
-| `agent_ontology` | Your ontology item (it brings its bound Lakehouses as ontology data sources) | Block A only |
-| `agent_ontology_rules` | Your ontology item | Blocks A and B, and the rules added in the ontology |
+| `agent_ontology` | Your shared ontology from Challenges 1 and 2 (it brings its bound Lakehouses as ontology data sources) | Block A only |
+| `agent_ontology_rules` | The same ontology | Blocks A and B |
+
+The agent you built in Challenges 1 and 2 can be one of the two ontology agents. Both use the same ontology, including the rules you added to it, so the difference between them is Block B. For the optional Challenge 4, create a separate agent with the Challenge 4 ontology as its source.
 
 ## Block A - agent instructions (all agents)
 

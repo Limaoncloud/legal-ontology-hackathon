@@ -16,6 +16,6 @@ python gen_architecture.py   # docs/images/legal-ontology-architecture.png (need
 
 `extract_knowhow.py` builds everything in `data/knowledge` from the PDFs alone, and the reference extractions in `evaluation/reference_extractions`: the answer key that notebook 02 scores participants' AI extraction against, and loads if they get stuck. `gen_eval.py` computes the expected answers from them. The extractor checks NOSLegal names against the official files in `data/noslegal-taxonomy/v4`: it writes them as codes in the reference extractions and as names in `knowhow_documents.csv`, which notebook 01 turns into codes. It links documents to clients and matters with the finance client and matter lists. It is rule-based: it knows the layout of the firm's templates and stops with the file name and the reason when a document does not match. [`data/knowledge/README.md`](../data/knowledge/README.md) says where each value comes from.
 
-Notebook 02 places dependency installation and imports before parameters and runtime setup.
+Notebook 02 places dependency installation and imports before parameters and runtime setup. Notebook 03's explanatory cells and Runtime 2.0 setup were added to the notebook directly, so `gen_nb234.py` does not write them and regenerating notebook 03 would remove them: edit it directly. Its notebook 02 matches the committed notebook apart from cell IDs.
 
 Requires Python 3.10+, pandas, numpy, reportlab and pypdf.

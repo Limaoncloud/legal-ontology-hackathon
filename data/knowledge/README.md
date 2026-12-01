@@ -58,15 +58,15 @@ The information type is set per library, as a SharePoint library or content type
 
 ## The sector and market mappings
 
-The finance system records each matter under one of the firm's own 12 sectors (the business development pick-list used when a matter is opened) and, for some matters, a matter market. The ontology joins everything on NOSLegal codes. These three files, read from the appendices of the sector tagging guide `KH-PN-005`, say which NOSLegal sector or place each firm sector and market corresponds to. Challenge 1, *One sector language*, is built on them.
+The finance system records each matter under one of the firm's own 12 sectors (the business development pick-list used when a matter is opened) and, for some matters, a matter market. The ontology joins everything on NOSLegal codes. These three files, read from the appendices of the sector tagging guide `KH-PN-005`, say which NOSLegal sector or place each firm sector and market corresponds to. Challenge 4, *One sector language* (optional), is built on them.
 
 | File | What it maps | Used by |
 |---|---|---|
-| `sector_mappings.csv` | The firm's sectors to NOSLegal sectors: the knowledge team's crosswalk (Appendix A) | The `SectorMapping` entity type and the `MappingFromFirmSector` and `MappingToSector` relationships. Notebook 03, which scores its AI-proposed mappings against the Approved rows. Questions Q102 and Q105 (rule R6) |
-| `market_place_map.csv` | The six place markets, such as Scotland and Middle East, to NOSLegal places (Appendix B) | The `MarketIsPlace` relationship. Question Q106 (rule R7) |
+| `sector_mappings.csv` | The firm's sectors to NOSLegal sectors: the knowledge team's crosswalk (Appendix A) | The `SectorMapping` entity type and the `MappingFromFirmSector` and `MappingToSector` relationships. Notebook 03, which scores its AI-proposed mappings against the Approved rows. Questions Q402 and Q405 (rule R6) |
+| `market_place_map.csv` | The six place markets, such as Scotland and Middle East, to NOSLegal places (Appendix B) | The `MarketIsPlace` relationship. Question Q406 (rule R7) |
 | `market_sector_map.csv` | The other five markets (three sectors, a client segment and a theme), such as Renewables and Data Centres, to NOSLegal sectors (Appendix B) | The `MarketIsSector` relationship (rule R7) |
 
-Notebook 01 loads all three into `lh_knowledge` and checks that every firm sector, NOSLegal sector and place code in them exists (4 of its 23 reference checks). Questions that report by NOSLegal sector, such as Q101, Q104 and Q107, do not use these files: they use the NOSLegal sectors recorded against each matter in `data/finance/matter_sectors.csv`.
+Notebook 01 loads all three into `lh_knowledge` and checks that every firm sector, NOSLegal sector and place code in them exists (4 of its 23 reference checks). Questions that report by NOSLegal sector, such as Q401, Q404 and Q407, do not use these files: they use the NOSLegal sectors recorded against each matter in `data/finance/matter_sectors.csv`.
 
 ### Columns in `sector_mappings.csv`
 
