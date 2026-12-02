@@ -84,7 +84,7 @@ All answers are computed from the fictional Contoso Legal LLP data. As-of date: 
 | M0025 | Adjudication - Riverside Tower final account | £60,000 | £75,000 |
 
 
-## Q201 - We have a new instruction: an M&A deal in the renewable electricity sector governed by Scots law. Which closed matters are most similar, and what were their total hours and fees billed, the clause positions agreed and the lessons learned?
+## Q107 - We have a new instruction: an M&A deal in the renewable electricity sector governed by Scots law. Which closed matters are most similar, and what were their total hours and fees billed, the clause positions agreed and the lessons learned?
 
 **Expected answer:** M0004 Acquisition of Ardmore Hill onshore wind farm: 583.2 hours, £204,601 billed; Warranty limitations PC-WAR-SC-F (Fallback); Grid connection condition precedent PC-GRID-SC-S (Standard); M0006 Acquisition of Corran Ridge wind portfolio: 719.8 hours, £252,300 billed; Warranty limitations PC-WAR-SC-S (Standard); Grid connection condition precedent PC-GRID-SC-F (Fallback). Lessons: grid and Scots title diligence ~30% of effort; involve Scots property early; build long-stop flexibility.
 
@@ -98,7 +98,7 @@ All answers are computed from the fictional Contoso Legal LLP data. As-of date: 
 | M0006 | Acquisition of Corran Ridge wind portfolio | GB-SCT | 719.8 | £252,300 | Warranty limitations PC-WAR-SC-S (Standard); Grid connection condition precedent PC-GRID-SC-F (Fallback) | Risk: Build long-stop flexibility into the SPA from the first draft for any project awaiting a grid offer variation. / Process: A shared diligence tracker with the client's technical adviser removed duplicate requests. / Fees: Hours exceeded the original estimate; the cap held because the variation was treated as a change in scope. |
 
 
-## Q202 - For construction adjudications (determinative resolution) governed by the law of England and Wales, what were the average hours and fees billed per closed matter, and what lessons were recorded?
+## Q108 - For construction adjudications (determinative resolution) governed by the law of England and Wales, what were the average hours and fees billed per closed matter, and what lessons were recorded?
 
 **Expected answer:** 2 closed matters (M0026, M0028); average 245.0 hours and £83,601 fees billed per matter. Lessons: instruct the delay expert before the notice; anticipate jurisdiction challenges; price at 200-260 hours.
 
@@ -112,7 +112,7 @@ All answers are computed from the fictional Contoso Legal LLP data. As-of date: 
 | M0028 | Adjudication - Harbour Road retaining wall | 230.0 | £81,174 | Process: Front-load expert instruction; jurisdiction challenges should be anticipated in the referral. / Fees: Adjudications of this size consistently need 200 to 260 hours; price accordingly. |
 
 
-## Q203 - Which precedent clause types most often ended at the fallback position in past matters?
+## Q109 - Which precedent clause types most often ended at the fallback position in past matters?
 
 **Expected answer:** Warranty limitations 3; Change in law 2; Force majeure 1; Grid connection condition precedent 1; Limitation of liability 1; Liquidated damages for delay 1; Step-in rights 1.
 
@@ -128,7 +128,7 @@ All answers are computed from the fictional Contoso Legal LLP data. As-of date: 
 | Step-in rights | 1 | M0041 |
 
 
-## Q204 - Which closed matters used the Scots law warranty limitations precedent, and which position was agreed on each?
+## Q110 - Which closed matters used the Scots law warranty limitations precedent, and which position was agreed on each?
 
 **Expected answer:** M0004 Acquisition of Ardmore Hill onshore wind farm: Fallback; M0006 Acquisition of Corran Ridge wind portfolio: Standard; M0035 Sale of distillery business: Fallback; M0038 Acquisition of Highland lodge resort: Standard.
 
@@ -141,7 +141,7 @@ All answers are computed from the fictional Contoso Legal LLP data. As-of date: 
 | M0038 | Acquisition of Highland lodge resort | PC-WAR-SC-S | Standard |
 
 
-## Q205 - What lessons have we recorded about staffing on closed matters, and in which sectors?
+## Q111 - What lessons have we recorded about staffing on closed matters, and in which sectors?
 
 **Expected answer:** 8 staffing lessons across 7 sectors: M0001 (Electricity (non-renewable)); M0004 (Electricity (renewable)); M0009 (Banking); M0021 (Software and data); M0026 (Building); M0041 (Aviation); M0049 (Water); M0058 (Water).
 
@@ -158,7 +158,7 @@ All answers are computed from the fictional Contoso Legal LLP data. As-of date: 
 | M0058 | Desalination plant - EPC and O&M contracts | Water | The Dubai team ran the project with London support only for financing interfaces. |
 
 
-## Q401 - What were total fees billed in FY26, by the primary NOSLegal top-level sector of each matter? Rank from highest to lowest.
+## Q301 - What were total fees billed in FY26, by the primary NOSLegal top-level sector of each matter? Rank from highest to lowest.
 
 **Expected answer:** Financial services £633,074; Energy supply £443,185; Information and recreational services £343,863; Transportation and storage £241,583; Manufacturing £227,982; Hospitality services £225,662; Water and waste £203,571; Construction £147,495; Retail and wholesale trade £109,450; Public sector and NGOs £101,898; Education £82,056; Care £48,534. Total £2,808,352.
 
@@ -182,7 +182,7 @@ All answers are computed from the fictional Contoso Legal LLP data. As-of date: 
 | sec-cre | Care | £48,534 |
 
 
-## Q402 - Which of our firm sectors map to more than one NOSLegal sector in the approved crosswalk? List the NOSLegal sectors for each.
+## Q302 - Which of our firm sectors map to more than one NOSLegal sector in the approved crosswalk? List the NOSLegal sectors for each.
 
 **Expected answer:** 9 firm sectors: Energy & Natural Resources -> 2 NOSLegal sectors; Infrastructure & Projects -> 4 NOSLegal sectors; Real Estate -> 2 NOSLegal sectors; TMT -> 5 NOSLegal sectors; Life Sciences & Healthcare -> 3 NOSLegal sectors; Consumer & Retail -> 4 NOSLegal sectors; Public Sector & Education -> 2 NOSLegal sectors; Advanced Manufacturing -> 5 NOSLegal sectors; Sport & Leisure -> 3 NOSLegal sectors.
 
@@ -203,7 +203,7 @@ All answers are computed from the fictional Contoso Legal LLP data. As-of date: 
 | Sport & Leisure | Sports (sec-ins-7), Gambling (sec-ins-8), Hotels and accommodation services (sec-hos-1) |
 
 
-## Q403 - Which matters are recorded under the legacy Transport & Logistics firm sector, and what is the primary NOSLegal sector of each?
+## Q303 - Which matters are recorded under the legacy Transport & Logistics firm sector, and what is the primary NOSLegal sector of each?
 
 **Expected answer:** M0041 Aircraft lease restructuring - Aviation (sec-trs-4); M0043 Courier network outsourcing - Courier and postal services (sec-trs-7). Transport & Logistics was merged into Infrastructure & Projects on 1 May 2025.
 
@@ -214,7 +214,7 @@ All answers are computed from the fictional Contoso Legal LLP data. As-of date: 
 | M0043 | Courier network outsourcing | 2024-08-12 | Courier and postal services (sec-trs-7) |
 
 
-## Q404 - How much did we bill in FY26 for matters whose primary NOSLegal sector is Hotels and accommodation services, and under which firm sectors were those matters recorded?
+## Q304 - How much did we bill in FY26 for matters whose primary NOSLegal sector is Hotels and accommodation services, and under which firm sectors were those matters recorded?
 
 **Expected answer:** £190,662 in total, split Consumer & Retail £96,216 and Sport & Leisure £94,446 - the same NOSLegal sector is recorded under two different firm sectors.
 
@@ -230,7 +230,7 @@ All answers are computed from the fictional Contoso Legal LLP data. As-of date: 
 | M0040 | Hotel operations restructuring programme | Sport & Leisure | £0 |
 
 
-## Q405 - Which matters were opened as General / Unassigned, and which NOSLegal sector and active firm sector should they carry?
+## Q305 - Which matters were opened as General / Unassigned, and which NOSLegal sector and active firm sector should they carry?
 
 **Expected answer:** M0034 Customs and sanctions investigation: Wholesale (sec-rwt-1), firm sector Consumer & Retail; M0044 Worker status tribunal claims: Courier and postal services (sec-trs-7), firm sector Infrastructure & Projects.
 
@@ -244,7 +244,7 @@ All answers are computed from the fictional Contoso Legal LLP data. As-of date: 
 | M0044 | Worker status tribunal claims | Courier and postal services (sec-trs-7) | Infrastructure & Projects |
 
 
-## Q406 - Which matter markets are places rather than sectors, and which NOSLegal place codes do they map to?
+## Q306 - Which matter markets are places rather than sectors, and which NOSLegal place codes do they map to?
 
 **Expected answer:** Scotland -> GB-SCT; Northern Ireland -> GB-NIR; Ireland -> IE; Middle East -> AE, QA, SA; Asia Pacific -> APAC; UK Regions -> GB. Renewables, Real Estate Funds and Public Sector are sectors; Private Capital is a client segment; Data Centres is a cross-sector theme.
 
@@ -262,7 +262,7 @@ All answers are computed from the fictional Contoso Legal LLP data. As-of date: 
 | MK09 | UK Regions | GB |
 
 
-## Q407 - Which open matters span more than one NOSLegal sector? Show the primary and secondary sectors.
+## Q307 - Which open matters span more than one NOSLegal sector? Show the primary and secondary sectors.
 
 **Expected answer:** 10 open matters: M0005, M0017, M0019, M0024, M0046, M0048, M0051, M0053, M0057, M0062.
 
@@ -281,7 +281,7 @@ All answers are computed from the fictional Contoso Legal LLP data. As-of date: 
 | M0062 | Studio expansion - planning and construction | Films, TV and video | Commercial property |
 
 
-## Q408 - Compare fees billed in periods P01 to P07 of FY27 with the same periods of FY26, by firm sector.
+## Q308 - Compare fees billed in periods P01 to P07 of FY27 with the same periods of FY26, by firm sector.
 
 **Expected answer:** P01-P07 total FY27 £2,190,732 vs FY26 £1,827,746 (+19.9%). FY27 P01-P07 is 1 May to 30 November 2026.
 

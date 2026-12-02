@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <rdf:RDF xmlns:owl="http://www.w3.org/2002/07/owl#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#" xmlns:skos="http://www.w3.org/2004/02/skos/core#">
   <owl:Ontology rdf:about="https://example.org/contoso-legal-ontology">
-    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Contoso Legal ontology hackathon - Shared ontology onto_know_how for Challenges 1, 2 and 4 (Challenge 1 creates it, Challenges 2 and 4 extend it)</rdfs:label>
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Contoso Legal ontology hackathon - Shared ontology onto_know_how for Challenges 1 and 3 (Challenge 1 creates it, Challenge 3 extends it)</rdfs:label>
   </owl:Ontology>
   <owl:Class rdf:about="https://example.org/contoso-legal-ontology#KnowHowDocument">
     <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">KnowHowDocument</rdfs:label>

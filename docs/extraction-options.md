@@ -52,7 +52,7 @@ At hackathon scale, cost doesn't decide it. Notebook `02` sends 95 pages to AI: 
 ## A production pattern
 
 1. Keep the OneLake shortcut to the SharePoint know-how libraries.
-2. From a Fabric notebook or pipeline, send new and changed documents to a Content Understanding custom analyzer that holds the Challenge 1 and 2 fields. Keep its key in Azure Key Vault.
+2. From a Fabric notebook or pipeline, send new and changed documents to a Content Understanding custom analyzer that holds the Challenge 1 fields. Keep its key in Azure Key Vault.
 3. Write each value with its confidence score and page to the same `*_ai` review tables.
 4. Approve values above a confidence threshold automatically and send the rest to the knowledge team with a link to the passage. Set the threshold by comparing scores with documents the knowledge team has reviewed: there is no universal value.
 5. Promote reviewed rows as today (rule R10). The ontology tables, bindings and business rules don't change.

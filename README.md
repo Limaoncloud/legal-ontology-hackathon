@@ -20,19 +20,18 @@ The ontology connects the three through NOSLegal: one sector language, know-how 
 
 ![Solution architecture: SharePoint know-how and finance data land in OneLake, notebooks with Fabric AI functions build two Lakehouses, a Fabric IQ ontology binds them through NOSLegal, and data agents answer questions that are then evaluated](docs/images/legal-ontology-architecture.png)
 
-Know-how is read from SharePoint through a OneLake shortcut; finance data and the NOSLegal taxonomy are loaded as CSV. Notebooks with Fabric AI functions turn the documents into rows, a Fabric IQ ontology binds both Lakehouses with NOSLegal codes as the join keys, and data agents answer the questions that Challenge 3 scores. Component detail, the ontology model and the SharePoint connection options are in [`docs/architecture.md`](docs/architecture.md).
+Know-how is read from SharePoint through a OneLake shortcut; finance data and the NOSLegal taxonomy are loaded as CSV. Notebooks with Fabric AI functions turn the documents into rows, a Fabric IQ ontology binds both Lakehouses with NOSLegal codes as the join keys, and data agents answer the questions that Challenge 2 scores. Component detail, the ontology model and the SharePoint connection options are in [`docs/architecture.md`](docs/architecture.md).
 
 ## The challenges
 
 | Challenge | Goal | Checkpoint |
 |---|---|---|
 | 0. Setup | Load both Lakehouses with notebook `01`, which also tags the know-how documents with NOSLegal codes | `lh_knowledge.knowhow_documents` has 74 rows |
-| 1. Terms of engagement as data | Extract fee caps, discounts, billing frequency, liability caps and governing law from engagement letters with Fabric AI functions, and start the shared ontology | Two open capped-fee matters at or above 90% of cap |
-| 2. Learn from past matters | Extract clause positions and lessons from the precedents and close-out notes, add them to the same ontology, then find similar closed matters for a new matter, with their hours, fees, clause positions and lessons | The two similar Scots law wind farm acquisitions |
-| 3. Prove it | Measure whether the ontology and business rules make a data agent more accurate | Scores for three agent configurations on the Challenge 1 and 2 questions |
-| 4. One sector language (optional) | Map the firm's sectors to NOSLegal, add them to the same ontology and report fees on the open-source definitions | FY26 fees billed for Hotels and accommodation services: £190,662 |
+| 1. Terms of engagement and past matters | Extract fee caps, discounts, billing frequency, liability caps and governing law from the engagement letters, and clause positions and lessons from the precedents and close-out notes, with Fabric AI functions; build the shared ontology; then find the capped-fee matters near their cap and, for a new matter, similar closed matters with their hours, fees, clause positions and lessons | Two open capped-fee matters at or above 90% of cap; the two similar Scots law wind farm acquisitions |
+| 2. Prove it | Measure whether the ontology and business rules make a data agent more accurate | Scores for three agent configurations on the Challenge 1 questions |
+| 3. One sector language (optional) | Map the firm's sectors to NOSLegal, add them to the same ontology and report fees on the open-source definitions | FY26 fees billed for Hotels and accommodation services: £190,662 |
 
-Participants work independently, each in their own Fabric workspace, and follow the challenges in order: Challenges 1 and 2 build one shared ontology, Challenge 3 measures it, and the optional Challenge 4 extends it. At the start of Challenge 1 they generate the know-how tables from the PDFs themselves with notebook `02`; if they get stuck, the notebook loads the reference extractions in `evaluation/reference_extractions` instead. Full steps are in [`hackathon-instructions.md`](hackathon-instructions.md).
+Participants work independently, each in their own Fabric workspace, and follow the challenges in order: Challenge 1 builds one shared ontology, Challenge 2 measures it, and the optional Challenge 3 extends it. At the start of Challenge 1 they generate the know-how tables from the PDFs themselves with notebook `02`; if they get stuck, the notebook loads the reference extractions in `evaluation/reference_extractions` instead. Full steps are in [`hackathon-instructions.md`](hackathon-instructions.md).
 
 ## Start here
 
@@ -53,7 +52,7 @@ Participants work independently, each in their own Fabric workspace, and follow 
 | `data/finance` | 26 clients, 62 matters, matter-sector tags, 35 fee earners, 8,895 time entries, 414 bills, 36 financial periods (May-April year), matter x period financials, the firm's 12 sectors and 11 matter markets |
 | `data/knowledge` | `documents/` with the 74 know-how PDFs in four libraries, and the CSVs extracted from them: SharePoint manifest, firm-to-NOSLegal sector crosswalk and market maps (from the sector tagging guide); see the README in that folder |
 | `data/noslegal-taxonomy/v4` | The four NOSLegal v4.02 CSV files the notebooks read (work types, sectors, places, legal system subdivisions), included unchanged; see the README in that folder |
-| `ontology` | `contoso-legal-know-how.rdf` (the reference model for the ontology Challenges 1, 2 and 4 share: 15 entity types, 24 relationship types), `contoso-legal-full.rdf` (the facilitators' demo model: the same entity types and 33 relationship types), `bindings.md`, `business-rules.md` (rules R1-R10) |
+| `ontology` | `contoso-legal-know-how.rdf` (the reference model for the shared ontology that Challenge 1 builds and the optional Challenge 3 extends: 15 entity types, 24 relationship types), `contoso-legal-full.rdf` (the facilitators' demo model: the same entity types and 33 relationship types), `bindings.md`, `business-rules.md` (rules R1-R10) |
 | `notebooks` | `01_load_lakehouses`, `02_extract_knowhow_ai_functions`, `03_sector_mapping_ai`, `04_evaluate_agents` |
 | `agent` | Agent and data source instructions, example queries |
 | `evaluation` | `question_bank.csv` (19 questions with computed answers), `evaluation_input.csv`, `expected_answers.md`, and `reference_extractions/`: the reviewed answer key for the know-how that participants extract from the PDFs (engagement terms, precedent clause positions, clause uses and lessons). Notebook 02 scores AI extraction against it and can load it instead; see the README in that folder |

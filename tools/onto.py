@@ -1,4 +1,4 @@
-"""Ontology specification -> RDF/XML files (the full model and the shared ontology that Challenges 1, 2 and 4 build) and the binding guide."""
+"""Ontology specification -> RDF/XML files (the full model and the shared ontology that Challenges 1 and 3 build) and the binding guide."""
 import os
 from xml.sax.saxutils import escape
 PACK = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); OD = f"{PACK}/ontology"; os.makedirs(OD, exist_ok=True)
@@ -134,23 +134,23 @@ R = [
 ("LessonForMatter","MatterLesson","Matter",K,"matter_lessons","lesson_id","matter_id","The lesson was learned on this matter."),
 ("LessonFromDocument","MatterLesson","KnowHowDocument",K,"matter_lessons","lesson_id","document_id","The close-out note that records the lesson."),
 ]
-# Which challenge adds each entity type and relationship type. Challenges 1, 2 and 4 share one ontology:
-# the Ontology agent builds Challenge 1's part, extends it in Challenge 2 and again in the optional Challenge 4
+# Which challenge adds each entity type and relationship type. Challenges 1 and 3 share one ontology:
+# the Ontology agent builds Challenge 1's part (terms of engagement and past matters) and extends it in the optional Challenge 3
 # (on the optional import route, the shared RDF is imported once and each challenge binds its own types).
 BIND = {
- "1": (["KnowHowDocument","EngagementTerms","Client","Matter","Place","MatterFinancials","FinancialPeriod"],
+ "1": (["KnowHowDocument","EngagementTerms","Client","Matter","Place","MatterFinancials","FinancialPeriod",
+        "Sector","WorkType","PrecedentClause","ClauseUse","MatterLesson"],
        ["TermsFromDocument","TermsForClient","TermsForMatter","TermsGovernedBy","MatterHasApplicableTerms","MatterForClient","DocumentForClient",
-        "FinancialsForMatter","FinancialsInPeriod"]),
- "2": (["Sector","WorkType","PrecedentClause","ClauseUse","MatterLesson"],
-       ["MatterInSector","MatterHasWorkType","MatterGovernedBy","SectorHasParent","WorkTypeHasParent","ClauseUseOnMatter","ClauseUseOfPrecedent",
+        "FinancialsForMatter","FinancialsInPeriod",
+        "MatterInSector","MatterHasWorkType","MatterGovernedBy","SectorHasParent","WorkTypeHasParent","ClauseUseOnMatter","ClauseUseOfPrecedent",
         "LessonForMatter"]),
- "4": (["FirmSector","SectorMapping","FirmMarket"],
+ "3": (["FirmSector","SectorMapping","FirmMarket"],
        ["MappingFromFirmSector","MappingToSector","MarketIsPlace","MarketIsSector","ClientPrimarySector","MatterRecordedUnderFirmSector","MatterInMarket"]),
 }
 SLICES = {
  "full": (list(E), [r[0] for r in R], "Complete reference model (facilitator build)"),
- "know-how": (BIND["1"][0] + BIND["2"][0] + BIND["4"][0], BIND["1"][1] + BIND["2"][1] + BIND["4"][1],
-   "Shared ontology onto_know_how for Challenges 1, 2 and 4 (Challenge 1 creates it, Challenges 2 and 4 extend it)"),
+ "know-how": (BIND["1"][0] + BIND["3"][0], BIND["1"][1] + BIND["3"][1],
+   "Shared ontology onto_know_how for Challenges 1 and 3 (Challenge 1 creates it, Challenge 3 extends it)"),
 }
 
 def lit(v): return f'<rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">{escape(v)}</rdfs:label>'
@@ -178,11 +178,11 @@ def rdf(name, ents, rels, label):
     return sum(len(E[e][5]) for e in ents)
 
 def binding_md():
-    md = ["# Ontology bindings\n", "Challenges 1, 2 and 4 build one shared ontology, `onto_know_how`. Participants create it with the Ontology agent "
-          "and use this guide to check its draft: Challenge 1 covers the entity types and relationship types marked **1** below, Challenge 2 adds the ones "
-          "marked **2**, and the optional Challenge 4 adds the ones marked **4** and builds on the types of Challenges 1 and 2. "
-          "`contoso-legal-know-how.rdf` is the reference model for all three. On the optional import route, import it once into a new, empty ontology item "
-          "and bind the types marked **1** in Challenge 1, **2** in Challenge 2 and **4** in Challenge 4. "
+    md = ["# Ontology bindings\n", "Challenges 1 and 3 build one shared ontology, `onto_know_how`. Participants create it with the Ontology agent "
+          "and use this guide to check its draft: Challenge 1 covers the entity types and relationship types marked **1** below, and the optional "
+          "Challenge 3 adds the ones marked **3** and builds on the types of Challenge 1. "
+          "`contoso-legal-know-how.rdf` is the reference model for both. On the optional import route, import it once into a new, empty ontology item "
+          "and bind the types marked **1** in Challenge 1 and **3** in Challenge 3. "
           "Rows marked - are only in `contoso-legal-full.rdf`, the complete model the facilitators bind for the demo.\n",
           "All relationship types use **Use mapping table: On**; the *Match with* columns are columns of the mapping table. "
           "Lakehouse `lh_knowledge` holds taxonomy and know-how; `lh_finance` holds clients, matters and financials. The ontology joins the two silos.\n",
