@@ -41,9 +41,26 @@ R9 Similar matters share the primary NOSLegal level-2 sector and level-2 work ty
 R10 Governing law codes: GB-EAW England and Wales, GB-SCT Scotland, GB-NIR Northern Ireland. Extracted values are provisional unless review_status = Reviewed.
 ```
 
-## Data source instructions (mount the Lakehouse under the ontology to add these)
+## Data source descriptions and instructions
 
-**lh_finance**
+The ontology agents do not need `lh_finance` or `lh_knowledge` added as separate sources: the ontology brings the Lakehouses it is bound to. To give a Lakehouse its own description, instructions and example queries, mount it in the agent:
+
+1. In the agent's **Explorer** pane, select the **Setup** tab. Below **Agent instructions** it lists **Ontology data sources**: the Lakehouses your ontology is bound to.
+2. Hover over `lh_finance` and select **+** at the end of its row. It expands into **Data source instructions** and **Example queries**.
+3. Select **Data source instructions**. Paste the description below into **Data source description** and the instructions into **Data source instructions**.
+4. Select **Example queries** > **Add example** and add the pairs in [`example-queries.md`](example-queries.md).
+5. Repeat steps 2 and 3 for `lh_knowledge`, then start a new chat to test.
+
+If the Lakehouses are not listed, refresh the ontology context in the agent. These settings stay in the data agent and are not written back to the ontology, so set them up in each agent. For a fair comparison in Challenge 2, give all three agents the same data source settings, or none: the instructions repeat parts of rules R3, R5 and R6, so adding them to one agent only would blur what Block B adds. In `agent_lakehouses`, add the same settings to its two Lakehouse sources.
+
+**lh_finance** - description
+```
+Contoso Legal practice management and finance data: clients, matters, fee earners, time entries, bills, and matter
+financials by financial period (hours, fees billed, WIP, write-downs and write-offs). Use for questions about money,
+hours, periods, or matter and client details.
+```
+
+**lh_finance** - instructions
 ```
 Practice management and finance data. matter_financials has one row per matter and financial period with hours_recorded,
 time_value_recorded_gbp, fees_billed_gbp, write_down_gbp, write_off_gbp, wip_closing_gbp (a balance, never summed across
@@ -52,7 +69,14 @@ matter_sectors holds one or more NOSLegal sectors per matter; is_primary marks t
 the transaction-level detail behind matter_financials. firm_sectors and firm_markets are internal pick-lists, not NOSLegal.
 ```
 
-**lh_knowledge**
+**lh_knowledge** - description
+```
+Know-how extracted from Contoso Legal's SharePoint documents, plus the NOSLegal taxonomy: engagement terms, precedent
+clauses, clause uses, matter lessons, sector mappings, and NOSLegal sectors, work types and places. Use for questions
+about terms, clauses, lessons, taxonomy codes and the documents behind them.
+```
+
+**lh_knowledge** - instructions
 ```
 Knowledge team data. noslegal_sectors, noslegal_work_types and noslegal_places are the open-source NOSLegal v4.02 taxonomy
 (parent_* columns give the hierarchy). sector_mappings is the firm-sector to NOSLegal crosswalk (use status = 'Approved').
