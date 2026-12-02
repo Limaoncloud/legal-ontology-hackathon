@@ -624,12 +624,12 @@ Use the Fabric data agent SDK to run the question bank against several agent con
 | Agent (create and publish these first) | Configuration |
 |---|---|
 | `agent_lakehouses` | Both Lakehouses added as plain data sources, no ontology, minimal instructions |
-| `agent_ontology` | The shared ontology from Challenges 1 and 2 added as a source (Preview runtime), no business rules in the agent instructions |
+| `agent_ontology` | The shared ontology from Challenges 1 and 2 (and 4, if you extended it) added as a source (Preview runtime), no business rules in the agent instructions |
 | `agent_ontology_rules` | The same ontology plus the business rules (R1-R10) in the agent instructions |
 
 Both ontology agents use the same ontology, including the rules you added to it, so the difference between them is the rules written into the agent instructions.
 
-Upload `evaluation/question_bank.csv` to `lh_knowledge/Files/workshop/input/evaluation/`. Each question is tagged with the challenge it belongs to and the business rule it tests. `CHALLENGES` in the next cell picks the questions: by default the Challenge 1 and 2 questions, which the shared ontology covers. If you finished only Challenge 1, keep only `"1 Terms of engagement"`: the agents cannot answer questions about entity types you have not bound. The Challenge 4 questions (`"4 Sector alignment"`) need an ontology with the sector entity types, such as the full model.
+Upload `evaluation/question_bank.csv` to `lh_knowledge/Files/workshop/input/evaluation/`. Each question is tagged with the challenge it belongs to and the business rule it tests. `CHALLENGES` in the next cell picks the questions: by default the Challenge 1 and 2 questions, which the shared ontology covers. If you finished only Challenge 1, keep only `"1 Terms of engagement"`: the agents cannot answer questions about entity types you have not bound. If you have extended the ontology in Challenge 4, add `"4 Sector alignment"` to score all 19 questions.
 
 The questions need the know-how tables from notebook `02_extract_knowhow_ai_functions`: your promoted AI rows, or the reference extractions loaded with `USE_REFERENCE_EXTRACTIONS = True`. Your agents' answers are compared with expected answers computed from the reference extractions, so AI-extracted values that differ from them can cost marks.
 '''
@@ -637,7 +637,7 @@ PIP4 = "%pip install -q -U fabric-data-agent-sdk"
 P4 = r'''
 QUESTION_FILE = "/lakehouse/default/Files/workshop/input/evaluation/question_bank.csv"
 AGENTS = {"agent_lakehouses": "Lakehouses only", "agent_ontology": "Ontology", "agent_ontology_rules": "Ontology + business rules"}
-CHALLENGES = ["1 Terms of engagement", "2 Matter intelligence"]   # finished only Challenge 1? keep "1 Terms of engagement"
+CHALLENGES = ["1 Terms of engagement", "2 Matter intelligence"]   # finished only Challenge 1? keep "1 Terms of engagement"; did Challenge 4? add "4 Sector alignment"
 WORKSPACE_NAME = None              # None = the notebook's workspace
 DATA_AGENT_STAGE = "production"    # publish each agent first, or use "sandbox"
 '''

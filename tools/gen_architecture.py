@@ -232,7 +232,7 @@ o2 = card(X["c5"], o1["b"] - GAP, WD["c5"], "Business rules R1 to R10", [
     "Financial year, fees billed, WIP, fee-cap exposure, primary sector, approved mappings, similar matters"], COL["onto"])
 o3 = card(X["c5"], o2["b"] - GAP, WD["c5"], "Explore and test", [
     "Graph view and Ontology agent (Plan mode)",
-    "C1 and C2 share one ontology; C4 builds its own"], COL["onto"])
+    "C1 and C2 build one ontology; C4 extends it"], COL["onto"])
 
 # ---------- column 6: agents ----------
 a1 = card(X["c6"], TOP, WD["c6"], "Fabric data agents", [

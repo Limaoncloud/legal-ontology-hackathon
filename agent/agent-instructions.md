@@ -10,7 +10,7 @@ Create agents with **Runtime: Preview** (recommended for ontology context). The 
 | `agent_ontology` | Your shared ontology from Challenges 1 and 2 (it brings its bound Lakehouses as ontology data sources) | Block A only |
 | `agent_ontology_rules` | The same ontology | Blocks A and B |
 
-The agent you built in Challenges 1 and 2 can be one of the two ontology agents. Both use the same ontology, including the rules you added to it, so the difference between them is Block B. For the optional Challenge 4, create a separate agent with the Challenge 4 ontology as its source.
+The agent you built in Challenges 1 and 2 can be one of the two ontology agents. Both use the same ontology, including the rules you added to it, so the difference between them is Block B. The optional Challenge 4 extends the same ontology, so the same agents answer its questions once you refresh their ontology context.
 
 ## Block A - agent instructions (all agents)
 
