@@ -134,8 +134,9 @@ R = [
 ("LessonForMatter","MatterLesson","Matter",K,"matter_lessons","lesson_id","matter_id","The lesson was learned on this matter."),
 ("LessonFromDocument","MatterLesson","KnowHowDocument",K,"matter_lessons","lesson_id","document_id","The close-out note that records the lesson."),
 ]
-# Which challenge binds each entity type and relationship type. Challenges 1 and 2 share one ontology:
-# Challenge 1 imports it and binds its part, Challenge 2 binds the rest. Challenge 4 (optional) builds its own.
+# Which challenge covers each entity type and relationship type. Challenges 1 and 2 share one ontology:
+# the Ontology agent builds Challenge 1's part and extends it in Challenge 2 (on the optional import route,
+# Challenge 1 binds its part and Challenge 2 the rest). Challenge 4 (optional) builds its own.
 BIND = {
  "1": (["KnowHowDocument","EngagementTerms","Client","Matter","Place","MatterFinancials","FinancialPeriod"],
        ["TermsFromDocument","TermsForClient","TermsForMatter","TermsGovernedBy","MatterHasApplicableTerms","MatterForClient","DocumentForClient",
@@ -179,9 +180,11 @@ def rdf(name, ents, rels, label):
     return sum(len(E[e][5]) for e in ents)
 
 def binding_md():
-    md = ["# Ontology bindings\n", "Challenges 1 and 2 build one shared ontology. In Challenge 1, import `contoso-legal-challenges-1-2-know-how.rdf` into a new, "
-          "empty ontology item and bind the entity types and relationship types marked **1** below. In Challenge 2, bind the ones marked **2** in the same "
-          "ontology. Challenge 4 (optional) imports `contoso-legal-challenge-4-sector-alignment.rdf` into a second new ontology and binds the ones marked **4**. "
+    md = ["# Ontology bindings\n", "Challenges 1 and 2 build one shared ontology and Challenge 4 (optional) builds a second. Participants create them with the Ontology agent "
+          "and use this guide to check its draft: Challenge 1 covers the entity types and relationship types marked **1** below, Challenge 2 adds the ones "
+          "marked **2** to the same ontology, and Challenge 4's ontology has the ones marked **4**. On the optional import route, import "
+          "`contoso-legal-challenges-1-2-know-how.rdf` into a new, empty ontology item and bind the types marked **1** in Challenge 1 and those marked **2** "
+          "in Challenge 2; Challenge 4 imports `contoso-legal-challenge-4-sector-alignment.rdf` into a second new ontology and binds the ones marked **4**. "
           "Rows marked - are only in `contoso-legal-full.rdf`, the complete model the facilitators bind for the demo.\n",
           "All relationship types use **Use mapping table: On**; the *Match with* columns are columns of the mapping table. "
           "Lakehouse `lh_knowledge` holds taxonomy and know-how; `lh_finance` holds clients, matters and financials. The ontology joins the two silos.\n",

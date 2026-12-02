@@ -78,7 +78,7 @@ All data is synthetic, so either option is acceptable from a data-handling point
 ## Capacity and settings checklist
 
 * Capacity assigned to every participant workspace; size for 6 to 8 concurrent users running notebooks, AI functions and data agents. Notebook 02 runs AI over up to 68 PDFs per participant (38 for Challenge 1, 30 for Challenge 2) in one run at the start of Challenge 1, so expect the capacity peak early in the afternoon.
-* Tenant settings: users can create Fabric items, ontology (preview) items and data agents; Copilot and Azure OpenAI features enabled; cross-geo processing and storage for AI if the capacity region requires it.
+* Tenant settings: users can create Fabric items, ontology (preview) items and data agents; Copilot and Azure OpenAI features enabled; cross-geo processing and storage for AI if the capacity region requires it. A capacity outside the US and the EU Data Boundary, such as a UK one, does: without cross-geo processing the Ontology agent, which participants use to build their ontology, is disabled.
 * Lakehouses created with schemas enabled.
 * Evaluation SDK can be installed in notebooks (`fabric-data-agent-sdk`).
 * Optional: Azure AI Search with role-based access for the Challenge 2 stretch.
@@ -88,8 +88,9 @@ All data is synthetic, so either option is acceptable from a data-handling point
 | Risk | Mitigation |
 |---|---|
 | Preview features change before the day | Dry run on 30 November and again on 7 December; keep screenshots current |
-| Binding many entities takes too long | Challenge 1 binds 7 entity types and Challenge 2 adds 5 to the same ontology; Challenge 4's ontology has 9. `bindings.md` lists every key and mapping |
-| The data agent struggles with the shared ontology while Challenge 2's 5 entity types are still unbound | Check in the 7 December dry run that the Challenge 1 questions work before those types are bound. If they do not, participants bind all 12 entity types in Challenge 1: every table exists once notebook 02 has promoted all three parts |
+| Binding many entities takes too long | The Ontology agent proposes the entity types, keys and bindings, so participants review them rather than bind by hand. On the optional import route, Challenge 1 binds 7 entity types and Challenge 2 adds 5 to the same ontology; Challenge 4's ontology has 9. `bindings.md` lists every key and mapping |
+| On the import route, the data agent struggles with the shared ontology while Challenge 2's 5 entity types are still unbound | Check in the 7 December dry run that the Challenge 1 questions work before those types are bound. If they do not, participants bind all 12 entity types in Challenge 1: every table exists once notebook 02 has promoted all three parts. The Ontology agent route avoids this: Challenge 1's ontology holds only its 7 entity types |
+| The Ontology agent is unavailable, or its draft misses a join a checkpoint needs | Run the three prompts in the 7 December dry run on the target capacity and keep the exported drafts. Participants compare their draft with the reference and ask the agent to fix it; if that fails, they import the reference RDF (the optional route in the participant guide) |
 | Extraction takes too long, consumes too much capacity or gives poor results | Participants set `USE_REFERENCE_EXTRACTIONS = True` in notebook 02 to load the reference extractions (`evaluation/reference_extractions`) instead, so Challenges 1 to 3 never depend on AI extraction working |
 | A participant's answers differ from the checkpoints | The expected answers are computed from the reference extractions. Compare the participant's rows with the reference CSVs: a good discussion of why extracted values need review |
 | Notebook 01 stops on a NOSLegal name it cannot match | A taxonomy file is missing, from another release or was re-saved in Excel: upload the four v4.02 files from `data/noslegal-taxonomy/v4` unchanged. The message lists the names |

@@ -53,7 +53,7 @@ Participants work independently, each in their own Fabric workspace, and follow 
 | `data/finance` | 26 clients, 62 matters, matter-sector tags, 35 fee earners, 8,895 time entries, 414 bills, 36 financial periods (May-April year), matter x period financials, the firm's 12 sectors and 11 matter markets |
 | `data/knowledge` | `documents/` with the 74 know-how PDFs in four libraries, and the CSVs extracted from them: SharePoint manifest, firm-to-NOSLegal sector crosswalk and market maps (from the sector tagging guide); see the README in that folder |
 | `data/noslegal-taxonomy/v4` | The four NOSLegal v4.02 CSV files the notebooks read (work types, sectors, places, legal system subdivisions), included unchanged; see the README in that folder |
-| `ontology` | `contoso-legal-full.rdf` (15 entity types, 33 relationship types), `contoso-legal-challenges-1-2-know-how.rdf` (the ontology Challenges 1 and 2 share), `contoso-legal-challenge-4-sector-alignment.rdf`, `bindings.md`, `business-rules.md` (rules R1-R10) |
+| `ontology` | `contoso-legal-full.rdf` (15 entity types, 33 relationship types), `contoso-legal-challenges-1-2-know-how.rdf` (the reference model for the ontology Challenges 1 and 2 share), `contoso-legal-challenge-4-sector-alignment.rdf` (the Challenge 4 reference), `bindings.md`, `business-rules.md` (rules R1-R10) |
 | `notebooks` | `01_load_lakehouses`, `02_extract_knowhow_ai_functions`, `03_sector_mapping_ai`, `04_evaluate_agents` |
 | `agent` | Agent and data source instructions, example queries |
 | `evaluation` | `question_bank.csv` (19 questions with computed answers), `evaluation_input.csv`, `expected_answers.md`, and `reference_extractions/`: the reviewed answer key for the know-how that participants extract from the PDFs (engagement terms, precedent clause positions, clause uses and lessons). Notebook 02 scores AI extraction against it and can load it instead; see the README in that folder |
@@ -77,7 +77,7 @@ Participants work independently, each in their own Fabric workspace, and follow 
 
 ## Status
 
-Draft for rehearsal. Data, answer keys and notebook logic were verified locally (notebook 02 with simulated AI output); the Fabric steps (ontology import and binding, data agents, AI functions, evaluation) need a full run-through in the target tenant. Ontology, data agent, AI function and evaluation features are in preview and can change.
+Draft for rehearsal. Data, answer keys and notebook logic were verified locally (notebook 02 with simulated AI output); the Fabric steps (ontology generation with the Ontology agent, ontology import and binding, data agents, AI functions, evaluation) need a full run-through in the target tenant. Ontology, data agent, AI function and evaluation features are in preview and can change.
 
 ## Credits and licences
 
