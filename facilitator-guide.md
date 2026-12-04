@@ -49,7 +49,7 @@ Participants extract the know-how (terms of engagement, precedent clauses, claus
 2. Notebook 02 (pre-run): `ai.extract` reads the letters and `ai.generate_response` the precedents and close-out notes; show the accuracy tables, one quote check and the review step before rows are promoted. Then give the production message in one sentence: AI functions suit the hackathon because they need no Azure resources; for production the firm should consider Azure Content Understanding, which adds a confidence score and source location to every field (see `docs/extraction-options.md`).
 3. The full ontology canvas (`contoso-legal-full.rdf`, pre-bound): NOSLegal sectors, places and work types in the middle, finance on one side, know-how on the other.
 4. Ontology agent in Plan mode: Q109 (similar matters for a Scots law renewables acquisition).
-5. Data agent without rules, then with rules: Q103 (fee cap exposure) and Q301 (fees by primary sector).
+5. The same questions in `agent_lakehouses` (no ontology), then in `agent_ontology_rules` (ontology and business rules): Q103 (fee cap exposure) and Q301 (fees by primary sector).
 6. The evaluation table from notebook 04 (pre-run) showing accuracy by configuration.
 
 ## Preparation timeline
@@ -58,7 +58,7 @@ Participants extract the know-how (terms of engagement, precedent clauses, claus
 |---|---|---|
 | Fri 20 Nov | Review the new repo; invite the v-team as collaborators; agree branch and review rules | Li, David |
 | Mon 23 Nov (v-team call) | Agree scenario and challenges; decide the environment (below); confirm attendees and capacity | v-team |
-| Fri 27 Nov | Build the reference workspace end to end: notebooks 01-03, full ontology bound, rules, three agents, baseline evaluation, screenshots | David, Ines |
+| Fri 27 Nov | Build the reference workspace end to end: notebooks 01-03, full ontology bound, rules, the two Challenge 2 agents, baseline evaluation, screenshots | David, Ines |
 | Mon 30 Nov (v-team call) | Timed dry run of each challenge by someone who did not build it, including the AI extraction in notebook 02 and its capacity use; fix issues | v-team |
 | Wed 2 Dec | Send joining instructions and a one-page pre-read to the customer; confirm access | Li |
 | Fri 4 Dec | Provision participant workspaces and run notebook 01 in each (checkpoint 0); test the SharePoint shortcut in the target tenant | Bex |
