@@ -236,15 +236,14 @@ o3 = card(X["c5"], o2["b"] - GAP, WD["c5"], "Explore and test", [
 
 # ---------- column 6: agents ----------
 a1 = card(X["c6"], TOP, WD["c6"], "Fabric data agents", [
-    "• agent_lakehouses: tables only",
-    "• agent_ontology: ontology as source",
-    "• agent_ontology_rules: ontology plus rules R1 to R10",
+    "• agent_lakehouses: Lakehouse tables, no ontology",
+    "• agent_ontology_rules: ontology as source, plus rules R1 to R10",
     "Answers in GBP by financial period and cite the document_id"], COL["agent"], sub="Preview runtime")
 a2 = card(X["c6"], a1["b"] - GAP - 2.5, WD["c6"], "Azure AI Search", [
-    "Optional full-text index of Files/knowhow for narrative questions, added as an extra agent source"], COL["agent"], chips=("C1",), dashed=True, sub="Optional, outside Fabric")
+    "Optional full-text index of Files/knowhow for narrative questions, added as an extra agent source"], COL["agent"], chips=("C2",), dashed=True, sub="Optional, outside Fabric")
 a3 = card(X["c6"], a2["b"] - GAP - 1.5, WD["c6"], "04  Evaluate agents", [
     "Challenge 1 questions through the data agent evaluation SDK",
-    "Accuracy for each agent configuration"], COL["agent"], chips=("C2",), sub="Spark notebook")
+    "Accuracy with and without the ontology"], COL["agent"], chips=("C2",), sub="Spark notebook")
 
 lowest = min(c["b"] for c in [s3, l2, n4, h2, o3, a3])
 print("lowest card bottom:", round(lowest, 2), file=sys.stderr)
