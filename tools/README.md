@@ -18,4 +18,6 @@ python gen_architecture.py   # docs/images/legal-ontology-architecture.png (need
 
 Notebook 02 places dependency installation and imports before parameters and runtime setup. Notebook 03's explanatory cells and Runtime 2.0 setup were added to the notebook directly, so `gen_nb234.py` does not write them and regenerating notebook 03 would remove them: edit it directly. Its notebook 02 matches the committed notebook apart from cell IDs.
 
+The Challenge 1 questions Q101 to Q109 in `evaluation/`, and the question numbers that the notebooks, guides and `ontology/business-rules.md` cite, were edited directly on 4 December 2026. `gen_eval.py` and `gen_nb234.py` still write the earlier Challenge 1 questions (Q101 to Q111), so running them would undo those edits: edit those files directly.
+
 Requires Python 3.10+, pandas, numpy, reportlab and pypdf.
