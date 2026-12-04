@@ -48,8 +48,8 @@ Participants extract the know-how (terms of engagement, precedent clauses, claus
 1. SharePoint know-how libraries appear in OneLake through a shortcut; open one engagement letter. Then show the output of notebook 01's tagging cell (pre-run): the sector, work type and jurisdiction names the documents state, turned into NOSLegal codes.
 2. Notebook 02 (pre-run): `ai.extract` reads the letters and `ai.generate_response` the precedents and close-out notes; show the accuracy tables, one quote check and the review step before rows are promoted. Then give the production message in one sentence: AI functions suit the hackathon because they need no Azure resources; for production the firm should consider Azure Content Understanding, which adds a confidence score and source location to every field (see `docs/extraction-options.md`).
 3. The full ontology canvas (`contoso-legal-full.rdf`, pre-bound): NOSLegal sectors, places and work types in the middle, finance on one side, know-how on the other.
-4. Ontology agent in Plan mode: Q107 (similar matters for a Scots law renewables acquisition).
-5. Data agent without rules, then with rules: Q101 (fee cap exposure) and Q301 (fees by primary sector).
+4. Ontology agent in Plan mode: Q109 (similar matters for a Scots law renewables acquisition).
+5. Data agent without rules, then with rules: Q103 (fee cap exposure) and Q301 (fees by primary sector).
 6. The evaluation table from notebook 04 (pre-run) showing accuracy by configuration.
 
 ## Preparation timeline
@@ -96,12 +96,12 @@ All data is synthetic, so either option is acceptable from a data-handling point
 | A participant's answers differ from the checkpoints | The expected answers are computed from the reference extractions. Compare the participant's rows with the reference CSVs: a good discussion of why extracted values need review |
 | Notebook 01 stops on a NOSLegal name it cannot match | A taxonomy file is missing, from another release or was re-saved in Excel: upload the four v4.02 files from `data/noslegal-taxonomy/v4` unchanged. The message lists the names |
 | Agent answers "no data" just after setup | Warm agents up the day before; wait a few minutes and retry |
-| Participants fall behind | Each challenge has its own checkpoint answer, and Challenge 1 has two: Q101 for the terms of engagement and Q107 for past matters. After about 20 minutes without usable rows from the PDFs, participants switch to the reference extractions |
+| Participants fall behind | Each challenge has its own checkpoint answer, and Challenge 2 has two: Q103 for the terms of engagement and Q109 for past matters. After about 20 minutes without usable rows from the PDFs, participants switch to the reference extractions |
 | Synthetic data feels artificial | Explain the design choices: the firm, its pick-lists and the stories (capped fees, quarterly billing, legacy sectors) mirror the scoping call |
 
 ## Success measures
 
-* Every participant reaches Checkpoint 1a (Q101).
+* Every participant reaches Checkpoint 2a (Q103).
 * At least three hero questions answered correctly per challenge, with the evidence checked against `expected_answers.md`.
 * The evaluation shows the effect of the ontology and of the business rules.
 * The firm names two real use cases and the data and knowledge owners for each.
