@@ -55,7 +55,7 @@ Participants work independently, each in their own Fabric workspace, and follow 
 | `ontology` | `contoso-legal-know-how.rdf` (the reference model for the shared ontology that Challenge 1 builds and the optional Challenge 3 extends: 15 entity types, 24 relationship types), `contoso-legal-full.rdf` (the facilitators' demo model: the same entity types and 33 relationship types), `bindings.md`, `business-rules.md` (rules R1-R10) |
 | `notebooks` | `01_load_lakehouses`, `02_extract_knowhow_ai_functions`, `03_sector_mapping_ai`, `04_evaluate_agents` |
 | `agent` | Agent and data source instructions, example queries |
-| `evaluation` | `question_bank.csv` (19 questions with computed answers), `evaluation_input.csv`, `expected_answers.md`, and `reference_extractions/`: the reviewed answer key for the know-how that participants extract from the PDFs (engagement terms, precedent clause positions, clause uses and lessons). Notebook 02 scores AI extraction against it and can load it instead; see the README in that folder |
+| `evaluation` | `question_bank.csv` (17 questions with computed answers), `evaluation_input.csv`, `expected_answers.md`, and `reference_extractions/`: the reviewed answer key for the know-how that participants extract from the PDFs (engagement terms, precedent clause positions, clause uses and lessons). Notebook 02 scores AI extraction against it and can load it instead; see the README in that folder |
 | `tools` | Python generators for the finance data, PDFs, RDF files, notebooks and architecture diagram, and `extract_knowhow.py`, which builds the knowledge CSVs and the reference extractions from the PDFs |
 
 ## What you need
