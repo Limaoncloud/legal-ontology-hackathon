@@ -81,10 +81,6 @@ Measure what the shared ontology from Challenge 1 adds. Build two data agents ov
 
 Tip: if `agent_ontology_rules` says there is no data straight after you add or change the ontology, wait a few minutes and ask again. The data agent picks up ontology changes within 10 minutes, or straight away when you refresh its ontology context (see [Use Ontology as context in Fabric data agent](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-ontology-sources)).
 
-**Checkpoint 2a (Q103):** at 30 November 2026, two open capped-fee matters are at or above 90% of their cap: *Adjudication - Riverside Tower final account* (cap £75,000, billed £65,480, WIP £17,118, 110.1%: over cap) and *Kessock Bank offshore wind - project finance* (cap £180,000, billed £158,642, WIP £12,761, 95.2%). If `agent_ontology_rules` gives a different answer, compare your `engagement_terms` rows for those two matters with `evaluation/reference_extractions/engagement_terms.csv`.
-
-**Checkpoint 2b (Q109):** the two similar closed matters are *Acquisition of Ardmore Hill onshore wind farm* (583.2 hours, £204,601 billed; Scots warranty limitations at the fallback position, grid long-stop at the standard position) and *Acquisition of Corran Ridge wind portfolio* (719.8 hours, £252,300 billed; warranty standard, grid long-stop fallback).
-
 Stretch:
 
 * How close did the Ontology agent get? Import the reference RDF into a new ontology and bind the types marked **1** ([optional import route](#optional-import-the-reference-rdf-instead)), create `agent_ontology_reference` on it with Blocks A and B, add it to `AGENTS` in notebook 04 and compare its score with `agent_ontology_rules`.
