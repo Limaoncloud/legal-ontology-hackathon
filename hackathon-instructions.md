@@ -105,11 +105,6 @@ This challenge extends the shared ontology `onto_know_how` with the firm's own s
 **Checkpoint 3 (Q304):** FY26 fees billed for matters whose primary NOSLegal sector is Hotels and accommodation services total **£190,662**, split between Consumer & Retail (£96,216) and Sport & Leisure (£94,446). One open-source sector, two firm sectors.
 
 Stretch: add `ClientRecordedUnderFirmSector` from the full model and look for clients whose CRM sector disagrees with their matters.
-### The know-how tables: you generate them from the PDFs
-
-Notebook 01 does not load the terms of engagement, precedent clauses, clause uses or lessons. You extract them from the PDFs with notebook `02_extract_knowhow_ai_functions` at the start of Challenge 1, running all three parts together: part A reads the engagement letters, parts B and C the precedents and close-out notes. Each part scores your rows against the reference extractions and saves them as a `*_ai` table for review. When you are happy with them, set `PROMOTE_TO_ONTOLOGY = True`, run the parameters cell and the last cell: it checks every reference and writes the tables the ontology binds to.
-
-> **Struggling to generate the data from the PDFs?** Use the reference extractions in `evaluation/reference_extractions`. They are the reviewed answer key, extracted from the same PDFs: 38 engagement terms, 36 precedent clause positions, 22 clause uses and 38 lessons. Set `USE_REFERENCE_EXTRACTIONS = True` in notebook 02 and run it: it skips the AI and writes them to the same tables, so you can carry on with the ontology. You can also open the CSVs to compare them with your own rows.
 
 ## Build the ontology: common steps
 
