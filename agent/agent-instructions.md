@@ -6,13 +6,12 @@ Create agents with **Runtime: Preview** (recommended for ontology context). The 
 
 | Agent | Sources | Instructions |
 |---|---|---|
-| `agent_lakehouses` | `lh_finance` and `lh_knowledge` added as plain Lakehouse sources (select all tables) | Block A only |
-| `agent_ontology` | Your shared ontology from Challenge 1 (it brings its bound Lakehouses as ontology data sources) | Block A only |
-| `agent_ontology_rules` | The same ontology | Blocks A and B |
+| `agent_lakehouses` | `lh_finance` and `lh_knowledge` added as plain Lakehouse sources (select all tables except the experimental `*_ai` and `*_ai_proposed` tables) | Block A only |
+| `agent_ontology_rules` | Your shared ontology `onto_know_how` from Challenge 1 (it brings its bound Lakehouses as ontology data sources) | Blocks A and B |
 
-The agent you built in Challenge 1 can be one of the two ontology agents. Both use the same ontology, including the rules you added to it, so the difference between them is Block B. The optional Challenge 3 extends the same ontology, so the same agents answer its questions once you refresh their ontology context.
+Both agents can query the same tables: `agent_lakehouses` reads them directly, while `agent_ontology_rules` reads them through the ontology, including the rules you added to it, and also has Block B. The difference between their scores is what the ontology and its business rules add. The optional Challenge 3 extends the same ontology, so `agent_ontology_rules` answers its questions once you refresh its ontology context.
 
-## Block A - agent instructions (all agents)
+## Block A - agent instructions (both agents)
 
 ```
 You support the data and knowledge teams of Contoso Legal LLP, a fictional law firm. All clients, matters and amounts are fictional.
@@ -43,7 +42,7 @@ R10 Governing law codes: GB-EAW England and Wales, GB-SCT Scotland, GB-NIR North
 
 ## Data source descriptions and instructions
 
-The ontology agents do not need `lh_finance` or `lh_knowledge` added as separate sources: the ontology brings the Lakehouses it is bound to. To give a Lakehouse its own description, instructions and example queries, mount it in the agent:
+`agent_ontology_rules` does not need `lh_finance` or `lh_knowledge` added as separate sources: the ontology brings the Lakehouses it is bound to. To give a Lakehouse its own description, instructions and example queries, mount it in the agent:
 
 1. In the agent's **Explorer** pane, select the **Setup** tab. Below **Agent instructions** it lists **Ontology data sources**: the Lakehouses your ontology is bound to.
 2. Hover over `lh_finance` and select **+** at the end of its row. It expands into **Data source instructions** and **Example queries**.
@@ -51,7 +50,7 @@ The ontology agents do not need `lh_finance` or `lh_knowledge` added as separate
 4. Select **Example queries** > **Add example** and add the pairs in [`example-queries.md`](example-queries.md).
 5. Repeat steps 2 and 3 for `lh_knowledge`, then start a new chat to test.
 
-If the Lakehouses are not listed, refresh the ontology context in the agent. These settings stay in the data agent and are not written back to the ontology, so set them up in each agent. For a fair comparison in Challenge 2, give all three agents the same data source settings, or none: the instructions repeat parts of rules R3, R5 and R6, so adding them to one agent only would blur what Block B adds. In `agent_lakehouses`, add the same settings to its two Lakehouse sources.
+If the Lakehouses are not listed, refresh the ontology context in the agent. These settings stay in the data agent and are not written back to the ontology, so set them up in each agent. For a fair comparison in Challenge 2, give both agents the same data source settings, or none: the instructions repeat parts of rules R3, R5 and R6, so adding them to one agent only would blur what the ontology and Block B add. In `agent_lakehouses`, add the same settings to its two Lakehouse sources.
 
 **lh_finance** - description
 ```
@@ -87,7 +86,7 @@ matter close-out notes. knowhow_documents lists the SharePoint documents behind 
 
 ## Optional - know-how full text through Azure AI Search
 
-For narrative questions ("what does our practice note say about onshore wind due diligence?"), index the PDFs in `Files/knowhow` with Azure AI Search (the OneLake files indexer reads Lakehouse files), include a `url` or `filePath` field so citations display, and add the index to the agent with this description:
+For narrative questions ("what does our practice note say about onshore wind due diligence?"), index the PDFs in `Files/knowhow` with Azure AI Search (the OneLake files indexer reads Lakehouse files), include a `url` or `filePath` field so citations display, and add the index to `agent_ontology_rules`, once you have scored it, with this description:
 
 ```
 Full text of Contoso Legal's know-how documents: engagement letters, precedent clauses, practice notes and matter close-out notes.
