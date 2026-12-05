@@ -103,9 +103,9 @@ This challenge extends the shared ontology `onto_know_how` with the firm's own s
 
 You need an Azure AI Search service on the Basic tier or higher, in the same Microsoft Entra tenant as your Fabric workspace, Owner rights on it to assign roles, and the Admin or Member role in the Fabric workspace. Typical time: 30 minutes, once the search service exists.
 
-1. **Set up the search service** in the Azure portal:
-   * **Settings > Identity:** turn **System assigned** on and save.
-   * **Settings > Keys:** set **API access control** to **Both**: the data agent uses role-based access and the indexing cell uses the admin key. Copy the **Primary admin key**, and the **Url** from **Overview**.
+1. **Set up the Foundry IQ (Azure AI search service)** in the Azure portal:
+   * **Security + networking > Identity:** turn **System assigned** on and save.
+   * **Security + networking > Keys:** set **API access control** to **Both**: the data agent uses role-based access and the indexing cell uses the admin key. Copy the **Primary admin key**, and the **Url** from **Overview**.
    * **Settings > Semantic ranker:** select the **Free** plan.
    * **Access control (IAM):** assign **Search Index Data Contributor** and **Search Index Data Reader** to yourself and to everyone who will ask the agent questions. The data agent searches the index as the person asking.
 2. **Let the search service read the Lakehouse.** In the Fabric workspace, select **Manage access > Add people or groups**, search for the search service's name and add it as **Contributor**. The Fabric setting *Users can access data stored in OneLake with apps external to Fabric* must be on; it is on by default.
