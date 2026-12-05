@@ -62,11 +62,11 @@ The finance system records each matter under one of the firm's own 12 sectors (t
 
 | File | What it maps | Used by |
 |---|---|---|
-| `sector_mappings.csv` | The firm's sectors to NOSLegal sectors: the knowledge team's crosswalk (Appendix A) | The `SectorMapping` entity type and the `MappingFromFirmSector` and `MappingToSector` relationships. Notebook 03, which scores its AI-proposed mappings against the Approved rows. Questions Q302 and Q305 (rule R6) |
-| `market_place_map.csv` | The six place markets, such as Scotland and Middle East, to NOSLegal places (Appendix B) | The `MarketIsPlace` relationship. Question Q306 (rule R7) |
+| `sector_mappings.csv` | The firm's sectors to NOSLegal sectors: the knowledge team's crosswalk (Appendix A) | The `SectorMapping` entity type and the `MappingFromFirmSector` and `MappingToSector` relationships. Notebook 03, which scores its AI-proposed mappings against the Approved rows. Question Q301 (rule R6) |
+| `market_place_map.csv` | The six place markets, such as Scotland and Middle East, to NOSLegal places (Appendix B) | The `MarketIsPlace` relationship (rule R7) |
 | `market_sector_map.csv` | The other five markets (three sectors, a client segment and a theme), such as Renewables and Data Centres, to NOSLegal sectors (Appendix B) | The `MarketIsSector` relationship (rule R7) |
 
-Notebook 01 loads all three into `lh_knowledge` and checks that every firm sector, NOSLegal sector and place code in them exists (4 of its 23 reference checks). Questions that report by NOSLegal sector, such as Q301, Q304 and Q307, do not use these files: they use the NOSLegal sectors recorded against each matter in `data/finance/matter_sectors.csv`.
+Notebook 01 loads all three into `lh_knowledge` and checks that every firm sector, NOSLegal sector and place code in them exists (4 of its 23 reference checks). Questions that report by NOSLegal sector, such as Q302 and Q303, do not use these files: they use the NOSLegal sectors recorded against each matter in `data/finance/matter_sectors.csv`.
 
 ### Columns in `sector_mappings.csv`
 
