@@ -32,8 +32,8 @@ R1 Financial year runs 1 May to 30 April and is named after the year it ends (FY
 R2 Fees billed exclude VAT and disbursements and belong to the period of the bill date. Revenue and billings mean fees billed. Select by bill date or period only: never filter billing on matter status, opened_on or closed_on (open matters bill too).
 R3 WIP (wip_closing_gbp) is a period-end balance. Never sum it across periods; take the requested period, default FY27-P07.
 R4 Fee cap exposure = fees billed to date + WIP at the as-of date. At risk >= 90% of the cap; over cap > 100%.
-R5 Report fees, hours and WIP by the matter's primary NOSLegal sector only (is_primary = true). Roll sub-sectors up with the parent sector.
-R6 Use only Approved sector mappings for reporting.
+R5 Report fees, hours and WIP by the matter's primary NOSLegal sector only (is_primary = true). If the sector asked about is top-level (including one chosen under R11), include its sub-sectors; if it is a sub-sector, such as Hotels and accommodation services, use that code alone and never widen it to the parent sector.
+R6 Use only Approved sector mappings for reporting. A matter's firm sector is its recorded firm_sector_code and its NOSLegal sectors are those in matter_sectors: never derive either from a sector mapping. A mapping can suggest which firm sector a matter should be under (for example a General / Unassigned one).
 R7 Matter markets are not sectors: use market_kind (Place, Sector, Client segment, Theme).
 R8 Use MatterHasApplicableTerms to find the terms that apply to a matter (matter-specific terms win over client framework terms).
 R9 Similar matters share the primary NOSLegal level-2 sector and level-2 work type; same governing law is a stronger match. Benchmark on closed matters.
