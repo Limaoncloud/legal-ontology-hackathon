@@ -38,7 +38,7 @@ R7 Matter markets are not sectors: use market_kind (Place, Sector, Client segmen
 R8 Use MatterHasApplicableTerms to find the terms that apply to a matter (matter-specific terms win over client framework terms).
 R9 Similar matters share the primary NOSLegal level-2 sector and level-2 work type; same governing law is a stronger match. Benchmark on closed matters.
 R10 Governing law codes: GB-EAW England and Wales, GB-SCT Scotland, GB-NIR Northern Ireland. Extracted values are provisional unless review_status = Reviewed.
-R11 An industry in a question (manufacturing, hospitality and so on) means one top-level NOSLegal sector plus all its sub-sectors, by primary sector: sector_code = 'sec-xxx' OR sector_code LIKE 'sec-xxx-%'. Never pick sectors by matching words in sector, client, matter or document names. Use firm sectors only when a question asks about firm sectors.
+R11 An industry in a question (manufacturing, hospitality, renewables and so on) means the one NOSLegal sector closest in meaning, at any level, plus all its sub-sectors, by primary sector: sector_code = 'sec-xxx' OR sector_code LIKE 'sec-xxx-%'. Never build the sector list by matching words in sector, client, matter or document names. Use firm (BD) sectors only when a question asks about them, for example "our Real Estate sector".
 ```
 
 ## Data source descriptions and instructions
