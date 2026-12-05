@@ -98,9 +98,6 @@ This challenge extends the shared ontology `onto_know_how` with the firm's own s
 4. Ask `agent_ontology_rules` the hero questions **Q301 to Q308** from `evaluation/question_bank.csv`. Compare with `evaluation/expected_answers.md`.
 5. Optional: add `"3 Sector alignment"` to `CHALLENGES` in notebook 04 and run it again to score both agents on all 17 questions. Compare the Challenge 1 scores with your Challenge 2 run: did the firm's sectors and markets change any answers?
 
-**Checkpoint 3 (Q304):** FY26 fees billed for matters whose primary NOSLegal sector is Hotels and accommodation services total **£190,662**, split between Consumer & Retail (£96,216) and Sport & Leisure (£94,446). One open-source sector, two firm sectors.
-
-Stretch: add `ClientRecordedUnderFirmSector` from the full model and look for clients whose CRM sector disagrees with their matters.
 
 ## Build the ontology: common steps
 
