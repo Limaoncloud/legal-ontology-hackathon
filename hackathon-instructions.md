@@ -114,9 +114,6 @@ You need an Azure AI Search service on the Basic tier or higher, in the same Mic
 5. **Add the index to `agent_ontology_rules`.** Score the agent with notebook 04 first: the index changes its answers. Go to the **Data** tab and select **Add AI Search Index**, paste the search service URL and choose `knowhow-fulltext`. In the index settings, paste the description from *Optional - know-how full text through Azure AI Search* in `agent/agent-instructions.md` as the context, set **Search type** to **Semantic** and **Number of documents** to 5, then publish the agent again.
 6. **Ask the questions again**, each in a new chat, and compare:
    * Q103, then *What does our practice note say we should do about these matters?* With the index, the agent quotes the capped-fee practice note (KH-PN-001): an early warning to the client at 80% of the cap, escalation to the matter partner at 90%, and no billing for time recorded after the cap is reached unless the client agrees a change in scope.
-   * Q109. Beside M0004's 583.2 hours, the agent adds the onshore wind practice note (KH-PN-002): typically 500 to 800 hours, with grid and title due diligence taking about 30% of the time.
-   * *Why can a hotel matter be recorded under two different firm sectors?* The sector tagging guide (KH-PN-005) explains that firm sectors overlap: hotels can be recorded under Consumer & Retail or Sport & Leisure.
-   * Q101 again. The answer stays £162,523: numbers still come from the ontology, and the index adds wording and sources.
 
    Check that each narrative answer names its source document.
 
