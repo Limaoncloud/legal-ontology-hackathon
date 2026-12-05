@@ -11,7 +11,7 @@ Show a law firm's data team, and the knowledge team through them, that an ontolo
 | 10:00 | Welcome, objectives and the "knowledge and data silos" problem | Li Ma |
 | 10:15 | Ontology fundamentals and best practices (see outline below) | Li Ma, Ines Lantero Oraa |
 | 10:55 | Break | |
-| 11:05 | End-to-end demo on the reference workspace | David Pizzi |
+| 11:05 | End-to-end demo on the reference workspace | David Pizzi; Li Ma for the AI Search step |
 | 11:50 | Challenge briefing (the route: Challenges 1 and 2, then the optional Challenge 3) and environment check | Terry Pollard, Bex Netteryd |
 | 12:15 | Lunch | |
 | 13:00 | Hack: independent work, coaches in breakout rooms plus a drop-in chat | All |
@@ -51,6 +51,30 @@ Participants extract the know-how (terms of engagement, precedent clauses, claus
 4. Ontology agent in Plan mode: Q109 (similar matters for a Scots law renewables acquisition).
 5. The same questions in `agent_lakehouses` (no ontology), then in `agent_ontology_rules` (ontology and business rules): Q103 (fee cap exposure) and Q303 (hotel fees by firm sector).
 6. The evaluation table from notebook 04 (pre-run) showing accuracy by configuration.
+7. Li: the know-how full text with Azure AI Search (about 5 minutes), following [AI Search demo](#ai-search-demo) below. If the demo is running late, show the screenshots from the dry run instead.
+
+## AI Search demo
+
+The point to land: the ontology gives the agent facts it can count, and an Azure AI Search index over the same PDFs gives it the documents' own words, with the source document named. That includes the six practice notes, which no notebook extracts. The agent reads only a few documents for each question, so totals, lists and rules stay with the ontology.
+
+**Before the day** (7 December dry run, reference workspace):
+
+1. Follow steps 1 to 3 of [Optional: the know-how full text with Azure AI Search](hackathon-instructions.md#optional-the-know-how-full-text-with-azure-ai-search) in the participant guide: create the search service in the same tenant as the reference workspace, add it to the workspace as Contributor and run the indexing cell. Note how long this takes and which folder form the cell used, and correct the participant guide if anything differs.
+2. Create a third data agent, `agent_ontology_search`, set up exactly like `agent_ontology_rules` (Preview runtime, `onto_know_how`, Blocks A and B and the same data source settings). Add the index to it as in step 5 of that section, then publish. Leave `agent_ontology_rules` without the index, because demo step 5 and the notebook 04 table use it.
+3. Rehearse the steps below, time them and keep screenshots of the answers.
+
+**On the day** (about 5 minutes):
+
+1. In `agent_ontology_rules`, continue the Q103 chat from step 5 and ask *What does our practice note say we should do about these matters?* It may name the capped-fee practice note from its title, but it cannot say what the note advises: the ontology holds only the practice notes' titles and tags.
+2. In `agent_ontology_search`, ask Q103 in a new chat, then the same follow-up. The figures are the same (M0025 at 110.1% of its £75,000 cap, M0005 at 95.2%), and the agent now quotes the capped-fee practice note (KH-PN-001) and names it: warn the client at 80% of the cap, escalate to the matter partner at 90%, and do not bill time recorded after the cap unless the client agrees a change in scope. Point out the join: M0025's fees billed and WIP come to £82,598, so by the firm's own guidance the £7,598 above the cap cannot be billed without a change in scope.
+3. If there is time, ask these in `agent_ontology_search`, each in a new chat:
+   * *Why can a hotel matter be recorded under two different firm sectors?* This picks up Q303 from step 5 (£190,662, split across Consumer & Retail and Sport & Leisure). The sector tagging guide (KH-PN-005) explains that the firm sectors overlap, so hotels can be recorded under either, which is why reporting uses the NOSLegal sector.
+   * Q101. The answer stays £162,523: the figures come from the ontology, and the index adds wording and sources.
+
+**Questions to expect:**
+
+* *Why not put everything in the index?* The agent reads only the top few documents for each question (Microsoft recommends 3 to 20), so it cannot add up fees or hours across matters from documents. Anything that must be counted or totalled belongs in the ontology.
+* *Does it respect who may open which document?* Not in this demo: the index holds copies of the PDFs without their SharePoint permissions, so anyone with a reader role on the index can get answers from all 74. In production, an Azure AI Search SharePoint indexer can store each document's permissions and filter results by the person searching, but it does not support tenants that use Microsoft Entra Conditional Access and is not a live check of every SharePoint policy (see [Microsoft's guide](https://learn.microsoft.com/en-us/azure/search/search-indexer-sharepoint-access-control-lists)). Test that the data agent applies these filters before relying on them for ethical walls.
 
 ## Preparation timeline
 
@@ -63,6 +87,7 @@ Participants extract the know-how (terms of engagement, precedent clauses, claus
 | Wed 2 Dec | Send joining instructions and a one-page pre-read to the customer; confirm access | Li |
 | Fri 4 Dec | Provision participant workspaces and run notebook 01 in each (checkpoint 0); test the SharePoint shortcut in the target tenant | Bex |
 | Mon 7 Dec | Final capacity and tenant-setting check; open each agent once to warm it up | Bex, David |
+| Mon 7 Dec | Set up and rehearse the [AI Search demo](#ai-search-demo) on the reference workspace | Li |
 | Tue 8 Dec | Run the hackathon | All |
 | 9-11 Dec | Write-up, feedback survey and follow-up actions with the customer sponsor | Li, Ines |
 
@@ -81,13 +106,14 @@ All data is synthetic, so either option is acceptable from a data-handling point
 * Tenant settings: users can create Fabric items, ontology (preview) items and data agents; Copilot and Azure OpenAI features enabled; cross-geo processing and storage for AI if the capacity region requires it. A capacity outside the US and the EU Data Boundary, such as a UK one, does: without cross-geo processing the Ontology agent, which participants use to build their ontology, is disabled.
 * Lakehouses created with schemas enabled.
 * Evaluation SDK can be installed in notebooks (`fabric-data-agent-sdk`).
-* Optional: Azure AI Search with role-based access for the Challenge 1 stretch.
+* For the [AI Search demo](#ai-search-demo) and the Challenge 2 stretch: an Azure AI Search service on the Basic tier or higher, in the same tenant as the workspaces, and the Fabric setting *Users can access data stored in OneLake with apps external to Fabric* left on (the default).
 
 ## Risks and mitigations
 
 | Risk | Mitigation |
 |---|---|
 | Preview features change before the day | Dry run on 30 November and again on 7 December; keep screenshots current |
+| The AI Search index, or the data agent's connection to it (in preview), fails during the demo | Show the screenshots from the 7 December dry run. No challenge or checkpoint depends on the index |
 | Binding many entities takes too long | The Ontology agent proposes the entity types, keys and bindings, so participants review them rather than bind by hand. On the optional import route, Challenge 1 binds 12 entity types and Challenge 3 adds 3, all in the same ontology. `bindings.md` lists every key and mapping |
 | On the import route, the data agent struggles with the shared ontology while the 3 entity types of Challenge 3 are still unbound | Check in the 7 December dry run that the Challenge 1 questions work before those types are bound. If they do not, participants bind all 15 entity types in Challenge 1: every table exists once notebook 02 has promoted all three parts, and setup loads the Challenge 3 tables. The Ontology agent route avoids this: the ontology holds only the entity types each challenge has added |
 | The Ontology agent is unavailable, or its draft misses a join a checkpoint needs | Run the two prompts in the 7 December dry run on the target capacity and keep the exported drafts. Participants compare their draft with the reference and ask the agent to fix it; if that fails, they import the reference RDF (the optional route in the participant guide) |
@@ -110,4 +136,5 @@ All data is synthetic, so either option is acceptable from a data-handling point
 
 * Extracting attributes from SharePoint documents in production: keep the SharePoint shortcut, and evaluate Azure Content Understanding for the documents (Word files read directly, a confidence score and source location for every field), with AI functions for work on table rows such as the sector crosswalk. Document Intelligence suits high volumes of fixed-format forms or on-premises processing. See `docs/extraction-options.md`.
 * Mapping the firm's real sectors and markets to NOSLegal with the notebook 03 approach, reviewed by the knowledge team.
+* Searching the know-how full text: an Azure AI Search index over the SharePoint libraries beside the ontology, so that agents quote the firm's guidance next to its figures. Agree first how document permissions and ethical walls carry into the index (see [AI Search demo](#ai-search-demo)).
 * A follow-up session with the knowledge team on review workflows for extracted terms.
