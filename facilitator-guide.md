@@ -49,7 +49,7 @@ Participants extract the know-how (terms of engagement, precedent clauses, claus
 2. Notebook 02 (pre-run): `ai.extract` reads the letters and `ai.generate_response` the precedents and close-out notes; show the accuracy tables, one quote check and the review step before rows are promoted. Then give the production message in one sentence: AI functions suit the hackathon because they need no Azure resources; for production the firm should consider Azure Content Understanding, which adds a confidence score and source location to every field (see `docs/extraction-options.md`).
 3. The full ontology canvas (`contoso-legal-full.rdf`, pre-bound): NOSLegal sectors, places and work types in the middle, finance on one side, know-how on the other.
 4. Ontology agent in Plan mode: Q109 (similar matters for a Scots law renewables acquisition).
-5. The same questions in `agent_lakehouses` (no ontology), then in `agent_ontology_rules` (ontology and business rules): Q103 (fee cap exposure) and Q301 (fees by primary sector).
+5. The same questions in `agent_lakehouses` (no ontology), then in `agent_ontology_rules` (ontology and business rules): Q103 (fee cap exposure) and Q303 (hotel fees by firm sector).
 6. The evaluation table from notebook 04 (pre-run) showing accuracy by configuration.
 
 ## Preparation timeline
