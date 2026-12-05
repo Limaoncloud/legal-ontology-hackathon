@@ -35,7 +35,7 @@ The hackathon shows how an ontology, built on an open-source taxonomy, becomes t
 
 ## Part 0 - Setup (facilitators before the day; participants can rerun)
 
-1. **Capacity and tenant settings.** You need a Fabric capacity and a Fabric administrator to enable the tenant settings for ontology (preview) items and data agents. AI functions, the Ontology agent and data agents also need *Users can use Copilot and other features powered by Azure OpenAI* and, depending on region, cross-geo processing: on a capacity outside the US and the EU Data Boundary, such as a UK one, the Ontology agent stays disabled until *Data sent to Azure OpenAI can be processed outside your capacity's geographic region, compliance boundary, or national cloud instance* is on. No Azure AI resources are required: AI functions use Fabric's built-in AI endpoint and consume capacity.
+1. **Capacity and tenant settings.** You need a Fabric capacity and a Fabric administrator to enable the tenant settings for ontology (preview) items and data agents. AI functions, the Ontology agent and data agents also need *Users can use Copilot and other features powered by Azure OpenAI* and, depending on region, cross-geo processing: on a capacity outside the US and the EU Data Boundary, such as a UK one, the Ontology agent stays disabled until *Data sent to Azure OpenAI can be processed outside your capacity's geographic region, compliance boundary, or national cloud instance* is on. No Azure AI resources are required: AI functions use Fabric's built-in AI endpoint and consume capacity. Only the optional [Azure AI Search section](#optional-the-know-how-full-text-with-azure-ai-search) needs an Azure resource.
 2. **One workspace**, assigned to the capacity. Create two Lakehouses with **Lakehouse schemas** enabled: `lh_knowledge` and `lh_finance`.
 3. **Know-how documents.** Either upload `data/knowledge/documents` to `lh_knowledge/Files/knowhow`, or (to show the real pattern) put the four libraries on a SharePoint site and create a **OneDrive or SharePoint shortcut** named `knowhow` under `lh_knowledge/Files`. The shortcut needs read access to the site for the connection identity. The `sharepoint_url` links in `knowhow_documents.csv` open the same PDFs on the facilitators' KnowHow site (`https://microsofteur.sharepoint.com/sites/knowhow-8cae1c`), so they work only for people with access to it.
 4. **Inputs.** Upload NOSLegal CSVs from `data/noslegal-taxonomy/v4` to `lh_knowledge/Files/workshop/input/`: `taxonomy/`, Upload data/finance/*.csv to `lh_knowledge/Files/workshop/input/`: `finance/`, upload `data/knowledge/*.csv` to `lh_knowledge/Files/workshop/input/`: `knowledge/` and upload  `evaluation/question_bank.csv` and the `evaluation/reference_extractions` folder, keeping its name to `lh_knowledge/Files/workshop/input/`: `evaluation/`.
@@ -82,7 +82,7 @@ Tip: if `agent_ontology_rules` says there is no data straight after you add or c
 Stretch:
 
 * How close did the Ontology agent get? Import the reference RDF into a new ontology and bind the types marked **1** ([optional import route](#optional-import-the-reference-rdf-instead)), create `agent_ontology_reference` on it with Blocks A and B, add it to `AGENTS` in notebook 04 and compare its score with `agent_ontology_rules`.
-* Index `Files/knowhow` in Azure AI Search and add it to `agent_ontology_rules` once you have scored it (see `agent/agent-instructions.md`), then ask a narrative question such as "What does our practice note say about effort on onshore wind acquisitions in Scotland?" alongside the numbers.
+* Add the know-how full text with Azure AI Search once you have scored `agent_ontology_rules` (see [Optional: the know-how full text with Azure AI Search](#optional-the-know-how-full-text-with-azure-ai-search)), then ask a narrative question such as "What does our practice note say about effort on onshore wind acquisitions in Scotland?" alongside the numbers.
 
 ## Challenge 3 (optional) - One sector language
 
@@ -95,6 +95,153 @@ This challenge extends the shared ontology `onto_know_how` with the firm's own s
 3. Open `onto_know_how`, select **Home > Ontology agent** and extend the ontology with the Challenge 3 prompt: review the change in Plan mode, apply it in Act mode and compare the result with the whole of `ontology/contoso-legal-know-how.rdf` (the 3 entity types and 7 relationship types marked **3** in `bindings.md` are new). If you imported the RDF in Challenge 1, bind the types marked **3** instead. Add rules R6 and R7; R1, R2, R5 and R11, which these questions also test, are already in the ontology. Then refresh the ontology context in `agent_ontology_rules`.
 4. Ask `agent_ontology_rules` the hero questions **Q301 to Q303** from `evaluation/question_bank.csv`. Compare with `evaluation/expected_answers.md`.
 5. Optional: add `"3 Sector alignment"` to `CHALLENGES` in notebook 04 and run it again to score both agents on all 12 questions. Compare the Challenge 1 scores with your Challenge 2 run: did the firm's sectors and markets change any answers?
+
+
+## Optional: the know-how full text with Azure AI Search
+
+*The ontology holds the facts extracted from the PDFs, so the agent can count and total them. An Azure AI Search index holds the full text, so the same agent can also quote what the documents say and show which one it used, including the six practice notes that no notebook extracts. This is the only part of the hackathon that needs an Azure resource: the facilitators demo it, and teams with an Azure subscription can add it after scoring `agent_ontology_rules` in Challenge 2.*
+
+You need an Azure AI Search service on the Basic tier or higher, in the same Microsoft Entra tenant as your Fabric workspace, Owner rights on it to assign roles, and the Admin or Member role in the Fabric workspace. Typical time: 30 minutes, once the search service exists.
+
+1. **Set up the search service** in the Azure portal:
+   * **Settings > Identity:** turn **System assigned** on and save.
+   * **Settings > Keys:** set **API access control** to **Both**: the data agent uses role-based access and the indexing cell uses the admin key. Copy the **Primary admin key**, and the **Url** from **Overview**.
+   * **Settings > Semantic ranker:** select the **Free** plan.
+   * **Access control (IAM):** assign **Search Index Data Contributor** and **Search Index Data Reader** to yourself and to everyone who will ask the agent questions. The data agent searches the index as the person asking.
+2. **Let the search service read the Lakehouse.** In the Fabric workspace, select **Manage access > Add people or groups**, search for the search service's name and add it as **Contributor**. The Fabric setting *Users can access data stored in OneLake with apps external to Fabric* must be on; it is on by default.
+3. **Index the PDFs.** Create a notebook, attach `lh_knowledge` as the default Lakehouse, paste [the indexing cell](#the-indexing-cell) below, set `SEARCH_ENDPOINT` and `SEARCH_ADMIN_KEY` and run it. The indexer does not support SharePoint shortcuts, so the cell first copies the PDFs from `Files/knowhow` into an ordinary folder, `Files/knowhow_index`. It then creates the index `knowhow-fulltext`, with a `filePath` field so that the data agent can show its sources and a semantic configuration, runs the indexer and tries a search. Expect 74 documents, and `KH-PN-002.pdf`, the onshore wind practice note, at the top of the test search.
+4. **Ask before you add.** In `agent_ontology_rules`, ask the questions in step 6, each in a new chat, and keep the answers.
+5. **Add the index to `agent_ontology_rules`.** Score the agent with notebook 04 first: the index changes its answers. Go to the **Data** tab and select **Add AI Search Index**, paste the search service URL and choose `knowhow-fulltext`. In the index settings, paste the description from *Optional - know-how full text through Azure AI Search* in `agent/agent-instructions.md` as the context, set **Search type** to **Semantic** and **Number of documents** to 5, then publish the agent again.
+6. **Ask the questions again**, each in a new chat, and compare:
+   * Q103, then *What does our practice note say we should do about these matters?* With the index, the agent quotes the capped-fee practice note (KH-PN-001): an early warning to the client at 80% of the cap, escalation to the matter partner at 90%, and no billing for time recorded after the cap is reached unless the client agrees a change in scope.
+   * Q109. Beside M0004's 583.2 hours, the agent adds the onshore wind practice note (KH-PN-002): typically 500 to 800 hours, with grid and title due diligence taking about 30% of the time.
+   * *Why can a hotel matter be recorded under two different firm sectors?* The sector tagging guide (KH-PN-005) explains that firm sectors overlap: hotels can be recorded under Consumer & Retail or Sport & Leisure.
+   * Q101 again. The answer stays £162,523: numbers still come from the ontology, and the index adds wording and sources.
+
+   Check that each narrative answer names its source document.
+
+If something goes wrong:
+
+* **No PDFs found:** finish Part 0 step 3, so that `Files/knowhow` holds the four libraries.
+* **Nothing indexed:** check that the search service is a Contributor in the workspace (step 2) and that its identity is on (step 1). The cell prints the indexer's errors. It gives the folder first as `knowhow_index` and then as `Files/knowhow_index`, because Microsoft's guide does not say which form the indexer expects.
+* **The agent cannot search the index:** check your two **Search Index Data** roles and that **API access control** is **Both** or **Role-based access control**.
+* **No sources under the answer:** the index needs a field named `url`, `sourceUrl`, `filePath`, `path` or `folderPath`; the cell adds `filePath`.
+
+Connecting a data agent to an Azure AI Search index is in preview. See Microsoft's [data agent guide](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-ai-search-index) and [OneLake indexer guide](https://learn.microsoft.com/en-us/azure/search/search-how-to-index-onelake-files).
+
+### The indexing cell
+
+```python
+# Index the know-how PDFs in Azure AI Search. Attach lh_knowledge as the default Lakehouse.
+SEARCH_ENDPOINT = "https://<your-search-service>.search.windows.net"
+SEARCH_ADMIN_KEY = ""            # Keys > Primary admin key (or read it from Azure Key Vault)
+INDEX_NAME = "knowhow-fulltext"
+INDEX_FOLDER = "knowhow_index"   # an ordinary folder: the indexer cannot read a SharePoint shortcut
+API_VERSION = "2026-10-01"
+
+import glob, os, shutil, time
+import requests, notebookutils
+
+if not SEARCH_ADMIN_KEY or "<" in SEARCH_ENDPOINT:
+    raise ValueError("Set SEARCH_ENDPOINT and SEARCH_ADMIN_KEY first.")
+ctx = notebookutils.runtime.context
+if ctx.get("defaultLakehouseName") != "lh_knowledge":
+    raise ValueError("Attach lh_knowledge as the notebook's default Lakehouse, then rerun.")
+WORKSPACE_ID, LAKEHOUSE_ID = ctx["currentWorkspaceId"], ctx["defaultLakehouseId"]
+
+# 1. Copy the PDFs from Files/knowhow into the ordinary folder
+src, dst = "/lakehouse/default/Files/knowhow", f"/lakehouse/default/Files/{INDEX_FOLDER}"
+pdfs = sorted(glob.glob(f"{src}/*/*.pdf"))
+if not pdfs:
+    raise FileNotFoundError(f"No PDFs in {src}: finish Part 0 step 3 first.")
+for path in pdfs:
+    target = os.path.join(dst, os.path.relpath(path, src))
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    shutil.copyfile(path, target)
+print(f"Copied {len(pdfs)} PDFs to Files/{INDEX_FOLDER}")   # expect 74
+
+# 2. Create the data source, index and indexer, and run the indexer
+DATASOURCE, INDEXER = f"{INDEX_NAME}-ds", f"{INDEX_NAME}-indexer"
+HEADERS = {"api-key": SEARCH_ADMIN_KEY, "Content-Type": "application/json"}
+
+def call(method, path, body=None, ok=(200, 201, 204)):
+    r = requests.request(method, f"{SEARCH_ENDPOINT.rstrip('/')}/{path}",
+                         params={"api-version": API_VERSION}, headers=HEADERS, json=body)
+    if r.status_code not in ok:
+        raise RuntimeError(f"{method} {path} returned {r.status_code}: {r.text[:500]}")
+    return r.json() if r.content else None
+
+INDEX = {
+    "name": INDEX_NAME,
+    "fields": [
+        {"name": "id", "type": "Edm.String", "key": True, "searchable": False},
+        {"name": "title", "type": "Edm.String", "searchable": True, "filterable": True},
+        {"name": "content", "type": "Edm.String", "searchable": True},
+        {"name": "filePath", "type": "Edm.String", "searchable": False, "filterable": True},
+    ],
+    "semantic": {"defaultConfiguration": "default", "configurations": [{
+        "name": "default",
+        "prioritizedFields": {"titleField": {"fieldName": "title"},
+                              "prioritizedContentFields": [{"fieldName": "content"}]}}]},
+}
+INDEXER_DEFINITION = {
+    "name": INDEXER, "dataSourceName": DATASOURCE, "targetIndexName": INDEX_NAME,
+    "parameters": {"configuration": {"indexedFileNameExtensions": ".pdf",
+                                     "dataToExtract": "contentAndMetadata"}},
+    "fieldMappings": [
+        {"sourceFieldName": "metadata_storage_path", "targetFieldName": "id",
+         "mappingFunction": {"name": "base64Encode"}},
+        {"sourceFieldName": "metadata_storage_name", "targetFieldName": "title"},
+        {"sourceFieldName": "metadata_storage_path", "targetFieldName": "filePath"},
+    ],
+}
+
+def build(folder):
+    """Recreate the data source, index and indexer for one folder, wait for the run and count the documents."""
+    call("DELETE", f"indexers/{INDEXER}", ok=(204, 404))
+    call("DELETE", f"indexes/{INDEX_NAME}", ok=(204, 404))
+    call("PUT", f"datasources/{DATASOURCE}", {
+        "name": DATASOURCE, "type": "onelake",
+        "credentials": {"connectionString": f"ResourceId={WORKSPACE_ID}"},
+        "container": {"name": LAKEHOUSE_ID, "query": folder}})
+    call("PUT", f"indexes/{INDEX_NAME}", INDEX)
+    call("PUT", f"indexers/{INDEXER}", INDEXER_DEFINITION)   # a new indexer runs straight away
+    last = {}
+    for _ in range(60):
+        time.sleep(10)
+        last = call("GET", f"indexers/{INDEXER}/status").get("lastResult") or {}
+        if last.get("status") not in (None, "inProgress"):
+            break
+    time.sleep(5)
+    found = call("POST", f"indexes/{INDEX_NAME}/docs/search", {"search": "*", "count": True, "top": 0})
+    return last, found["@odata.count"]
+
+# Microsoft's guide does not say whether the folder is relative to Files, so try both forms
+for folder in (INDEX_FOLDER, f"Files/{INDEX_FOLDER}"):
+    try:
+        last, documents = build(folder)
+    except RuntimeError as e:
+        print(f"Folder {folder}: {e}")
+        continue
+    print(f"Folder {folder}: indexer {last.get('status')}, {last.get('itemsProcessed')} processed, "
+          f"{last.get('itemsFailed')} failed, {documents} documents in the index")
+    for error in (last.get("errors") or [])[:3]:
+        print("   ", error.get("errorMessage"))
+    if documents:
+        break
+else:
+    raise RuntimeError("Nothing was indexed: see the errors above and 'If something goes wrong' in the guide.")
+
+# 3. Test search: KH-PN-002.pdf, the onshore wind practice note, should come first
+query = {"search": "effort on onshore wind acquisitions in Scotland", "select": "title,filePath", "top": 3}
+try:
+    hits = call("POST", f"indexes/{INDEX_NAME}/docs/search", {**query, "queryType": "semantic"})
+except RuntimeError as e:
+    print("Semantic search failed (is the semantic ranker on?), so this test uses keyword search:", e)
+    hits = call("POST", f"indexes/{INDEX_NAME}/docs/search", query)
+for hit in hits["value"]:
+    print(hit["title"], "|", hit["filePath"])
+```
 
 
 ## Build the ontology: common steps
