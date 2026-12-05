@@ -64,8 +64,6 @@ The hack lasts 2 hours 15 minutes, so go as far as you get: the morning demo sho
 3. Create the shared ontology `onto_know_how` with the Ontology agent and the Challenge 1 prompt (see [Build the ontology: common steps](#build-the-ontology-common-steps)). Compare it with the Challenge 1 part of `ontology/contoso-legal-know-how.rdf`: the 12 entity types and 17 relationship types marked **1** in `bindings.md`. The other 3 entity types come in the optional Challenge 3. Add rules R1 to R5 and R8 to R11. If the agent is not available, or you cannot fix its draft in the time you have, use the [optional import route](#optional-import-the-reference-rdf-instead).
 4. **Check the bindings** before you move on, starting with the joins between the two Lakehouses: see [Check and fix the bindings](#check-and-fix-the-bindings). The questions come in Challenge 2, where you ask them of two data agents: one with this ontology and one without it.
 
-**Checkpoint 1:** `onto_know_how` is published with the 12 entity types and 17 relationship types marked **1** in `bindings.md` (your names can differ) and rules R1 to R5 and R8 to R11. The relationship types that join the two Lakehouses use the mapping tables and *Match with* columns listed in `bindings.md`.
-
 Stretch: pick the field with the lowest accuracy in part A, improve its label description or its normalisation, run part A again (set `EXTRACT_CLAUSES_AND_LESSONS = False` to skip parts B and C) and compare the scores.
 
 ## Challenge 2 - Prove it
