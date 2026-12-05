@@ -87,7 +87,7 @@ matter close-out notes. knowhow_documents lists the SharePoint documents behind 
 
 ## Optional - know-how full text through Azure AI Search
 
-For narrative questions ("what does our practice note say about onshore wind due diligence?"), index the PDFs in `Files/knowhow` with Azure AI Search (the OneLake files indexer reads Lakehouse files), include a `url` or `filePath` field so citations display, and add the index to `agent_ontology_rules`, once you have scored it, with this description:
+For narrative questions ("what does our practice note say about onshore wind due diligence?"), build the index `knowhow-fulltext` as described in *Optional: the know-how full text with Azure AI Search* in `hackathon-instructions.md` (the indexer does not support SharePoint shortcuts, so it indexes a copy of the PDFs, and the index has a `filePath` field so citations display), and add the index to `agent_ontology_rules`, once you have scored it, with this description:
 
 ```
 Full text of Contoso Legal's know-how documents: engagement letters, precedent clauses, practice notes and matter close-out notes.
