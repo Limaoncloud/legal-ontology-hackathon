@@ -31,7 +31,7 @@ The hackathon shows how an ontology, built on an open-source taxonomy, becomes t
 | `ontology` | `contoso-legal-know-how.rdf` (the reference model for `onto_know_how`, the ontology that Challenge 1 builds and the optional Challenge 3 extends: 15 entity types, 24 relationship types), `contoso-legal-full.rdf` (the facilitators' demo model: the same entity types and 33 relationship types), `bindings.md`, `business-rules.md` |
 | `notebooks` | `01_load_lakehouses`, `02_extract_knowhow_ai_functions`, `03_sector_mapping_ai`, `04_evaluate_agents` |
 | `agent` | Agent and data source instructions, example queries |
-| `evaluation` | `question_bank.csv` (17 questions with expected answers), `expected_answers.md`, and `reference_extractions/`: the reviewed answer key for the know-how you extract from the PDFs (38 engagement terms, 36 precedent clause positions, 22 clause uses, 38 lessons). Notebook 02 scores your extraction against it and can load it if you get stuck |
+| `evaluation` | `question_bank.csv` (12 questions with expected answers), `expected_answers.md`, and `reference_extractions/`: the reviewed answer key for the know-how you extract from the PDFs (38 engagement terms, 36 precedent clause positions, 22 clause uses, 38 lessons). Notebook 02 scores your extraction against it and can load it if you get stuck |
 
 ## Part 0 - Setup (facilitators before the day; participants can rerun)
 
@@ -92,9 +92,9 @@ This challenge extends the shared ontology `onto_know_how` with the firm's own s
 
 1. Run **`03_sector_mapping_ai`**. It scores every firm sector against every NOSLegal sector with `ai.similarity`, asks the model to judge the top candidates (Exact, Includes, Overlaps, Not related) with `ai.generate_response`, compares the proposals with the knowledge team's approved crosswalk, and classifies the matter markets with `ai.classify`. Proposals are saved as `sector_mappings_ai_proposed` with status Proposed. Short of time? Skip this notebook: the next steps use the knowledge team's approved crosswalk, which setup loads.
 2. Discuss the differences: which mappings would you approve? Where is the open-source description better than the firm's?
-3. Open `onto_know_how`, select **Home > Ontology agent** and extend the ontology with the Challenge 3 prompt: review the change in Plan mode, apply it in Act mode and compare the result with the whole of `ontology/contoso-legal-know-how.rdf` (the 3 entity types and 7 relationship types marked **3** in `bindings.md` are new). If you imported the RDF in Challenge 1, bind the types marked **3** instead. Add rules R6 and R7; R1, R2 and R5, which these questions also test, are already in the ontology. Then refresh the ontology context in `agent_ontology_rules`.
-4. Ask `agent_ontology_rules` the hero questions **Q301 to Q308** from `evaluation/question_bank.csv`. Compare with `evaluation/expected_answers.md`.
-5. Optional: add `"3 Sector alignment"` to `CHALLENGES` in notebook 04 and run it again to score both agents on all 17 questions. Compare the Challenge 1 scores with your Challenge 2 run: did the firm's sectors and markets change any answers?
+3. Open `onto_know_how`, select **Home > Ontology agent** and extend the ontology with the Challenge 3 prompt: review the change in Plan mode, apply it in Act mode and compare the result with the whole of `ontology/contoso-legal-know-how.rdf` (the 3 entity types and 7 relationship types marked **3** in `bindings.md` are new). If you imported the RDF in Challenge 1, bind the types marked **3** instead. Add rules R6 and R7; R1, R2, R5 and R11, which these questions also test, are already in the ontology. Then refresh the ontology context in `agent_ontology_rules`.
+4. Ask `agent_ontology_rules` the hero questions **Q301 to Q303** from `evaluation/question_bank.csv`. Compare with `evaluation/expected_answers.md`.
+5. Optional: add `"3 Sector alignment"` to `CHALLENGES` in notebook 04 and run it again to score both agents on all 12 questions. Compare the Challenge 1 scores with your Challenge 2 run: did the firm's sectors and markets change any answers?
 
 
 ## Build the ontology: common steps
