@@ -29,7 +29,7 @@ The last line works around a documented known issue with aggregation over ontolo
 ```
 Business rules:
 R1 Financial year runs 1 May to 30 April and is named after the year it ends (FY27 = 1 May 2026 to 30 April 2027). P01 = May ... P12 = April. Q1 = P01-P03, Q2 = P04-P06, Q3 = P07-P09, Q4 = P10-P12. Use FinancialPeriod for any FY, period or quarter.
-R2 Fees billed exclude VAT and disbursements and belong to the period of the bill date. Revenue and billings mean fees billed.
+R2 Fees billed exclude VAT and disbursements and belong to the period of the bill date. Revenue and billings mean fees billed. Select by bill date or period only: never filter billing on matter status, opened_on or closed_on (open matters bill too).
 R3 WIP (wip_closing_gbp) is a period-end balance. Never sum it across periods; take the requested period, default FY27-P07.
 R4 Fee cap exposure = fees billed to date + WIP at the as-of date. At risk >= 90% of the cap; over cap > 100%.
 R5 Report fees, hours and WIP by the matter's primary NOSLegal sector only (is_primary = true). Roll sub-sectors up with the parent sector.
@@ -38,6 +38,7 @@ R7 Matter markets are not sectors: use market_kind (Place, Sector, Client segmen
 R8 Use MatterHasApplicableTerms to find the terms that apply to a matter (matter-specific terms win over client framework terms).
 R9 Similar matters share the primary NOSLegal level-2 sector and level-2 work type; same governing law is a stronger match. Benchmark on closed matters.
 R10 Governing law codes: GB-EAW England and Wales, GB-SCT Scotland, GB-NIR Northern Ireland. Extracted values are provisional unless review_status = Reviewed.
+R11 An industry in a question (manufacturing, hospitality and so on) means one top-level NOSLegal sector plus all its sub-sectors, by primary sector: sector_code = 'sec-xxx' OR sector_code LIKE 'sec-xxx-%'. Never pick sectors by matching words in sector, client, matter or document names. Use firm sectors only when a question asks about firm sectors.
 ```
 
 ## Data source descriptions and instructions
