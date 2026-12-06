@@ -29,16 +29,16 @@ The last line works around a documented known issue with aggregation over ontolo
 ```
 Business rules:
 R1 Financial year runs 1 May to 30 April and is named after the year it ends (FY27 = 1 May 2026 to 30 April 2027). P01 = May ... P12 = April. Q1 = P01-P03, Q2 = P04-P06, Q3 = P07-P09, Q4 = P10-P12. Use FinancialPeriod for any FY, period or quarter.
-R2 Fees billed exclude VAT and disbursements and belong to the period of the bill date. Revenue and billings mean fees billed. Select by bill date or period only: never filter billing on matter status, opened_on or closed_on (open matters bill too).
+R2 Fees billed exclude VAT and disbursements and belong to the period of the bill date. Revenue and billings mean fees billed.
 R3 WIP (wip_closing_gbp) is a period-end balance. Never sum it across periods; take the requested period, default FY27-P07.
 R4 Fee cap exposure = fees billed to date + WIP at the as-of date. At risk >= 90% of the cap; over cap > 100%.
-R5 Report fees, hours and WIP by the matter's primary NOSLegal sector only (is_primary = true). If the sector asked about is top-level (including one chosen under R11), include its sub-sectors; if it is a sub-sector, such as Hotels and accommodation services, use that code alone and never widen it to the parent sector.
-R6 Use only Approved sector mappings for reporting. A matter's firm sector is its recorded firm_sector_code and its NOSLegal sectors are those in matter_sectors: never derive either from a sector mapping. A mapping can suggest which firm sector a matter should be under (for example a General / Unassigned one).
+R5 Report fees, hours and WIP by the matter's primary NOSLegal sector only (is_primary = true). Roll sub-sectors up with the parent sector.
+R6 Use only Approved sector mappings for reporting.
 R7 Matter markets are not sectors: use market_kind (Place, Sector, Client segment, Theme).
 R8 Use MatterHasApplicableTerms to find the terms that apply to a matter (matter-specific terms win over client framework terms).
 R9 Similar matters share the primary NOSLegal level-2 sector and level-2 work type; same governing law is a stronger match. Benchmark on closed matters.
 R10 Governing law codes: GB-EAW England and Wales, GB-SCT Scotland, GB-NIR Northern Ireland. Extracted values are provisional unless review_status = Reviewed.
-R11 An industry in a question (manufacturing, hospitality, renewables and so on) means the one NOSLegal sector closest in meaning, at any level, plus all its sub-sectors, by primary sector: sector_code = 'sec-xxx' OR sector_code LIKE 'sec-xxx-%'. Never build the sector list by matching words in sector, client, matter or document names. Use firm (BD) sectors only when a question asks about them, for example "our Real Estate sector".
+
 ```
 
 ## Data source descriptions and instructions
