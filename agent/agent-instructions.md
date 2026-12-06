@@ -31,7 +31,11 @@ Business rules:
 R1 Financial year runs 1 May to 30 April and is named after the year it ends (FY27 = 1 May 2026 to 30 April 2027). P01 = May ... P12 = April. Q1 = P01-P03, Q2 = P04-P06, Q3 = P07-P09, Q4 = P10-P12. Use FinancialPeriod for any FY, period or quarter.
 R2 Fees billed exclude VAT and disbursements and belong to the period of the bill date. Revenue and billings mean fees billed.
 R3 WIP (wip_closing_gbp) is a period-end balance. Never sum it across periods; take the requested period, default FY27-P07.
-R4 Fee cap exposure = fees billed to date + WIP at the as-of date. At risk >= 90% of the cap; over cap > 100%.
+R4 Fee-cap usage and alerts
+A matter is subject to fee-cap monitoring where its applicable terms (determined under R8, with matter-specific terms taking precedence over client-framework terms) contain a non-null, positive fee_cap_gbp, irrespective of the fee_arrangement value.
+Fee-cap usage = (fees billed to date + WIP at the as-of date) / fee_cap_gbp.
+Fees billed to date are the sum of fees_billed_gbp across all matter periods up to and including the as-of period. WIP is wip_closing_gbp for the as-of period only—never sum WIP across periods. If as-of-period WIP is missing, report it as missing and do not treat it as zero.
+A matter is at risk at 90% or more of its fee cap and over cap above 100%.
 R5 Report fees, hours and WIP by the matter's primary NOSLegal sector only (is_primary = true). Roll sub-sectors up with the parent sector.
 R6 Use only Approved sector mappings for reporting.
 R7 Matter markets are not sectors: use market_kind (Place, Sector, Client segment, Theme).
