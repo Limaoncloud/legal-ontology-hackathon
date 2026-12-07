@@ -224,7 +224,7 @@ This challenge extends the shared ontology `onto_know_how` with the firm's own s
    * Review the change in Plan mode.
    * Apply it in Act mode.
    * Compare the result with the whole of `ontology/contoso-legal-know-how.rdf` (the 3 entity types marked **3** and the 7 relationships in the Challenge 3 table in `bindings.md` are new).
-   * If you imported the combined `contoso-legal-know-how.rdf` in Challenge 1, the Challenge 3 types already exist: bind them instead of generating them. If you imported `contoso-legal-know-how-challenge-1.rdf`, use the Challenge 3 prompt to add and bind the new types in the same ontology.
+   * If you imported the combined `contoso-legal-know-how.rdf` in Challenge 1, the Challenge 3 types already exist: bind them manually instead of generating them. If you imported `contoso-legal-know-how-challenge-1.rdf`, use the Challenge 3 prompt to add the new types in the same ontology, then follow the [manual binding steps](#optional-import-the-reference-rdf-instead).
    * Add rules R6 and R7; R1, R2, R5 and R11, which these questions also test, are already in the ontology.
    * Then refresh the ontology context in `agent_ontology_rules`.
 
@@ -610,78 +610,16 @@ Import works only into an empty ontology item, so start a new one; if it replace
      * **Challenges 1 and 3:** [contoso-legal-know-how.rdf](ontology/contoso-legal-know-how.rdf), containing 15 entity types and 24 relationship types. Use this combined file if the Ontology agent is unavailable and you plan to do Challenge 3 too.
    * Download the import log before closing the summary.
    * The import brings the selected types without bindings. With the combined file, Challenge 3 skips this import step and binds its types in the same ontology. With the Challenge 1-only file, use the Ontology agent and the Challenge 3 prompt to extend the same ontology before binding its new types.
-2. **Bind entity and relationship types together.** Choose the Ontology agent or the manual route.
+2. **Bind entity and relationship types manually.** Use the settings in [bindings.md](ontology/bindings.md).
 
-   **With the Ontology agent (if available):**
-
-   * If an earlier binding attempt removed relationships, restore the previous ontology version using **version history** before retrying.
-   * Open the imported ontology, select **Home > Ontology agent** and keep **Plan** mode. Include entity bindings and relationship settings in the same draft; an entity-only draft can omit relationships.
-   * Attach [bindings.md](ontology/bindings.md) to the conversation and paste this prompt for Challenge 1:
-
-     ```text
-     Configure entity and relationship bindings for this imported ontology using
-     the attached bindings.md.
-
-     Scope: Challenge 1:
-     - 12 entity types marked 1 in the entity table.
-     - 17 relationship types in the Challenge 1 relationship table.
-
-     For entity types, inspect the specified source tables in lh_knowledge or
-     lh_finance, map properties to columns and set the documented key properties.
-
-     For every relationship type:
-     - Set Use mapping table to On or Off as listed in the guide.
-     - Use the documented origin and target entity properties. For a direct
-       binding the origin property is the foreign key, not the entity key.
-     - If On, select the exact Lakehouse mapping table and both Match with
-       columns listed in the guide. If Off, join the listed properties directly.
-     - An empty reference produces no relationship instance.
-       Do not invent a target or remove the source entity.
-
-     Preserve every existing entity type, property and relationship type,
-     including types outside this binding scope. Preserve their identifiers,
-     names and definitions. Do not remove unbound types or create duplicates.
-     Do not modify source tables.
-
-     Report missing or ambiguous mappings rather than inventing them.
-     Show the complete proposed ontology and an entity-binding table with
-     source tables, key properties, property mappings and unresolved issues.
-     Also show a relationship-binding table with mapping-table enabled,
-     both endpoint properties, and the mapping table and both Match with
-     columns where enabled.
-     Explicitly include all existing relationship types in the complete draft.
-     If you cannot configure a requested setting, report it explicitly.
-     Explicitly list any proposed deletions; there should be none.
-     Validate and preview only. Do not apply yet.
-     ```
-
-   * For Challenge 3, change the scope to the **3 entity types marked 3** and the **7 relationships in the Challenge 3 table**; they must already exist in the ontology. If you switch to this import route in Challenge 3, include the Challenge 1 types too.
-   * Review the complete preview before applying:
-     * The Challenge 1-only import must retain **12 entity types and 17 relationship types**.
-     * The combined import must retain **15 entity types and 24 relationship types**, even when only binding Challenge 1.
-     * Verify each scoped relationship's switch and endpoint properties, plus the mapping table and both *Match with* columns where enabled.
-     * Reject any draft that removes types or properties. Ask for a corrected draft; if deletions persist, use the manual route instead. Prompt instructions do not guarantee that the preview agent preserves the model.
-   * After verifying the preview, switch to **Act** mode and send:
-
-     ```text
-     Apply the reviewed entity bindings and relationship settings together.
-     Preserve all existing ontology types and properties. Apply no deletions.
-     Retain every existing relationship type in the applied ontology.
-     Do not modify source Lakehouses or their tables.
-     Report the final entity and relationship counts and any unresolved bindings.
-     ```
-
-   * Confirm the final counts, inspect entity types' **Configure > Properties**, and check that the reviewed relationship settings persisted. If a relationship setting did not apply, correct it manually without reapplying an entity-only draft.
-
-   **Manual route (or corrections after applying the agent's draft):** bind the types marked with your challenge in [bindings.md](ontology/bindings.md):
-
-   * **Entity types:** open **Bind data**, choose the table and map the properties (names match the column names). Set the key property listed in `bindings.md`.
-   * If you switch to this import route in Challenge 3, bind the types marked **1** too.
-   * **Relationship types:**
+   * **Scope:** for Challenge 1, bind the **12 entity types marked 1** and the **17 relationships in the Challenge 1 table**. For Challenge 3, bind the **3 entity types marked 3** and the **7 relationships in the Challenge 3 table**. If you first import in Challenge 3, bind the Challenge 1 types too.
+   * **Entity types first:** select each entity type on the canvas, open **Bind data**, choose the listed Lakehouse table and map the properties to the matching columns. Set the documented key property.
+   * **Relationship types next:** select each relationship on the canvas.
      * Set **Use mapping table** to **On** or **Off** and select both endpoint properties as listed in the relationship table.
      * When **On**, select the documented mapping table and both **Match with** columns; these columns belong to the mapping table.
+     * When **Off**, use the listed endpoint properties directly. The origin property is the foreign key, not necessarily the origin entity's key.
      * An empty reference produces no relationship instance; do not remove the source entity or invent a target.
-     * Save each relationship binding. If you switch to this import route in Challenge 3, bind the Challenge 1 relationships too.
+     * Save each relationship binding.
 3. **Add the Challenge 1 business rules: R1 to R5 and R8 to R11.**
 
    * Use **Home > + Add > Rule** to add each rule manually.
