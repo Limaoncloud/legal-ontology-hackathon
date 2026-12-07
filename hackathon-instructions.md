@@ -1,12 +1,12 @@
 # Ontology hackathon: joining legal know-how and finance data with NOSLegal and Fabric IQ
 
-| | |
-|---|---|
-| **Audience** | A law firm data team (with knowledge team guests) |
-| **Format** | Virtual, one day, 10:00-16:00. Morning: ontology introduction and best practices. Afternoon: hack. Each participant works independently in their own workspace. |
+|                    |                                                                                                                                                                                                                                                            |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Audience** | A law firm data team (with knowledge team guests)                                                                                                                                                                                                          |
+| **Format**   | Virtual, one day, 10:00-16:00. Morning: ontology introduction and best practices. Afternoon: hack. Each participant works independently in their own workspace.                                                                                            |
 | **Scenario** | Contoso Legal LLP, a fictional UK-headquartered law firm, keeps know-how (engagement letters, precedent clauses, practice notes, close-out notes) in SharePoint and time recording and billing in its practice management system. Nobody can join the two. |
-| **Taxonomy** | NOSLegal v4.02 (open source, Apache 2.0): sectors, places (including the England and Wales, Scotland and Northern Ireland jurisdictions), work types, participant types for clients, information types for documents |
-| **Status** | Draft for rehearsal. Ontology, data agent and AI functions features used here are in preview and can change. |
+| **Taxonomy** | NOSLegal v4.02 (open source, Apache 2.0): sectors, places (including the England and Wales, Scotland and Northern Ireland jurisdictions), work types, participant types for clients, information types for documents                                       |
+| **Status**   | Draft for rehearsal. Ontology, data agent and AI functions features used here are in preview and can change.                                                                                                                                               |
 
 All client, matter, people and financial data is fictional. Client names are Microsoft fictitious company names or invented.
 
@@ -28,20 +28,58 @@ The hackathon shows how an ontology, built on an open-source taxonomy, becomes t
 | `data/finance` | 26 clients, 62 matters, 89 matter-sector tags, 35 fee earners, 8,895 time entries, 414 bills, 36 financial periods (FY = 1 May to 30 April), 538 matter x period financial rows, the firm's 12 sectors and 11 matter markets |
 | `data/knowledge` | `documents/` with the 74 know-how PDFs in four libraries, and the CSVs extracted from them: SharePoint manifest, sector crosswalk (34 rows) and market maps |
 | `data/noslegal-taxonomy/v4` | The published NOSLegal v4.02 CSVs (see the README in that folder); the notebooks read them as they are |
-| `ontology` | `contoso-legal-know-how.rdf` (the reference model for `onto_know_how`, the ontology that Challenge 1 builds and the optional Challenge 3 extends: 15 entity types, 24 relationship types), `contoso-legal-full.rdf` (the facilitators' demo model: the same entity types and 33 relationship types), `bindings.md`, `business-rules.md` |
+| `ontology` | `contoso-legal-know-how-challenge-1.rdf` (Challenge 1 reference: 12 entity types, 17 relationship types), `contoso-legal-know-how.rdf` (the combined reference for `onto_know_how` after Challenges 1 and 3: 15 entity types, 24 relationship types), `contoso-legal-full.rdf` (the facilitators' demo model: the same entity types and 33 relationship types), `bindings.md`, `business-rules.md` |
 | `notebooks` | `01_load_lakehouses`, `02_extract_knowhow_ai_functions`, `03_sector_mapping_ai`, `04_evaluate_agents` |
 | `agent` | Agent and data source instructions, example queries |
 | `evaluation` | `question_bank.csv` (12 questions with expected answers), `expected_answers.md`, and `reference_extractions/`: the reviewed answer key for the know-how you extract from the PDFs (38 engagement terms, 36 precedent clause positions, 22 clause uses, 38 lessons). Notebook 02 scores your extraction against it and can load it if you get stuck |
 
 ## Part 0 - Setup (facilitators before the day; participants can rerun)
 
-1. **Capacity and tenant settings.** You need a Fabric capacity and a Fabric administrator to enable the tenant settings for ontology (preview) items and data agents. AI functions, the Ontology agent and data agents also need *Users can use Copilot and other features powered by Azure OpenAI* and, depending on region, cross-geo processing: on a capacity outside the US and the EU Data Boundary, such as a UK one, the Ontology agent stays disabled until *Data sent to Azure OpenAI can be processed outside your capacity's geographic region, compliance boundary, or national cloud instance* is on. No Azure AI resources are required: AI functions use Fabric's built-in AI endpoint and consume capacity. Only the optional [Azure AI Search section](#optional-the-know-how-full-text-with-azure-ai-search) needs an Azure resource.
-2. **One workspace**, assigned to the capacity. Create two Lakehouses with **Lakehouse schemas** enabled: `lh_knowledge` and `lh_finance`.
-3. **Know-how documents.** Either upload `data/knowledge/documents` to `lh_knowledge/Files/knowhow`, or (to show the real pattern) put the four libraries on a SharePoint site and create a **OneDrive or SharePoint shortcut** named `knowhow` under `lh_knowledge/Files`. The shortcut needs read access to the site for the connection identity. The `sharepoint_url` links in `knowhow_documents.csv` open the same PDFs on the facilitators' KnowHow site (`https://microsofteur.sharepoint.com/sites/knowhow-8cae1c`), so they work only for people with access to it.
-4. **Inputs.** Upload NOSLegal CSVs from `data/noslegal-taxonomy/v4` to `lh_knowledge/Files/workshop/input/`: `taxonomy/`, Upload data/finance/*.csv to `lh_knowledge/Files/workshop/input/`: `finance/`, upload `data/knowledge/*.csv` to `lh_knowledge/Files/workshop/input/`: `knowledge/` and upload  `evaluation/question_bank.csv` and the `evaluation/reference_extractions` folder, keeping its name to `lh_knowledge/Files/workshop/input/`: `evaluation/`.
-5. **Run `01_load_lakehouses`** with `lh_knowledge` attached as the default Lakehouse. It parses the NOSLegal files as published (and logs two data-quality fixes it applies to v4.02: a mistyped parent code and an unquoted comma), tags the 74 know-how documents with NOSLegal codes (the sector, work type and jurisdiction names each document states become codes, and each library gets its NOSLegal information type), validates 23 cross-silo references and writes 7 tables to `lh_knowledge` and 10 to `lh_finance`. It does not load the know-how itself: you extract that from the PDFs in Challenge 1.
+1. **Capacity and tenant settings.**
 
-**Checkpoint 0:** both SQL analytics endpoints list their tables; `lh_knowledge.knowhow_documents` has 74 rows.
+   * For this hackathon, we recommend to use a Fabric capacity of **F32 or higher** and a Fabric administrator to enable the tenant settings for ontology (preview) items and data agents.
+   * For AI functions, the Ontology agent and data agents, also enable *Users can use Copilot and other features powered by Azure OpenAI*.
+   * **Cross-geo processing:** on a capacity outside the US and the EU Data Boundary, such as a UK one, the Ontology agent stays disabled until *Data sent to Azure OpenAI can be processed outside your capacity's geographic region, compliance boundary, or national cloud instance* is on.
+   * AI functions use Fabric's built-in AI endpoint and consume capacity. Only the optional [Azure AI Search section](#optional-the-know-how-full-text-with-azure-ai-search) needs an Azure resource.
+2. **Workspace and Lakehouses.**
+
+   * Create one workspace assigned to the capacity.
+   * Create two Lakehouses with **Lakehouse schemas** enabled:
+     * `lh_knowledge`
+     * `lh_finance`
+3. **Know-how documents.** Choose one route:
+
+   * **Upload:** upload the contents of `data/knowledge/documents` to `lh_knowledge/Files/knowhow`, keeping the four library folders.
+   * **SharePoint shortcut:** to show the real pattern, put the four libraries on a SharePoint site and create a **OneDrive or SharePoint shortcut** named `knowhow` under `lh_knowledge/Files`.
+     * The connection identity needs read access to the site.
+   * **Document links:** the `sharepoint_url` links in `knowhow_documents.csv` open the same PDFs on the facilitators' KnowHow site (`https://microsofteur.sharepoint.com/sites/knowhow-8cae1c`). They work only for people with access to it.
+4. **Inputs.** Upload the CSV files:
+
+   All destinations below are under **`lh_knowledge/Files/workshop/input/`**, including the finance inputs.
+
+   | Source in the pack                    | Files to upload                                                                                                                                                                                                      | Destination under `workshop/input/` |
+   | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+   | `data/noslegal-taxonomy/v4/`        | `v4.02_1.0_work_types.csv`, `v4.02_5.0_sectors_core .csv`, `v4.02_6.0_places_core.csv`, `v4.02_6.5_xp_legal_system_subdivisions.csv`                                                                         | `taxonomy/`                         |
+   | `data/finance/`                     | `bills.csv`, `clients.csv`, `fee_earners.csv`, `financial_periods.csv`, `firm_markets.csv`, `firm_sectors.csv`, `matter_financials.csv`, `matter_sectors.csv`, `matters.csv`, `time_entries.csv` | `finance/`                          |
+   | `data/knowledge/`                   | `knowhow_documents.csv`, `market_place_map.csv`, `market_sector_map.csv`, `sector_mappings.csv`                                                                                                              | `knowledge/`                        |
+   | `evaluation/`                       | `question_bank.csv`                                                                                                                                                                                                | `evaluation/`                       |
+   | `evaluation/reference_extractions/` | `clause_uses.csv`, `engagement_terms.csv`, `matter_lessons.csv`, `precedent_clauses.csv`                                                                                                                     | `evaluation/reference_extractions/` |
+
+
+   * Upload the `evaluation/reference_extractions` folder, keeping its name.
+5. **Run `notebooks/01_load_lakehouses`.**
+
+   * Attach `lh_knowledge` as the **default Lakehouse**.
+   * The notebook:
+     * Parses the NOSLegal files as published and logs two data-quality fixes for v4.02: a mistyped parent code and an unquoted comma.
+     * Tags the 74 know-how documents with NOSLegal codes: each document's stated sector, work type and jurisdiction become codes, and each library gets its NOSLegal information type.
+     * Validates 23 cross-silo references.
+     * Writes **7 tables** to `lh_knowledge` and **10 tables** to `lh_finance`.
+   * It does **not** load the know-how itself: you extract that from the PDFs in Challenge 1.
+
+> **Checkpoint 0**
+>
+> Both SQL analytics endpoints list their tables; `lh_knowledge.knowhow_documents` has 74 rows.
 
 ## Part 1 - The route
 
@@ -59,42 +97,145 @@ The hack lasts 2 hours 15 minutes, so go as far as you get: the morning demo sho
 
 *Every client has framework terms; some matters have their own letter. Precedent clauses and matter close-out notes record what the firm agreed and learned. All of it lives in PDFs that only the knowledge team reads. Finance wants to know which capped-fee matters are about to breach their cap, and a partner asks: "We've been instructed on an M&A deal in renewable electricity under Scots law. What did similar deals take, what did we agree, what went wrong?"*
 
-1. Run **`02_extract_knowhow_ai_functions`** from the top with the default settings, so all three parts run. Part A reads the 38 engagement letters directly from PDF with `ai.extract`, normalises money (for example £180k, £10m) and governing law (English law, Scots law), checks that the quoted fee clause appears in the letter and scores each field against the reference extractions. Part B reads the 12 precedents and part C the 18 matter close-out notes with `ai.generate_response` and a JSON schema, and both are scored against the reference extractions too. Results go to `*_ai` tables for review.
-2. Review each part's mismatches: did the model misread a fee cap, invent a clause position or miss a lesson? When you are happy with the rows, set `PROMOTE_TO_ONTOLOGY = True`, run the parameters cell and the last cell. It writes `engagement_terms`, `matter_applicable_terms`, `precedent_clauses`, `clause_uses` and `matter_lessons`, and leaves out any clause use that points at a position the precedent library does not have; `matter_applicable_terms` should have 62 rows, one per matter. Struggling? Set `USE_REFERENCE_EXTRACTIONS = True` and run the notebook to use the reference extractions instead. To swap in only the reference clauses and lessons, also set `EXTRACT_TERMS = False`: your engagement terms stay as they are.
-3. Create the shared ontology `onto_know_how` with the Ontology agent and the Challenge 1 prompt (see [Build the ontology: common steps](#build-the-ontology-common-steps)). Compare it with the Challenge 1 part of `ontology/contoso-legal-know-how.rdf`: the 12 entity types and 17 relationship types marked **1** in `bindings.md`. The other 3 entity types come in the optional Challenge 3. Add rules R1 to R5 and R8 to R11. If the agent is not available, or you cannot fix its draft in the time you have, use the [optional import route](#optional-import-the-reference-rdf-instead).
-4. **Check the bindings** before you move on, starting with the joins between the two Lakehouses: see [Check and fix the bindings](#check-and-fix-the-bindings). The questions come in Challenge 2, where you ask them of two data agents: one with this ontology and one without it.
+1. Open **`notebooks/02_extract_knowhow_ai_functions`**.
 
-Stretch: pick the field with the lowest accuracy in part A, improve its label description or its normalisation, run part A again (set `EXTRACT_CLAUSES_AND_LESSONS = False` to skip parts B and C) and compare the scores.
+   * Attach `lh_knowledge` as the notebook's **default Lakehouse** before running any cells.
+   * Run the notebook from the top with the default settings, so all three parts run.
+   * **Part A** reads the 38 engagement letters directly from PDF with `ai.extract`:
+     * Normalises money (for example £180k, £10m) and governing law (English law, Scots law).
+     * Checks that the quoted fee clause appears in the letter.
+     * Scores each field against the reference extractions.
+   * **Part B** reads the 12 precedents and **part C** the 18 matter close-out notes with `ai.generate_response` and a JSON schema, and both are scored against the reference extractions too.
+   * Results go to `*_ai` tables for review.
+2. **Review each part's mismatches:** did the model misread a fee cap, invent a clause position or miss a lesson?
+
+   * **Tip - improve extraction accuracy (all parts):** compare mismatches with the source PDFs, then clarify the extraction guidance:
+     * **Part A:** tweak the relevant `ExtractLabel` description.
+     * **Parts B and C:** refine `PRECEDENT_PROMPT` or `CLOSEOUT_PROMPT` and, where needed, clarify the corresponding JSON schema descriptions.
+     * Keep the guidance generic rather than adding document-specific answers. Rerun the affected extraction and scoring cells and compare all scored fields and documents in that part to check whether accuracy improves without regressions.
+     * To focus on Part A, set `EXTRACT_CLAUSES_AND_LESSONS = False`; to focus on parts B and C, set `EXTRACT_TERMS = False`. Rerun the parameters cell and keep `USE_REFERENCE_EXTRACTIONS = False` to measure the AI extraction.
+   * When you are happy with the rows, set `PROMOTE_TO_ONTOLOGY = True`, run the parameters cell and the last cell.
+   * It writes:
+     * `engagement_terms`
+     * `matter_applicable_terms`
+     * `precedent_clauses`
+     * `clause_uses`
+     * `matter_lessons`
+   * It leaves out any clause use that points at a position the precedent library does not have.
+   * `matter_applicable_terms` should have **62 rows, one per matter**.
+   * **Struggling?** Set `USE_REFERENCE_EXTRACTIONS = True` and run the notebook to use the reference extractions instead.
+     * To swap in only the reference clauses and lessons, also set `EXTRACT_TERMS = False`: your engagement terms stay as they are.
+3. **Create the shared ontology `onto_know_how`** with the Ontology agent and the Challenge 1 prompt (see [Build the ontology: common steps](#build-the-ontology-common-steps)).
+
+   * Compare it with [contoso-legal-know-how-challenge-1.rdf](ontology/contoso-legal-know-how-challenge-1.rdf):
+     * The **12 entity types** marked **1** and the **17 relationship types** in the Challenge 1 relationship table in `bindings.md`.
+     * The other 3 entity types come in the optional Challenge 3.
+   * Add rules **R1 to R5** and **R8 to R11**.
+   * If the agent is not available, or you cannot fix its draft in the time you have, use the [optional import route](#optional-import-the-reference-rdf-instead).
+4. **Check the bindings** before you move on, starting with the joins between the two Lakehouses:
+
+   * See [Check and fix the bindings](#check-and-fix-the-bindings).
+   * The questions come in Challenge 2, where you ask them of two data agents: one with this ontology and one without it.
+
+Stretch:
+
+* Pick the field with the lowest accuracy in part A, improve its label description or its normalisation, run part A again (set `EXTRACT_CLAUSES_AND_LESSONS = False` to skip parts B and C) and compare the scores.
 
 ## Challenge 2 - Prove it
 
 Measure what the shared ontology from Challenge 1 adds. Build two data agents over the same Lakehouses, one without the ontology and one with it, ask both the same questions and score them. Create both with **Runtime** set to **Preview**, take their instructions from `agent/agent-instructions.md` and publish them.
 
-1. **`agent_lakehouses`, without the ontology.** Create a **data agent** named `agent_lakehouses` and add `lh_finance` and `lh_knowledge` as sources. Select all their tables except the experimental `*_ai` and `*_ai_proposed` tables, so it can query every table the ontology is bound to. Paste Block A.
-2. **`agent_ontology_rules`, with the ontology.** Create a second data agent named `agent_ontology_rules`, add `onto_know_how` as its source and paste Blocks A and B. It does not need `lh_finance` or `lh_knowledge` as separate sources: the ontology brings the Lakehouses it is bound to, listed under **Ontology data sources** on the **Setup** tab of the agent's Explorer. To add the data source instructions or example queries from `agent/`, hover over a Lakehouse there and select **+** to mount it, then fill in **Data source instructions** (the same page has the **Data source description**) and **Example queries**. These settings stay in the data agent; they are not written back to the ontology. Give both agents the same data source settings, or none.
-3. **Ask both agents the same questions.** In each agent, ask Q103 and Q109 from `evaluation/question_bank.csv`, each in a new chat. Compare the answers with the checkpoints below and look at the query each agent ran. Then rephrase Q109 in the partner's own words, for example "onshore wind acquisition in Scotland", and look at how each agent uses the NOSLegal hierarchy: Electricity (renewable) sits under Energy supply, just as Q102 and Q105 roll sub-sectors up to Manufacturing and Hospitality services.
-4. **Score both agents.** Open **`04_evaluate_agents`**. In its parameters cell, check that `AGENTS` lists only your two agents, `agent_lakehouses` and `agent_ontology_rules`, and check `CHALLENGES`: by default it scores the 9 questions of Challenge 1. Run the notebook. It runs the questions through the Fabric data agent evaluation SDK with a critic prompt tuned for amounts, codes and names, and shows accuracy per agent. The expected answers are computed from the reference extractions, so AI-extracted values that differ from them can cost marks.
-5. Look at the failures and the `tests_business_rule` column. Typical patterns: quarters taken from the calendar year rather than the May to April financial year (R1), WIP added up across periods (R3), fee cap exposure without WIP (R4), the client's framework terms used where the matter has its own (R8), similar matters not matched on sector and work type (R9), and industry totals that miss a sub-sector whose name does not repeat the industry word (R11) or a matter that is still open (R2).
-6. Read the scores with the set-up in mind: `agent_lakehouses` can query the same tables but has no ontology and only Block A, while `agent_ontology_rules` has the ontology, the rules you added to it and Block B. The difference between the two is what the ontology and its business rules add.
+1. **`agent_lakehouses`, without the ontology.**
+
+   * Create a **data agent** named `agent_lakehouses` and add `lh_finance` and `lh_knowledge` as sources.
+   * Select all their tables except the experimental `*_ai` and `*_ai_proposed` tables, so it can query every table the ontology is bound to.
+   * Paste Block A.
+
+2. **`agent_ontology_rules`, with the ontology.**
+
+   * Create a second data agent named `agent_ontology_rules`, add `onto_know_how` as its source and paste Blocks A and B.
+   * It does not need `lh_finance` or `lh_knowledge` as separate sources: the ontology brings the Lakehouses it is bound to, listed under **Ontology data sources** on the **Setup** tab of the agent's Explorer.
+   * To add the data source instructions or example queries from `agent/`:
+     * Hover over a Lakehouse there and select **+** to mount it.
+     * Then fill in **Data source instructions** (the same page has the **Data source description**) and **Example queries**.
+     * These settings stay in the data agent; they are not written back to the ontology.
+   * Give both agents the same data source settings, or none.
+
+3. **Ask both agents the same questions.**
+
+   * In each agent, ask Q103 and Q109 from `evaluation/question_bank.csv`, each in a new chat.
+   * Compare the answers with [the expected answers](evaluation/expected_answers.md) and look at the query each agent ran.
+   * Then rephrase Q109 in the partner's own words, for example "onshore wind acquisition in Scotland", and look at how each agent uses the NOSLegal hierarchy:
+     * Electricity (renewable) sits under Energy supply, just as Q102 and Q105 roll sub-sectors up to Manufacturing and Hospitality services.
+
+4. **Score both agents.**
+
+   * Open **`04_evaluate_agents`**.
+   * Before running any cells, attach `lh_knowledge` as the notebook's **default Lakehouse** so it can read `Files/workshop/input/evaluation/question_bank.csv`. You do not need to attach `lh_finance` to the notebook; the agents use their own configured sources.
+   * In its parameters cell, check that `AGENTS` lists only your two agents, `agent_lakehouses` and `agent_ontology_rules`, and check `CHALLENGES`: by default it scores the 9 questions of Challenge 1.
+   * Run the notebook.
+   * It runs the questions through the Fabric data agent evaluation SDK one at a time and shows accuracy per agent for the current run. The notebook grades from the first word of the judge's reply and shows the SDK's score alongside it.
+   * The expected answers are computed from the reference extractions, so AI-extracted values that differ from them can cost marks.
+
+5. Look at the failures and the `tests_business_rule` column. Typical patterns:
+
+   * Quarters taken from the calendar year rather than the May to April financial year (R1).
+   * WIP added up across periods (R3).
+   * Fee cap exposure without WIP (R4).
+   * The client's framework terms used where the matter has its own (R8).
+   * Similar matters not matched on sector and work type (R9).
+   * Industry totals that miss a sub-sector whose name does not repeat the industry word (R11) or a matter that is still open (R2).
+
+6. Read the scores with the set-up in mind:
+
+   * `agent_lakehouses` can query the same tables but has no ontology and only Block A, while `agent_ontology_rules` has the ontology, the rules you added to it and Block B.
+   * The difference between the two is what the ontology and its business rules add.
 
 Tip: if `agent_ontology_rules` says there is no data straight after you add or change the ontology, wait a few minutes and ask again. The data agent picks up ontology changes within 10 minutes, or straight away when you refresh its ontology context (see [Use Ontology as context in Fabric data agent](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-ontology-sources)).
 
 Stretch:
 
-* How close did the Ontology agent get? Import the reference RDF into a new ontology and bind the types marked **1** ([optional import route](#optional-import-the-reference-rdf-instead)), create `agent_ontology_reference` on it with Blocks A and B, add it to `AGENTS` in notebook 04 and compare its score with `agent_ontology_rules`.
+* How close did the Ontology agent get? Import [contoso-legal-know-how-challenge-1.rdf](ontology/contoso-legal-know-how-challenge-1.rdf) into a new ontology and bind the types marked **1** ([optional import route](#optional-import-the-reference-rdf-instead)), create `agent_ontology_reference` on it with Blocks A and B, add it to `AGENTS` in notebook 04 and compare its score with `agent_ontology_rules`.
 * Add the know-how full text with Azure AI Search once you have scored `agent_ontology_rules` (see [Optional: the know-how full text with Azure AI Search](#optional-the-know-how-full-text-with-azure-ai-search)), then ask a narrative question such as "What does our practice note say about effort on onshore wind acquisitions in Scotland?" alongside the numbers.
 
 ## Challenge 3 (optional) - One sector language
 
 *Firm sectors were defined by business development and consolidated over time. Hotels sit in two firm sectors, Transport & Logistics was merged into Infrastructure & Projects, and some matters were opened as General / Unassigned. Matter markets mix places, sectors and client segments.*
 
-This challenge extends the shared ontology `onto_know_how` with the firm's own sectors and matter markets, so finish Challenge 1's ontology step first: fees are reported through the Sector type and matter-sector links that Challenge 1 adds. You ask its questions in `agent_ontology_rules` from Challenge 2 (if you skipped Challenge 2, create that agent as in its step 2), and setup loads the five tables it adds.
+This challenge extends the shared ontology `onto_know_how` with the firm's own sectors and matter markets:
 
-1. Run **`03_sector_mapping_ai`**. It scores every firm sector against every NOSLegal sector with `ai.similarity`, asks the model to judge the top candidates (Exact, Includes, Overlaps, Not related) with `ai.generate_response`, compares the proposals with the knowledge team's approved crosswalk, and classifies the matter markets with `ai.classify`. Proposals are saved as `sector_mappings_ai_proposed` with status Proposed. Short of time? Skip this notebook: the next steps use the knowledge team's approved crosswalk, which setup loads.
+* Finish Challenge 1's ontology step first: fees are reported through the Sector type and matter-sector links that Challenge 1 adds.
+* You ask its questions in `agent_ontology_rules` from Challenge 2 (if you skipped Challenge 2, create that agent as in its step 2), and setup loads the five tables it adds.
+
+1. Run **`03_sector_mapping_ai`**.
+
+   * It:
+     * Scores every firm sector against every NOSLegal sector with `ai.similarity`.
+     * Asks the model to judge the top candidates (Exact, Includes, Overlaps, Not related) with `ai.generate_response`.
+     * Compares the proposals with the knowledge team's approved crosswalk.
+     * Classifies the matter markets with `ai.classify`.
+   * Proposals are saved as `sector_mappings_ai_proposed` with status Proposed.
+   * **Short of time?** Skip this notebook: the next steps use the knowledge team's approved crosswalk, which setup loads.
+
 2. Discuss the differences: which mappings would you approve? Where is the open-source description better than the firm's?
-3. Open `onto_know_how`, select **Home > Ontology agent** and extend the ontology with the Challenge 3 prompt: review the change in Plan mode, apply it in Act mode and compare the result with the whole of `ontology/contoso-legal-know-how.rdf` (the 3 entity types and 7 relationship types marked **3** in `bindings.md` are new). If you imported the RDF in Challenge 1, bind the types marked **3** instead. Add rules R6 and R7; R1, R2, R5 and R11, which these questions also test, are already in the ontology. Then refresh the ontology context in `agent_ontology_rules`.
-4. Ask `agent_ontology_rules` the hero questions **Q301 to Q303** from `evaluation/question_bank.csv`. Compare with `evaluation/expected_answers.md`.
-5. Optional: add `"3 Sector alignment"` to `CHALLENGES` in notebook 04 and run it again to score both agents on all 12 questions. Compare the Challenge 1 scores with your Challenge 2 run: did the firm's sectors and markets change any answers?
+
+3. Open `onto_know_how`, select **Home > Ontology agent** and extend the ontology with the Challenge 3 prompt:
+
+   * Review the change in Plan mode.
+   * Apply it in Act mode.
+   * Compare the result with the whole of `ontology/contoso-legal-know-how.rdf` (the 3 entity types marked **3** and the 7 relationships in the Challenge 3 table in `bindings.md` are new).
+   * If you imported the combined `contoso-legal-know-how.rdf` in Challenge 1, the Challenge 3 types already exist: bind them manually instead of generating them. If you imported `contoso-legal-know-how-challenge-1.rdf`, use the Challenge 3 prompt to add the new types in the same ontology, then follow the [manual binding steps](#optional-import-the-reference-rdf-instead).
+   * Add rules R6 and R7; R1, R2, R5 and R11, which these questions also test, are already in the ontology.
+   * Then refresh the ontology context in `agent_ontology_rules`.
+
+4. Ask `agent_ontology_rules` the hero questions **Q301 to Q303** from `evaluation/question_bank.csv`.
+
+   * Compare with `evaluation/expected_answers.md`.
+
+5. Optional:
+
+   * Add `"3 Sector alignment"` to `CHALLENGES` in notebook 04 and run it again to score both agents on all 12 questions.
+   * Compare the Challenge 1 scores with your Challenge 2 run: did the firm's sectors and markets change any answers?
 
 
 ## Optional: the know-how full text with Azure AI Search
@@ -243,22 +384,70 @@ for hit in hits["value"]:
 
 ## Build the ontology: common steps
 
-Challenges 1 and 3 share one ontology, `onto_know_how`: in Challenge 1 the **Ontology agent** creates it from your know-how, finance and NOSLegal tables, and in the optional Challenge 3 it extends the same ontology with the firm's own sectors, matter markets and sector crosswalk. `ontology/contoso-legal-know-how.rdf` is the reference model: compare the agent's draft with it, or import it if you need the exact reference model (the [optional import route](#optional-import-the-reference-rdf-instead) after these steps). The *Bind in challenge* column of `ontology/bindings.md` says which challenge covers each entity type and relationship type.
+Challenges 1 and 3 share one ontology, `onto_know_how`:
 
-The Ontology agent is the Copilot inside the ontology item: it builds the ontology from your tables and can query the data behind it. The **data agent** is a separate item that answers the business questions: Challenge 2 creates one with this ontology and one without it, and scores both.
+* **Challenge 1:** the **Ontology agent** creates it from your know-how, finance and NOSLegal tables.
+* **Challenge 3 (optional):** it extends the same ontology with the firm's own sectors, matter markets and sector crosswalk.
+* **Reference models:**
+  * **Challenge 1:** [contoso-legal-know-how-challenge-1.rdf](ontology/contoso-legal-know-how-challenge-1.rdf).
+  * **Challenges 1 and 3 combined:** [contoso-legal-know-how.rdf](ontology/contoso-legal-know-how.rdf).
+  * Compare the agent's draft with the reference for your scope, or import it if you need the exact reference model (the [optional import route](#optional-import-the-reference-rdf-instead) after these steps).
+* **Challenge scope:** the *Bind in challenge* column of `ontology/bindings.md` says which challenge covers each entity type and relationship type.
+
+The two agents have different roles:
+
+| Agent                         | Role                                                                                                            |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **Ontology agent**      | The Copilot inside the ontology item: it builds the ontology from your tables and can query the data behind it. |
+| **Data agent** | A separate item that answers the business questions: Challenge 2 creates one with this ontology and one without it, and scores both. |
 
 ### Generate the ontology with the Ontology agent
 
 1. **Prepare the data.** The agent works from tables, so they must exist first.
-   * **Know-how and finance (Challenge 1):** finish setup, then run all three parts of [notebook 02](notebooks/02_extract_knowhow_ai_functions.ipynb) and promote the reviewed rows, or use `USE_REFERENCE_EXTRACTIONS = True`. The canonical know-how tables must exist; PDFs or `*_ai` tables alone are not sufficient.
-   * **Sector alignment (Challenge 3):** the ontology must already have Challenge 1's Sector type and matter-sector links, and setup loads the five tables this challenge adds. Notebook 03 comes first, but the ontology binds the approved `sector_mappings` crosswalk, not the notebook's `sector_mappings_ai_proposed`, so you can skip the notebook when you are short of time.
+
+   * **Know-how and finance (Challenge 1):**
+     * Finish setup, then run all three parts of [notebook 02](notebooks/02_extract_knowhow_ai_functions.ipynb) and promote the reviewed rows, or use `USE_REFERENCE_EXTRACTIONS = True`.
+     * The canonical know-how tables must exist; PDFs or `*_ai` tables alone are not sufficient.
+   * **Sector alignment (Challenge 3):**
+     * The ontology must already have Challenge 1's Sector type and matter-sector links, and setup loads the five tables this challenge adds.
+     * Notebook 03 comes first, but the ontology binds the approved `sector_mappings` crosswalk, not the notebook's `sector_mappings_ai_proposed`, so you can skip the notebook when you are short of time.
    * You need Contributor or higher permissions in the workspace and read access to both Lakehouses.
-2. **Start the agent in Plan mode.** In Challenge 1, select **+ New item > Ontology**, name it `onto_know_how` and select **Start with Ontology agent**, not **Import ontology**. In Challenge 3, open `onto_know_how` and select **Home > Ontology agent**. Keep the agent in **Plan** mode and paste your challenge's prompt from [Prompts for step 2](#prompts-for-step-2). Do not attach the RDF, binding guide or business rules yet: the first draft shows what the agent infers from the tables alone.
-3. **Check the draft.** Review the agent's discovery, validation warnings and canvas preview; correct the scope if it inspected unrelated sources. In Challenge 3 the preview highlights what the change adds. The preview is read-only: ask the agent to explain or revise anything you are unsure of, and it posts a new preview.
-4. **Apply and keep the first version.** Switch to **Act** mode and send: *Apply and publish the reviewed draft to this ontology item only. Do not modify the source Lakehouses or their tables.* After publication succeeds, select **Home > Export > RDF/XML (.rdf)** and save the generated definition under a new filename. Keep this first-pass export before providing the reference or requesting fixes. Do not overwrite the supplied RDF.
-5. **Compare with the reference and fix what matters.** Switch back to **Plan** mode, attach the reference and ask for a comparison, as described in [Compare with the reference](#compare-with-the-reference). Fix the differences your hero questions depend on: describe the change, review the preview, then apply it in **Act** mode. To check or fix a binding yourself, see [Check and fix the bindings](#check-and-fix-the-bindings).
-6. Add the business rules your challenge needs from `business-rules.md` (**+ Add > Rule**) and link the concepts. The *Link to* column uses the reference names: link the matching concepts in your ontology.
-7. **Check the bindings**, starting with the joins between the two Lakehouses: see [Check and fix the bindings](#check-and-fix-the-bindings). Leave the business questions to the data agents: Challenge 2 asks the Challenge 1 questions, and Challenge 3 asks its own once you have refreshed `agent_ontology_rules`.
+2. **Start the agent in Plan mode.**
+
+   * **Challenge 1:** select **+ New item > Ontology**, name it `onto_know_how` and select **Start with Ontology agent**, not **Import ontology**.
+   * **Challenge 3:** open `onto_know_how` and select **Home > Ontology agent**.
+   * Keep the agent in **Plan** mode and paste your challenge's prompt from [Prompts for step 2](#prompts-for-step-2).
+   * Do not attach the RDF, binding guide or business rules yet: the first draft shows what the agent infers from the tables alone.
+3. **Check the draft.**
+
+   * Review the agent's discovery, validation warnings and canvas preview; correct the scope if it inspected unrelated sources.
+   * In Challenge 3 the preview highlights what the change adds.
+   * The preview is read-only: ask the agent to explain or revise anything you are unsure of, and it posts a new preview.
+4. **Apply and keep the first version.**
+
+   * Switch to **Act** mode and send:
+
+     > Apply the reviewed draft to this ontology item only. Do not modify the source Lakehouses or their tables.
+     >
+   * After the changes are applied, select **Home > Export > RDF/XML (.rdf)** and save the generated definition under a new filename.
+   * Keep this first-pass export before providing the reference or requesting fixes.
+   * Do not overwrite the supplied RDF.
+5. **Compare with the reference and fix what matters.**
+
+   * Switch back to **Plan** mode, attach the reference and ask for a comparison, as described in [Compare with the reference](#compare-with-the-reference).
+   * Fix the differences your hero questions depend on:
+     * Describe the change.
+     * Review the preview.
+     * Then apply it in **Act** mode.
+   * To check or fix a binding yourself, see [Check and fix the bindings](#check-and-fix-the-bindings).
+6. **Add the business rules.**
+
+   * Add the business rules your challenge needs from `business-rules.md` (**+ Add > Rule**) and link the concepts.
+   * The *Link to* column uses the reference names: link the matching concepts in your ontology.
+7. **Check the bindings**, starting with the joins between the two Lakehouses:
+
+   * See [Check and fix the bindings](#check-and-fix-the-bindings).
+   * Leave the business questions to the data agents: Challenge 2 asks the Challenge 1 questions, and Challenge 3 asks its own once you have refreshed `agent_ontology_rules`.
 
 #### Prompts for step 2
 
@@ -321,16 +510,27 @@ Do not apply changes or modify source tables.
 
 Use the reference for your scope:
 
-| Scope | Reference RDF | Entity types | Relationship types | Data properties |
-|---|---|---|---|---|
-| Challenge 1 | [contoso-legal-know-how.rdf](ontology/contoso-legal-know-how.rdf), the types marked **1** in `bindings.md` | 12 | 17 | 123 |
-| Challenges 1 and 3 | [contoso-legal-know-how.rdf](ontology/contoso-legal-know-how.rdf), all of it | 15 | 24 | 144 |
+| Scope              | Reference RDF                                                                                                     | Entity types | Relationship types | Data properties |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- | ------------ | ------------------ | --------------- |
+| Challenge 1        | [contoso-legal-know-how-challenge-1.rdf](ontology/contoso-legal-know-how-challenge-1.rdf) | 12           | 17                 | 123             |
+| Challenges 1 and 3 | [contoso-legal-know-how.rdf](ontology/contoso-legal-know-how.rdf) | 15           | 24                 | 144             |
 
-The reference also covers the optional Challenge 3, so in Challenge 1 expect the three entity types marked **3** in `bindings.md` to be missing. Do not compare a challenge-scoped draft against [contoso-legal-full.rdf](ontology/contoso-legal-full.rdf): the full model deliberately includes additional concepts and relationships.
+* The Challenge 1-only reference contains exactly the entity and relationship types listed for Challenge 1 in `bindings.md`; you do not need to exclude any types from that RDF. Use the combined reference after extending the ontology in Challenge 3.
+* Do not compare a challenge-scoped draft against [contoso-legal-full.rdf](ontology/contoso-legal-full.rdf): the full model deliberately includes additional concepts and relationships.
 
-**Use a plain-text copy of the reference RDF for chat attachments.** The chat uploader can reject `.rdf` even though **Import ontology** supports it. Make a separate copy with a `.txt` extension, keeping the RDF/XML content unchanged. Do not rename or overwrite the repository original; continue using the original `.rdf` for ontology import.
+**Use a plain-text copy of the reference RDF for chat attachments.**
 
-Attach the `.txt` copy, [bindings.md](ontology/bindings.md) and [business-rules.md](ontology/business-rules.md) to the same ontology agent conversation. In Challenge 1, start the prompt with your scope, for example *Scope: only the types marked 1 in the binding guide.* Ask:
+* The chat uploader can reject `.rdf` even though **Import ontology** supports it.
+* Make a separate copy of the reference for your scope with a `.txt` extension, keeping the RDF/XML content unchanged (for example `contoso-legal-know-how-challenge-1.txt` for Challenge 1).
+* Do not rename or overwrite the repository original; continue using the original `.rdf` for ontology import.
+
+Attach these files to the same ontology agent conversation:
+
+* The `.txt` copy.
+* [bindings.md](ontology/bindings.md).
+* [business-rules.md](ontology/business-rules.md).
+
+In Challenge 1, start the prompt with your scope, for example *Scope: the attached Challenge 1-only RDF and the types marked 1 in the binding guide.* Ask:
 
 ```text
 Compare this generated ontology with the reference RDF/XML in the attached .txt file.
@@ -347,34 +547,86 @@ Produce a comparison table with evidence. Flag anything you cannot verify.
 Do not repair or apply changes yet.
 ```
 
-Compare concepts rather than raw XML lines: generated identifiers, namespaces and ordering can differ. The counts above are useful checks, not proof of equivalence; review the agent's comparison against the files and canvas. RDF structure alone does not establish correct live bindings or business-rule coverage.
+**Review the comparison:**
 
-Check especially the matter x period grain of `MatterFinancials`, the applicable-terms relationship (R8), primary-sector reporting without double counting (R5), and, for Challenge 3, the distinction between firm sectors, NOSLegal sectors and markets (R6 and R7).
+* Compare concepts rather than raw XML lines: generated identifiers, namespaces and ordering can differ.
+* The counts above are useful checks, not proof of equivalence; review the agent's comparison against the files and canvas.
+* RDF structure alone does not establish correct live bindings or business-rule coverage.
+* Check especially:
+  * The matter x period grain of `MatterFinancials`.
+  * The applicable-terms relationship (R8).
+  * Primary-sector reporting without double counting (R5).
+  * For Challenge 3, the distinction between firm sectors, NOSLegal sectors and markets (R6 and R7).
 
-Naming-only differences can stay, but the rules and Block B of `agent/agent-instructions.md` use the reference names, such as `FinancialPeriod` and `MatterHasApplicableTerms`: ask the agent to rename yours, or use your names when you paste the rules. Keep any repaired version separate from the first-pass export so you can explain what the agent inferred and what needed human input.
+**Handle differences:**
+
+* Naming-only differences can stay, but the rules and Block B of `agent/agent-instructions.md` use the reference names, such as `FinancialPeriod` and `MatterHasApplicableTerms`: ask the agent to rename yours, or use your names when you paste the rules.
+* Keep any repaired version separate from the first-pass export so you can explain what the agent inferred and what needed human input.
 
 #### Check and fix the bindings
 
-A binding connects an entity type or relationship type to the Lakehouse table behind it. The data agent queries those tables, so a missing or wrong binding shows up as a wrong or empty answer. The Ontology agent creates the bindings when you apply its draft (step 4), and the comparison prompt checks them against `ontology/bindings.md`. To see or fix a binding yourself:
+A binding connects an entity type or relationship type to the Lakehouse table behind it.
 
-* **Entity types.** Select the entity type on the canvas to open its **Configure** page. The **Properties** pane shows each property and the data source it is bound to: check the table and key property against `bindings.md`. Select **Bind data** to change the source table or columns, rename properties or add a second table.
-* **Relationship types.** Select the relationship type on the canvas, or **Manage relationships** on an entity type's **Configure** page. Every relationship type here has **Use mapping table** on, with the mapping table and the two *Match with* columns listed in `bindings.md`.
-* **Check the joins between the two Lakehouses first.** They link finance to know-how and NOSLegal, and the hero questions depend on them: `MatterInSector`, `MatterHasWorkType` and `MatterGovernedBy` (matters to NOSLegal sectors, work types and jurisdictions), `MatterHasApplicableTerms` and `TermsForMatter` (matters to terms), and `ClauseUseOnMatter` and `LessonForMatter` (matters to clause positions and lessons). Your draft's names can differ from these reference names.
-* **After a fix,** refresh the ontology context in `agent_ontology_rules` if you have created it (Challenge 2). You can also describe the fix to the Ontology agent instead, as in step 5. If you change the rows in a bound table, for example by switching to the reference extractions, refresh the ontology item too: it shows new rows only after a manual refresh (see Microsoft's [data binding guide](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-bind-data)).
+* The data agent queries those tables, so a missing or wrong binding shows up as a wrong or empty answer.
+* The Ontology agent creates the bindings when you apply its draft (step 4), and the comparison prompt checks them against `ontology/bindings.md`.
+
+To see or fix a binding yourself:
+
+* **Entity types.**
+  * Select the entity type on the canvas to open its **Configure** page.
+  * The **Properties** pane shows each property and the data source it is bound to: check the table and key property against `bindings.md`.
+  * Select **Bind data** to change the source table or columns, rename properties or add a second table.
+* **Relationship types.**
+  * Select the relationship type on the canvas, or **Manage relationships** on an entity type's **Configure** page.
+  * Set **Use mapping table** to **On** or **Off** as listed in `bindings.md`. For direct bindings, check the origin and target properties. For mapping-table bindings, also check the selected table and both *Match with* columns.
+* **Check the joins between the two Lakehouses first.** They link finance to know-how and NOSLegal, and the hero questions depend on them:
+  * `MatterInSector`, `MatterHasWorkType` and `MatterGovernedBy`: matters to NOSLegal sectors, work types and jurisdictions.
+  * `MatterHasApplicableTerms` and `TermsForMatter`: matters to terms.
+  * `ClauseUseOnMatter` and `LessonForMatter`: matters to clause positions and lessons.
+  * Your draft's names can differ from these reference names.
+* **After a fix:**
+  * Refresh the ontology context in `agent_ontology_rules` if you have created it (Challenge 2).
+  * You can also describe the fix to the Ontology agent instead, as in step 5.
+  * If you change the rows in a bound table, for example by switching to the reference extractions, refresh the ontology item too: it shows new rows only after a manual refresh (see Microsoft's [data binding guide](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-bind-data)).
 
 ### Optional: import the reference RDF instead
 
-Use this route when you need the exact reference model: for example, the Ontology agent is not available on your capacity, you cannot fix its draft in the time you have, or you want to score a reference-based ontology against your generated one in Challenge 2. Import works only into an empty ontology item, so start a new one; if it replaces your generated ontology, use it for the rest of the challenges.
+Use this route when you need the exact reference model, for example:
 
-1. **Import (once).** In your workspace select **+ New item > Ontology**, name it (for example `onto_know_how_rdf`) and select **Import ontology**. Browse to `ontology/contoso-legal-know-how.rdf` and **Start import**. Download the import log before closing the summary. The import brings the entity types of Challenges 1 and 3 without bindings; Challenge 3 skips this step and carries on in the same ontology.
-2. For each entity type marked with your challenge in `bindings.md`, open **Bind data**, choose the table and map the properties (names match the column names). Set the key property listed in `bindings.md`. If you switch to this route in Challenge 3, bind the types marked **1** too.
-3. For each relationship type marked with your challenge, turn **Use mapping table** on and use the mapping table and *Match with* columns from `bindings.md`.
-4. Carry on from step 6 above: add the business rules and check the bindings.
+* The Ontology agent is not available on your capacity.
+* You cannot fix its draft in the time you have.
+* You want to score a reference-based ontology against your generated one in Challenge 2.
+
+Import works only into an empty ontology item, so start a new one; if it replaces your generated ontology, use it for the rest of the challenges.
+
+1. **Import (once).**
+
+   * In your workspace select **+ New item > Ontology**, name it (for example `onto_know_how_rdf`) and select **Import ontology**.
+   * Choose the RDF for your scope and **Start import**:
+     * **Challenge 1 only:** [contoso-legal-know-how-challenge-1.rdf](ontology/contoso-legal-know-how-challenge-1.rdf), containing 12 entity types and 17 relationship types.
+     * **Challenges 1 and 3:** [contoso-legal-know-how.rdf](ontology/contoso-legal-know-how.rdf), containing 15 entity types and 24 relationship types. Use this combined file if the Ontology agent is unavailable and you plan to do Challenge 3 too.
+   * Download the import log before closing the summary.
+   * The import brings the selected types without bindings. With the combined file, Challenge 3 skips this import step and binds its types in the same ontology. With the Challenge 1-only file, use the Ontology agent and the Challenge 3 prompt to extend the same ontology before binding its new types.
+2. **Bind entity and relationship types manually.** Use the settings in [bindings.md](ontology/bindings.md).
+
+   * **Scope:** for Challenge 1, bind the **12 entity types marked 1** and the **17 relationships in the Challenge 1 table**. For Challenge 3, bind the **3 entity types marked 3** and the **7 relationships in the Challenge 3 table**. If you first import in Challenge 3, bind the Challenge 1 types too.
+   * **Entity types first:** select each entity type on the canvas, open **Bind data**, choose the listed Lakehouse table and map the properties to the matching columns. Set the documented key property.
+   * **Relationship types next:** select each relationship on the canvas.
+     * Set **Use mapping table** to **On** or **Off** and select both endpoint properties as listed in the relationship table.
+     * When **On**, select the documented mapping table and both **Match with** columns; these columns belong to the mapping table.
+     * When **Off**, use the listed endpoint properties directly. The origin property is the foreign key, not necessarily the origin entity's key.
+     * An empty reference produces no relationship instance; do not remove the source entity or invent a target.
+     * Save each relationship binding.
+3. **Add the Challenge 1 business rules: R1 to R5 and R8 to R11.**
+
+   * Use **Home > + Add > Rule** to add each rule manually.
+   * Copy each rule's definition and link the listed concepts as described in [business-rules.md](ontology/business-rules.md).
+   * For optional Challenge 3, add R6 and R7 later; keep the Challenge 1 rules.
+4. **Check the bindings** as described in [Check and fix the bindings](#check-and-fix-the-bindings) before continuing to the data agents in Challenge 2.
 
 When you compare a generated and a reference-based ontology, use the same table contents, rule set and agent instructions for both.
 
 See Microsoft's [Ontology agent guide](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-ontology-agent) and [RDF import/export guide](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-import-export) for the current preview UI.
-
 
 ## Show and tell (5 minutes each)
 
