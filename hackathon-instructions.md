@@ -416,7 +416,7 @@ The two agents have different roles:
 
    * **Challenge 1:** select **+ New item > Ontology**, name it `onto_know_how` and select **Start with Ontology agent**, not **Import ontology**.
    * **Challenge 3:** open `onto_know_how` and select **Home > Ontology agent**.
-   * Keep the agent in **Plan** mode and paste your challenge's prompt from [Prompts for step 2](#prompts-for-step-2).
+   * Keep the agent in **Plan** mode and paste your challenge's prompt from [Prompts for step 2](#prompts-for-step-2). Short of time? Use a [guided prompt](#guided-prompts-for-step-2) instead: it spells out the reference design, so the draft needs fewer fixes.
    * Do not attach the RDF, binding guide or business rules yet: the first draft shows what the agent infers from the tables alone.
 3. **Check the draft.**
 
@@ -506,6 +506,222 @@ Stay in Plan mode. Validate the change and show the canvas preview.
 Do not apply changes or modify source tables.
 ```
 
+#### Guided prompts for step 2
+
+The first-pass prompts above leave the design to the agent, so you can see what it infers from the tables. The guided prompts give it the reference design instead: one entity type per table with its key, and each relationship type with its join, built around the client and the NOSLegal sectors, places and work types. Use them when:
+
+* You are short of time, or the first-pass draft misses types your questions need.
+* You want a draft that already uses the names in `business-rules.md` and Block B of `agent/agent-instructions.md`, so there is nothing to rename.
+
+A guided draft shows how well the agent follows a design, not what it infers on its own: say which prompt you used in the show and tell.
+
+| Prompt | Use it when | Expect |
+|---|---|---|
+| Challenge 1, one message | You want the whole Challenge 1 model in one draft | 12 entity types, 17 relationship types and 123 data properties, as in the reference |
+| Challenge 1, step by step | The one-message prompt stops early, times out or leaves out tables | The same model, built and previewed in five smaller steps |
+| Challenge 3 | You extend the ontology in the optional Challenge 3 | 3 more entity types and 7 more relationship types |
+
+Send them in **Plan** mode, then carry on from step 3: check the draft, apply it in **Act** mode and export the first version. Compare it with the reference as usual; it should need few fixes.
+
+**Challenge 1, one message**, in the new `onto_know_how`:
+
+```text
+Build the Contoso Legal know-how ontology from the Lakehouses lh_finance
+and lh_knowledge. A data agent will use it to join finance (clients,
+matters, fees, hours, WIP, financial periods) to know-how (engagement
+terms, precedent clauses, clause uses, lessons, documents) through the
+NOSLegal taxonomy: sectors, places (jurisdictions) and work types.
+
+Use only these dbo tables. Exclude *_ai and *_ai_proposed tables and
+all other sources.
+lh_finance: clients, matters, matter_sectors, financial_periods,
+matter_financials.
+lh_knowledge: noslegal_sectors, noslegal_places, noslegal_work_types,
+knowhow_documents, engagement_terms, matter_applicable_terms,
+precedent_clauses, clause_uses, matter_lessons.
+
+Entity types, one per table (table, key):
+Client (clients, client_id); Matter (matters, matter_id);
+FinancialPeriod (financial_periods, period_id);
+MatterFinancials (matter_financials, matter_period_id), one row per
+matter per financial period;
+Sector (noslegal_sectors, sector_code); Place (noslegal_places,
+place_code); WorkType (noslegal_work_types, work_type_code);
+KnowHowDocument (knowhow_documents, document_id);
+EngagementTerms (engagement_terms, terms_id);
+PrecedentClause (precedent_clauses, clause_id);
+ClauseUse (clause_uses, clause_use_id);
+MatterLesson (matter_lessons, lesson_id).
+Keep each column as a property with the same name and data type, except
+the file lineage columns (source_file, source_sha256, sha256, dq_note)
+and pages, fiscal_year_start, relationship_partner_id, matter_partner_id,
+registered_address, un_sub_region and iso_alpha3.
+matter_sectors and matter_applicable_terms are link tables for
+relationship types, not entity types.
+
+Relationship types (origin -> target: join):
+SectorHasParent (Sector -> Sector: parent_sector_code = sector_code);
+WorkTypeHasParent (WorkType -> WorkType: parent_work_type_code =
+work_type_code);
+MatterForClient (Matter -> Client: client_id);
+MatterHasWorkType (Matter -> WorkType: work_type_code);
+MatterGovernedBy (Matter -> Place: governing_law_code = place_code);
+MatterInSector (Matter -> Sector: link table lh_finance.matter_sectors,
+matter_id and sector_code);
+FinancialsForMatter (MatterFinancials -> Matter: matter_id);
+FinancialsInPeriod (MatterFinancials -> FinancialPeriod: period_id);
+DocumentForClient (KnowHowDocument -> Client: client_id);
+TermsFromDocument (EngagementTerms -> KnowHowDocument: document_id);
+TermsForClient (EngagementTerms -> Client: client_id);
+TermsForMatter (EngagementTerms -> Matter: matter_id);
+TermsGovernedBy (EngagementTerms -> Place: governing_law_code =
+place_code);
+MatterHasApplicableTerms (Matter -> EngagementTerms: link table
+lh_knowledge.matter_applicable_terms, matter_id and terms_id);
+ClauseUseOnMatter (ClauseUse -> Matter: matter_id);
+ClauseUseOfPrecedent (ClauseUse -> PrecedentClause: clause_id);
+LessonForMatter (MatterLesson -> Matter: matter_id).
+
+An empty foreign key, such as matter_id on a client's framework terms,
+means no relationship instance: keep the row. Check every join against
+sample rows and report keys that do not match rather than inventing
+links.
+
+Stay in Plan mode. Validate the draft and show the full canvas preview.
+Do not apply changes or modify source tables.
+```
+
+**Challenge 1, step by step**, in the new `onto_know_how`. Send each message in **Plan** mode and wait for the agent's answer or preview before the next one.
+
+Step 1, discover the tables:
+
+```text
+I want to build the Contoso Legal know-how ontology from the Lakehouses
+lh_finance and lh_knowledge in five steps. First, discover only these
+dbo tables, and exclude *_ai and *_ai_proposed tables and all other
+sources.
+lh_finance: clients, matters, matter_sectors, financial_periods,
+matter_financials.
+lh_knowledge: noslegal_sectors, noslegal_places, noslegal_work_types,
+knowhow_documents, engagement_terms, matter_applicable_terms,
+precedent_clauses, clause_uses, matter_lessons.
+For each table, report its row count, the column that identifies a row
+and the columns that hold ids or codes of rows in other tables. Flag
+any table that is missing or empty. Do not draft the ontology yet.
+```
+
+If `engagement_terms`, `matter_applicable_terms`, `precedent_clauses`, `clause_uses` or `matter_lessons` is missing or empty, go back to Challenge 1 step 2 and promote the rows first.
+
+Step 2, finance:
+
+```text
+Draft the finance part. Entity types (table, key): Client (clients,
+client_id), Matter (matters, matter_id), FinancialPeriod
+(financial_periods, period_id) and MatterFinancials (matter_financials,
+matter_period_id), one row per matter per financial period. Keep each
+column as a property with the same name and data type, except
+relationship_partner_id, registered_address, matter_partner_id and
+fiscal_year_start.
+Relationship types (origin -> target: join):
+MatterForClient (Matter -> Client: client_id);
+FinancialsForMatter (MatterFinancials -> Matter: matter_id);
+FinancialsInPeriod (MatterFinancials -> FinancialPeriod: period_id).
+Validate the draft and show the canvas preview.
+```
+
+Step 3, the NOSLegal taxonomy:
+
+```text
+Add the NOSLegal taxonomy and keep the finance part unchanged.
+Entity types (table, key): Sector (noslegal_sectors, sector_code), Place
+(noslegal_places, place_code) and WorkType (noslegal_work_types,
+work_type_code). Keep each column as a property with the same name and
+data type, except source_file, source_sha256, dq_note, un_sub_region and
+iso_alpha3.
+Relationship types (origin -> target: join):
+SectorHasParent (Sector -> Sector: parent_sector_code = sector_code);
+WorkTypeHasParent (WorkType -> WorkType: parent_work_type_code =
+work_type_code);
+MatterHasWorkType (Matter -> WorkType: work_type_code);
+MatterGovernedBy (Matter -> Place: governing_law_code = place_code);
+MatterInSector (Matter -> Sector: link table lh_finance.matter_sectors,
+matter_id and sector_code). A matter can have several sectors; one of
+them is primary.
+Validate the draft and show the canvas preview.
+```
+
+Step 4, the know-how:
+
+```text
+Add the know-how and keep the earlier parts unchanged.
+Entity types (table, key): KnowHowDocument (knowhow_documents,
+document_id), EngagementTerms (engagement_terms, terms_id),
+PrecedentClause (precedent_clauses, clause_id), ClauseUse (clause_uses,
+clause_use_id) and MatterLesson (matter_lessons, lesson_id). Keep each
+column as a property with the same name and data type, except sha256
+and pages.
+Relationship types (origin -> target: join):
+DocumentForClient (KnowHowDocument -> Client: client_id);
+TermsFromDocument (EngagementTerms -> KnowHowDocument: document_id);
+TermsForClient (EngagementTerms -> Client: client_id);
+TermsForMatter (EngagementTerms -> Matter: matter_id);
+TermsGovernedBy (EngagementTerms -> Place: governing_law_code =
+place_code);
+MatterHasApplicableTerms (Matter -> EngagementTerms: link table
+lh_knowledge.matter_applicable_terms, matter_id and terms_id);
+ClauseUseOnMatter (ClauseUse -> Matter: matter_id);
+ClauseUseOfPrecedent (ClauseUse -> PrecedentClause: clause_id);
+LessonForMatter (MatterLesson -> Matter: matter_id).
+A client's framework terms have no matter_id: that means no
+TermsForMatter link, not a missing row.
+Validate the draft and show the canvas preview.
+```
+
+Step 5, validate the whole draft:
+
+```text
+Validate the whole draft. List each entity type with its table, key and
+number of properties, and each relationship type with its origin,
+target and join. Expect 12 entity types, 17 relationship types and 123
+properties. Check every join against sample rows and flag keys that do
+not match. Then show the full canvas preview. Stay in Plan mode and do
+not apply changes or modify source tables.
+```
+
+**Challenge 3**, in the existing `onto_know_how`, after Challenge 1:
+
+```text
+Extend this ontology with the firm's own sectors and matter markets.
+Keep the existing entity types, identifiers and bindings. Use only
+these additional dbo tables, and exclude *_ai and *_ai_proposed tables
+and all other sources.
+lh_finance: firm_sectors, firm_markets.
+lh_knowledge: sector_mappings, market_place_map, market_sector_map.
+
+Entity types (table, key): FirmSector (firm_sectors, firm_sector_code),
+FirmMarket (firm_markets, market_code) and SectorMapping
+(sector_mappings, mapping_id). Keep each column as a property with the
+same name and data type. market_place_map and market_sector_map are
+link tables for relationship types, not entity types.
+
+Relationship types (origin -> target: join):
+MappingFromFirmSector (SectorMapping -> FirmSector: firm_sector_code);
+MappingToSector (SectorMapping -> Sector: noslegal_sector_code =
+sector_code);
+MarketIsPlace (FirmMarket -> Place: link table
+lh_knowledge.market_place_map, market_code and place_code);
+MarketIsSector (FirmMarket -> Sector: link table
+lh_knowledge.market_sector_map, market_code and sector_code);
+ClientPrimarySector (Client -> Sector: primary_sector_code =
+sector_code);
+MatterRecordedUnderFirmSector (Matter -> FirmSector: firm_sector_code);
+MatterInMarket (Matter -> FirmMarket: market_code).
+A matter without a market_code has no MatterInMarket link: keep it.
+
+Stay in Plan mode. Validate the change and show the canvas preview.
+Do not apply changes or modify source tables.
+```
+
 #### Compare with the reference
 
 Use the reference for your scope:
@@ -563,6 +779,30 @@ Do not repair or apply changes yet.
 * Naming-only differences can stay, but the rules and Block B of `agent/agent-instructions.md` use the reference names, such as `FinancialPeriod` and `MatterHasApplicableTerms`: ask the agent to rename yours, or use your names when you paste the rules.
 * Keep any repaired version separate from the first-pass export so you can explain what the agent inferred and what needed human input.
 
+**Fix prompts.** Say exactly which entity type, relationship type or binding is wrong, why, and what it should be. Send each fix in **Plan** mode, review the new preview, then apply it in **Act** mode. For example:
+
+```text
+MatterFinancials is keyed on matter_id, so its 538 rows collapse into
+62 instances. Make matter_period_id its key, one row per matter per
+financial period, keep matter_id and period_id as properties and keep
+FinancialsForMatter joined on matter_id. Show the change in the preview.
+```
+
+```text
+Matters covered only by their client's framework terms have no terms in
+the draft. Add MatterHasApplicableTerms from Matter to EngagementTerms
+through the link table lh_knowledge.matter_applicable_terms, on
+matter_id and terms_id. Keep TermsForMatter for matter-specific terms.
+Show the change in the preview.
+```
+
+```text
+Rename these types to the names our business rules use, and change
+nothing else: <your name> to FinancialPeriod, <your name> to
+MatterFinancials, <your name> to MatterHasApplicableTerms.
+Show the change in the preview.
+```
+
 #### Check and fix the bindings
 
 A binding connects an entity type or relationship type to the Lakehouse table behind it.
@@ -588,6 +828,18 @@ To see or fix a binding yourself:
   * Refresh the ontology context in `agent_ontology_rules` if you have created it (Challenge 2).
   * You can also describe the fix to the Ontology agent instead, as in step 5.
   * If you change the rows in a bound table, for example by switching to the reference extractions, refresh the ontology item too: it shows new rows only after a manual refresh (see Microsoft's [data binding guide](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-bind-data)).
+
+**Check with the Ontology agent.** Once the ontology is applied, ask the agent about the data behind it, in **Plan** mode so nothing changes. It shows each query it ran, so you can see which tables and joins it used; it may answer in several queries, for example one per Lakehouse. The expected answers come from the reference extractions: with your own extraction, the know-how counts and values can differ.
+
+| Check | Ask the Ontology agent | Expected answer |
+|---|---|---|
+| Keys | For each entity type, count its instances and the distinct values of its key property. List any entity type where the two differ or the key is empty. | No differences. Client 26, Matter 62, FinancialPeriod 36, MatterFinancials 538, KnowHowDocument 74, EngagementTerms 38, PrecedentClause 36, ClauseUse 22, MatterLesson 38; the NOSLegal types have as many instances as their tables have rows |
+| Link tables | How many matters have applicable terms? Of those matters, how many have matter-specific terms and how many have client framework terms? How many matters have a primary NOSLegal sector? | 62 matters have applicable terms: 12 matter-specific and 50 client framework. All 62 matters have one primary sector (89 sector tags in all) |
+| One matter across both Lakehouses | For matter M0001, follow its relationships and show its client, its NOSLegal sectors with the primary flag, its work type, its governing law, the engagement terms that apply to it, its clause uses with their precedent clauses and its lessons. | City Power & Light plc (CL001); Electricity (non-renewable) `sec-ens-1`, primary, and Infrastructure `sec-csn-2`; Modification / expansion `wkt-dev-2`; England and Wales `GB-EAW`; TOE-001, the client's framework terms (discounted hourly rates, 10% discount, billed monthly), found through MatterHasApplicableTerms because TOE-001 has no matter_id; Change in law PC-CIL-EW-F (Fallback) and Liquidated damages for delay PC-LD-EW-S (Standard); lessons LL001 (Scoping) and LL002 (Staffing) |
+| Financial grain | What were the total fees billed across all matters in FY26, and what was the total WIP closing balance in period FY27-P07? | £2,808,352 billed in FY26 and £424,155.50 of WIP in FY27-P07. A much larger WIP figure means the balances were added up across periods (R3) |
+| NOSLegal hierarchy | Which NOSLegal sector is the parent of Electricity (renewable), and how many matters have that parent sector or one of its sub-sectors as their primary sector? | Energy supply (`sec-ens`); 7 matters: M0001 to M0003 under Electricity (non-renewable) and M0004 to M0007 under Electricity (renewable) |
+
+A wrong or empty answer points to the binding behind it: open that entity type or relationship type and compare it with `bindings.md`, or describe the fix to the agent, as in the fix prompts under [Compare with the reference](#compare-with-the-reference).
 
 ### Optional: import the reference RDF instead
 
