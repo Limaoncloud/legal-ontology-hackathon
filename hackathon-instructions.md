@@ -10,6 +10,22 @@
 
 All client, matter, people and financial data is fictional. Client names are Microsoft fictitious company names or invented.
 
+## How to do the hackathon
+
+1. **Prepare the data.** Complete [Part 0 setup](#part-0---setup-facilitators-before-the-day-participants-can-rerun) and [run Notebook 02](#extract-and-review-the-know-how) to put the know-how tables in the Lakehouse. Use the reference extractions if you cannot get usable rows from the PDFs. This preparation is required for **every route**, including RDF import.
+2. **Build and test the ontology.** In [Challenge 1](#create-the-shared-ontology), choose **Route A** (build with the Ontology agent) or **Route B** (import the reference RDF and bind manually). Then do [Challenge 2](#challenge-2---prove-it): ask both data agents the same questions and compare their answers.
+3. **Extend it if you have time.** [Challenge 3](#challenge-3-optional---one-sector-language) adds the firm's sectors and markets. Pick the route that matches how you started:
+
+| What you did in Challenge 1 | Take this route in Challenge 3 |
+|---|---|
+| **Route A:** built with the Ontology agent | [**Route A:** extend your existing ontology with the agent](#route-a-extend-the-existing-ontology-with-the-ontology-agent). |
+| **Route B:** imported the Challenge 1 RDF and bound it manually | [**Route B:** extend the same ontology manually](#route-b-extend-the-existing-ontology-manually). |
+| **Skipped building the Challenge 1 ontology** | [**Route C:** import the combined Challenges 1 + 3 RDF](#route-c-use-the-combined-rdf-and-bind-manually). Still complete the data preparation in step 1, then go straight to Challenge 3 to bind both sets of types and add their rules. You don't need to do the Challenge 2 comparison first; Challenge 3 includes the data agent setup. |
+
+If the agent can't extend your existing ontology in Challenge 3, use Route B instead. You don't need to start over.
+
+The hack lasts 2 hours 15 minutes. **Aim to finish Challenge 1 and compare both agents' answers to Q103 in Challenge 2.** If time allows, try Q109 next. Save Challenge 3 and the other extensions for after that first comparison.
+
 ## Why this scenario
 
 Law firms typically have two silos. Matters, time recording and fees billed are structured data that the data team reports on. Know-how, such as the terms of engagement agreed with each client, precedent clauses and lessons from past matters, sits in SharePoint with the knowledge team, and the data team has no visibility of it. The firm also has its own sector and "matter market" pick-lists, which are used interchangeably and drift over time.
@@ -82,21 +98,11 @@ Follow this guide from top to bottom. You need Contributor or higher permissions
 >
 > Both SQL analytics endpoints list their tables; `lh_knowledge.knowhow_documents` has 74 rows.
 
-## Part 1 - The route
-
-Work through the challenges in order. Challenge 1 builds the shared ontology, Challenge 2 measures it, and the optional Challenge 3 extends it.
-
-| Challenge | Business question | You will use | Typical time |
-|---|---|---|---|
-| 1 Terms of engagement and past matters | Which capped-fee matters are about to breach their cap? Which clients are billed behind their terms? A new matter comes in: what did similar matters take, what did we agree and what did we learn? | Notebook 02 (all three parts), the Ontology agent to create the shared ontology (12 entity types) and its business rules | 105 min |
-| 2 Prove it | Does the ontology, with business rules, improve answers? | Two data agents, `agent_lakehouses` without the ontology and `agent_ontology_rules` with it, a manual comparison against the answer key, optional AI Search | 60 min |
-| 3 One sector language (optional) | How do our sectors map to NOSLegal, and what do fees look like on the open-source definitions? | Notebook 03, the Ontology agent to add 3 entity types to the same ontology, `agent_ontology_rules` | 60 min |
-
-The hack lasts 2 hours 15 minutes, so go as far as you get: the morning demo shows the Challenge 2 results on the facilitators' workspace. If you have spent about 20 minutes without usable rows from the PDFs, switch to the reference extractions (below) and keep going.
-
 ## Challenge 1 - Terms of engagement and past matters
 
 *Every client has framework terms; some matters have their own letter. Precedent clauses and matter close-out notes record what the firm agreed and learned. All of it lives in PDFs that only the knowledge team reads. Finance wants to know which capped-fee matters are about to breach their cap, and a partner asks: "We've been instructed on an M&A deal in renewable electricity under Scots law. What did similar deals take, what did we agree, what went wrong?"*
+
+Typical time: 105 minutes.
 
 ### Extract and review the know-how
 
@@ -110,24 +116,28 @@ The hack lasts 2 hours 15 minutes, so go as far as you get: the morning demo sho
      * Scores each field against the reference extractions.
    * **Part B** reads the 12 precedents and **part C** the 18 matter close-out notes with `ai.generate_response` and a JSON schema, and both are scored against the reference extractions too.
    * Results go to `*_ai` tables for review.
-2. **Review each part's mismatches:** did the model misread a fee cap, invent a clause position or miss a lesson?
+2. **Review and promote the results.** Check for misread fee caps, invented clause positions or missing lessons. When you are happy with the rows, set `PROMOTE_TO_ONTOLOGY = True`, then run the parameters cell and the last cell.
 
-   * **Tip - improve extraction accuracy (all parts):** compare mismatches with the source PDFs, then clarify the extraction guidance:
-     * **Part A:** tweak the relevant `ExtractLabel` description.
-     * **Parts B and C:** refine `PRECEDENT_PROMPT` or `CLOSEOUT_PROMPT` and, where needed, clarify the corresponding JSON schema descriptions.
-     * Keep the guidance generic rather than adding document-specific answers. Rerun the affected extraction and scoring cells and compare all scored fields and documents in that part to check whether accuracy improves without regressions.
-     * To focus on Part A, set `EXTRACT_CLAUSES_AND_LESSONS = False`; to focus on parts B and C, set `EXTRACT_TERMS = False`. Rerun the parameters cell and keep `USE_REFERENCE_EXTRACTIONS = False` to measure the AI extraction.
-   * When you are happy with the rows, set `PROMOTE_TO_ONTOLOGY = True`, run the parameters cell and the last cell.
-   * It writes:
-     * `engagement_terms`
-     * `matter_applicable_terms`
-     * `precedent_clauses`
-     * `clause_uses`
-     * `matter_lessons`
-   * It leaves out any clause use that points at a position the precedent library does not have.
-   * `matter_applicable_terms` should have **62 rows, one per matter**.
-   * **Struggling?** Set `USE_REFERENCE_EXTRACTIONS = True` and run the notebook to use the reference extractions instead.
-     * To swap in only the reference clauses and lessons, also set `EXTRACT_TERMS = False`: your engagement terms stay as they are.
+   * **If you don't have usable rows after about 20 minutes:** set `USE_REFERENCE_EXTRACTIONS = True`, leave both extraction switches on, and rerun the notebook instead. It loads the reviewed rows without calling the AI.
+3. **Check the inputs for the ontology.** Either method writes the same five tables:
+
+   * `engagement_terms`
+   * `matter_applicable_terms` (**62 rows, one per matter**)
+   * `precedent_clauses`
+   * `clause_uses`
+   * `matter_lessons`
+
+   The notebook leaves out any clause use that points at a position the precedent library does not have.
+
+<details>
+<summary>Optional: tune the extraction or rerun only part of it</summary>
+
+* Compare mismatches with the source PDFs. For Part A, tweak the relevant `ExtractLabel` description. For Parts B and C, refine `PRECEDENT_PROMPT` or `CLOSEOUT_PROMPT` and the corresponding schema descriptions if needed.
+* Keep the guidance generic rather than adding document-specific answers. Rerun the affected extraction and scoring cells, and compare all scored fields and documents in that part to check for regressions.
+* To rerun only Part A, set `EXTRACT_CLAUSES_AND_LESSONS = False`. To run only Parts B and C, set `EXTRACT_TERMS = False`. Rerun the parameters cell and keep `USE_REFERENCE_EXTRACTIONS = False` to measure the AI extraction.
+* To replace just the clauses and lessons with reviewed rows, set `USE_REFERENCE_EXTRACTIONS = True` and `EXTRACT_TERMS = False`. Your engagement terms stay as they are.
+
+</details>
 
 ### Create the shared ontology
 
@@ -135,12 +145,12 @@ The **Ontology agent** inside the ontology item builds and checks the model. The
 
 Choose one route:
 
-* **Route A (recommended):** generate the ontology with the Ontology agent.
-* **Route B:** [import the reference RDF](#optional-import-the-reference-rdf-instead) if the agent is unavailable or you cannot fix its draft in the time you have.
+* **Route A:** generate the ontology with the Ontology agent if you want to see what it infers from the tables.
+* **Route B:** [import the reference RDF and bind manually](#route-b-import-the-challenge-1-reference-rdf) if you want the supplied model or the agent is unavailable.
 
 #### Route A: build with the Ontology agent
 
-Select **+ New item > Ontology**, name it `onto_know_how`, select **Start with Ontology agent**, and stay in **Plan** mode. Use the first-pass prompt to see what the agent infers. If you're short on time or the draft misses key types, use a guided prompt instead. Don't attach the reference before the first draft.
+Select **+ New item > Ontology**, name it `onto_know_how`, select **Start with Ontology agent**, and stay in **Plan** mode. Paste the first-pass prompt below without attaching the reference. Open the guided prompts only if you need help getting a usable draft.
 
 **First-pass prompt**
 
@@ -172,7 +182,7 @@ Do not apply changes or modify source tables.
 ```
 
 <details>
-<summary>Guided prompt: use the reference design in one message</summary>
+<summary>If the first draft misses key types: use the guided prompt</summary>
 
 ```text
 Build the Contoso Legal know-how ontology from the Lakehouses lh_finance
@@ -243,7 +253,7 @@ Do not apply changes or modify source tables.
 </details>
 
 <details>
-<summary>Guided prompts: build the same draft in five messages</summary>
+<summary>If the guided prompt times out or is incomplete: build the draft in five messages</summary>
 
 Send each message in **Plan** mode and wait for the answer or preview before the next one.
 
@@ -399,12 +409,10 @@ Show the change in the preview.
 
 When the draft is ready, skip Route B and continue with [the binding checks](#check-the-challenge-1-bindings).
 
-#### Optional: import the reference RDF instead
+#### Route B: import the Challenge 1 reference RDF
 
-1. Create a **new, empty** ontology item, name it (for example `onto_know_how_rdf`), and select **Import ontology**:
-   * For Challenge 1 only, use [contoso-legal-know-how-challenge-1.rdf](ontology/contoso-legal-know-how-challenge-1.rdf).
-   * If you plan to do Challenge 3 and want its types already in the model, use [contoso-legal-know-how.rdf](ontology/contoso-legal-know-how.rdf). Bind only the Challenge 1 types for now.
-2. Select **Start import**, then review the summary and download the import log before closing it. Expect 12 entity types and 17 relationships for the Challenge 1 file, or 15 and 24 for the combined file. The RDF supplies the types, not the live bindings.
+1. Create a **new, empty** ontology item, name it (for example `onto_know_how_rdf`), and select **Import ontology**. Choose [contoso-legal-know-how-challenge-1.rdf](ontology/contoso-legal-know-how-challenge-1.rdf).
+2. Select **Start import**, then review the summary and download the import log before closing it. Expect **12 entity types and 17 relationships**. The RDF supplies the types, not the live bindings.
 3. Use the imported ontology as your shared ontology for the remaining challenges. **Bind it manually** using the next step; do not ask the Ontology agent to bind the imported types.
 
 ### Check the Challenge 1 bindings
@@ -479,9 +487,9 @@ For each row, select **Home > + Add > Rule**, enter the name and definition, and
 | ID | Name | Definition (paste as the rule definition) | Link to | Questions that test it |
 |---|---|---|---|---|
 | R1 | Financial calendar | Contoso Legal's financial year runs from 1 May to 30 April and is named after the year in which it ends: FY27 is 1 May 2026 to 30 April 2027. Periods run P01 (May) to P12 (April). Quarters: Q1 = P01-P03 (May-Jul), Q2 = P04-P06 (Aug-Oct), Q3 = P07-P09 (Nov-Jan), Q4 = P10-P12 (Feb-Apr). Always use FinancialPeriod, never calendar years, when a question mentions FY, periods or quarters. | **Entity types:** `FinancialPeriod`, `MatterFinancials` | Q101, Q102, Q104, Q105, Q302, Q303 |
-| R2 | Fees billed | Fees billed are professional fees on issued bills, excluding VAT and disbursements, recognised in the financial period of the bill date. "Revenue" and "billings" mean fees billed in this model. Select billed amounts by bill date or financial period only: never filter on matter status, open date or close date, because open matters bill too and a closed matter can still be billed after it closes. | **Property:** `MatterFinancials.fees_billed_gbp` | Q101, Q104, Q105, Q107, Q302, Q303 |
+| R2 | Fees billed | Fees billed are professional fees on issued bills, excluding VAT and disbursements, recognised in the financial period of the bill date. "Revenue" and "billings" mean fees billed in this model. Use the bill date or financial period to decide which fees fall in the reporting period. Do not use matter status, open date or close date as billing filters unless the question asks for a specific set of matters. Open matters can bill, and closed matters can still be billed after they close. | **Property:** `MatterFinancials.fees_billed_gbp` | Q101, Q104, Q105, Q107, Q302, Q303 |
 | R3 | Work in progress | WIP is recorded time at standard rates that has been neither billed nor written off. wip_closing_gbp is a closing balance at period end: never add it up across periods; use the value for the requested period (default: the latest closed period, FY27-P07). | **Property:** `MatterFinancials.wip_closing_gbp` | Q103 |
-| R4 | Fee cap exposure | For a matter whose applicable terms are a capped fee, exposure = fees billed to date + WIP at the as-of date. The matter is at risk when exposure is at least 90% of fee_cap_gbp and over cap when it exceeds 100%. | **Entity types:** `EngagementTerms`, `MatterFinancials`, `Matter` | Q103 |
+| R4 | Fee cap exposure | Monitor a matter when its applicable terms (R8) have a non-null, positive fee_cap_gbp, regardless of the fee_arrangement value. Fee-cap usage = (fees billed to date + WIP at the as-of date) / fee_cap_gbp. Sum fees_billed_gbp across all matter periods through the as-of period. Use wip_closing_gbp for the as-of period only. If that WIP is missing, report it as missing, not zero. A matter is at risk at 90% or more of its cap and over cap above 100%. | **Entity types:** `EngagementTerms`, `MatterFinancials`, `Matter` | Q103 |
 | R5 | Report by primary sector | A matter can be tagged with several NOSLegal sectors. Report fees, hours and WIP by the matter's primary sector only (is_primary = true) so nothing is double counted. When the sector asked about is a top-level sector, including one chosen for an industry under R11, roll its sub-sectors up into it with SectorHasParent. When it is a sub-sector, such as Hotels and accommodation services, use that sub-sector alone: never widen it to its parent sector or add sibling sub-sectors. | **Entity types:** `Sector`, `Matter`; **Relationship type:** `MatterInSector` | Q102, Q105, Q302, Q303 |
 | R8 | Applicable terms | Matter-specific terms of engagement take precedence over the client's framework terms. MatterHasApplicableTerms already applies this rule; use it rather than joining terms to matters through the client. | **Entity types:** `EngagementTerms`, `Matter` | Q103, Q106, Q107, Q108 |
 | R9 | Similar matters | Two matters are similar when they share the same primary NOSLegal level-2 sector and the same level-2 work type; the same governing-law jurisdiction makes the match stronger. Use closed matters for benchmarks of hours and fees. | **Entity types:** `Matter`, `Sector`, `WorkType`, `Place` | Q109 |
@@ -490,11 +498,15 @@ For each row, select **Home > + Add > Rule**, enter the name and definition, and
 
 Suggested rule metadata: `category: finance` (R1-R4), `category: taxonomy` (R5, R11), `category: knowledge` (R8-R10); `owner: Data team` or `owner: Knowledge team`.
 
-Once the ontology is bound and the rules are in place, continue to Challenge 2. If you have time, try improving the lowest-scoring Part A field by changing its label description or normalisation and rerunning just Part A (`EXTRACT_CLAUSES_AND_LESSONS = False`).
+Once the ontology is bound and the rules are in place, continue to Challenge 2.
 
 ## Challenge 2 - Prove it
 
 Measure what the shared ontology from Challenge 1 adds. Set up both data agents on **Preview** runtime, then ask the same questions in both and record which answers match.
+
+Typical time: 60 minutes. The morning demo shows the comparison on the facilitators' workspace.
+
+### Set up the two data agents
 
 1. **`agent_lakehouses`, without the ontology.**
 
@@ -515,6 +527,7 @@ Measure what the shared ontology from Challenge 1 adds. Set up both data agents 
 
    * Create a second data agent named `agent_ontology_rules`, set **Runtime** to **Preview**, and add the ontology you built or imported in Challenge 1 as its source.
    * It does not need `lh_finance` or `lh_knowledge` as separate sources: the ontology brings the Lakehouses it is bound to, listed under **Ontology data sources** on the **Setup** tab of the agent's Explorer.
+   * If your ontology uses different names, either rename those types to match the reference or substitute your names in the instructions below. For example, use your applicable-terms relationship's name wherever the text says `MatterHasApplicableTerms`.
    * Paste the following into **Agent instructions**, then publish the data agent.
 
    ```text
@@ -526,24 +539,59 @@ Measure what the shared ontology from Challenge 1 adds. Set up both data agents 
    Support group by in GQL.
 
    Business rules:
-   R1 Financial year runs 1 May to 30 April and is named after the year it ends (FY27 = 1 May 2026 to 30 April 2027). P01 = May ... P12 = April. Q1 = P01-P03, Q2 = P04-P06, Q3 = P07-P09, Q4 = P10-P12. Use FinancialPeriod for any FY, period or quarter.
-   R2 Fees billed exclude VAT and disbursements and belong to the period of the bill date. Revenue and billings mean fees billed.
-   R3 WIP (wip_closing_gbp) is a period-end balance. Never sum it across periods; take the requested period, default FY27-P07.
-   R4 Fee-cap usage and alerts
-   A matter is subject to fee-cap monitoring where its applicable terms (determined under R8, with matter-specific terms taking precedence over client-framework terms) contain a non-null, positive fee_cap_gbp, irrespective of the fee_arrangement value.
-   Fee-cap usage = (fees billed to date + WIP at the as-of date) / fee_cap_gbp.
-   Fees billed to date are the sum of fees_billed_gbp across all matter periods up to and including the as-of period. WIP is wip_closing_gbp for the as-of period only—never sum WIP across periods. If as-of-period WIP is missing, report it as missing and do not treat it as zero.
-   A matter is at risk at 90% or more of its fee cap and over cap above 100%.
-   R5 Report fees, hours and WIP by the matter's primary NOSLegal sector only (is_primary = true). Roll sub-sectors up with the parent sector.
-   R6 Use only Approved sector mappings for reporting.
-   R7 Matter markets are not sectors: use market_kind (Place, Sector, Client segment, Theme).
-   R8 Use MatterHasApplicableTerms to find the terms that apply to a matter (matter-specific terms win over client framework terms).
-   R9 Similar matters share the primary NOSLegal level-2 sector and level-2 work type; same governing law is a stronger match. Benchmark on closed matters.
-   R10 Governing law codes: GB-EAW England and Wales, GB-SCT Scotland, GB-NIR Northern Ireland. Extracted values are provisional unless review_status = Reviewed.
+   R1 Financial calendar: Contoso Legal's financial year runs from 1 May to 30 April and is named after the year in which it ends: FY27 is 1 May 2026 to 30 April 2027. Periods run P01 (May) to P12 (April). Quarters: Q1 = P01-P03 (May-Jul), Q2 = P04-P06 (Aug-Oct), Q3 = P07-P09 (Nov-Jan), Q4 = P10-P12 (Feb-Apr). Always use FinancialPeriod, never calendar years, when a question mentions FY, periods or quarters.
+   R2 Fees billed: Fees billed are professional fees on issued bills, excluding VAT and disbursements, recognised in the financial period of the bill date. "Revenue" and "billings" mean fees billed in this model. Use the bill date or financial period to decide which fees fall in the reporting period. Do not use matter status, open date or close date as billing filters unless the question asks for a specific set of matters. Open matters can bill, and closed matters can still be billed after they close.
+   R3 Work in progress: WIP is recorded time at standard rates that has been neither billed nor written off. wip_closing_gbp is a closing balance at period end: never add it up across periods; use the value for the requested period (default: the latest closed period, FY27-P07).
+   R4 Fee cap exposure: Monitor a matter when its applicable terms (R8) have a non-null, positive fee_cap_gbp, regardless of the fee_arrangement value. Fee-cap usage = (fees billed to date + WIP at the as-of date) / fee_cap_gbp. Sum fees_billed_gbp across all matter periods through the as-of period. Use wip_closing_gbp for the as-of period only. If that WIP is missing, report it as missing, not zero. A matter is at risk at 90% or more of its cap and over cap above 100%.
+   R5 Report by primary sector: A matter can be tagged with several NOSLegal sectors. Report fees, hours and WIP by the matter's primary sector only (is_primary = true) so nothing is double counted. When the sector asked about is a top-level sector, including one chosen for an industry under R11, roll its sub-sectors up into it with SectorHasParent. When it is a sub-sector, such as Hotels and accommodation services, use that sub-sector alone: never widen it to its parent sector or add sibling sub-sectors.
+   R6 Approved crosswalk only: When using the firm-to-NOSLegal crosswalk, use only SectorMapping rows with status Approved. Proposed rows, including AI-assisted proposals, are under review by the knowledge team and business development. The firm sector a matter is recorded under is the one on the matter (MatterRecordedUnderFirmSector), and its NOSLegal sectors are those in MatterInSector: never derive either from a SectorMapping. A mapping can suggest which firm sector a matter should be under, for example when it is General / Unassigned.
+   R7 Markets are not sectors: A FirmMarket (matter market) has a market_kind of Place, Sector, Client segment or Theme. Place markets map to NOSLegal places and Sector markets to NOSLegal sectors. Never report a market as if it were a sector.
+   R8 Applicable terms: Matter-specific terms of engagement take precedence over the client's framework terms. MatterHasApplicableTerms already applies this rule; use it rather than joining terms to matters through the client.
+   R9 Similar matters: Two matters are similar when they share the same primary NOSLegal level-2 sector and the same level-2 work type; the same governing-law jurisdiction makes the match stronger. Use closed matters for benchmarks of hours and fees.
+   R10 Evidence and jurisdictions: Values extracted from know-how documents are provisional unless review_status is Reviewed: cite the document_id and quote. Governing law uses NOSLegal place codes: GB-EAW England and Wales, GB-SCT Scotland, GB-NIR Northern Ireland. Never use GB alone for governing law.
+   R11 Industries mean whole sectors: An industry named in a question, such as "manufacturing", "hospitality" or "renewables", means the one NOSLegal sector closest in meaning, at whatever level (Manufacturing is a top-level sector, Electricity (renewable) a sub-sector), together with every sub-sector under it, by the matter's primary sector (R5), even when a sub-sector's name does not repeat the industry word. Keep matters whose primary sector code is that code or starts with it and a hyphen (in SQL: sector_code = 'sec-xxx' OR sector_code LIKE 'sec-xxx-%'); no join to the taxonomy is needed. Never build the list of sectors by matching words in sector, client, matter or document names. Use firm (BD) sectors only when a question asks about them, for example "our Real Estate sector", even if one has a similar name.
    ```
 
+### Ask and compare
+
+Ask **Q103** in a fresh chat with each agent and compare the two answers. If time allows, do the same for **Q109**. Ask the questions as written; don't paste the expected answers into the chats.
+
+| ID | Ask the agent | Expected answer | Rules to check |
+|---|---|---|---|
+| Q103 | As at 30 November 2026 (end of FY27 P07), which open capped-fee matters have used at least 90% of their fee cap? Show the cap, fees billed to date, WIP and the percentage used. | M0025 Adjudication - Riverside Tower final account: cap £75,000, billed £65,480, WIP £17,118, 110.1% used (over cap); M0005 Kessock Bank offshore wind - project finance: cap £180,000, billed £158,642, WIP £12,761, 95.2% used. Other open capped matters are below 90%. | R4 fee cap exposure = fees billed + WIP; at risk >= 90%; R3 WIP at the as-of date; R8 terms precedence (matter-specific over framework) |
+| Q109 | We have a new instruction: an M&A deal in the renewable electricity sector governed by Scots law. Which closed matters are most similar, and what were their total hours and fees billed, the clause positions agreed and the lessons learned? | M0004 Acquisition of Ardmore Hill onshore wind farm: 583.2 hours, £204,601 billed; Warranty limitations PC-WAR-SC-F (Fallback); Grid connection condition precedent PC-GRID-SC-S (Standard); M0006 Acquisition of Corran Ridge wind portfolio: 719.8 hours, £252,300 billed; Warranty limitations PC-WAR-SC-S (Standard); Grid connection condition precedent PC-GRID-SC-F (Fallback). Lessons: grid and Scots title diligence ~30% of effort; involve Scots property early; build long-stop flexibility. | R9 similar matters = same primary NOSLegal sector and work type; same governing law is a stronger match; R10 Scots law is GB-SCT |
+
 <details>
-<summary>Optional: add matching data source instructions and example queries</summary>
+<summary>More Challenge 1 questions (if time allows)</summary>
+
+| ID | Ask the agent | Expected answer | Rules to check |
+|---|---|---|---|
+| Q101 | How much did we bill Woodgrove Bank last financial year? | £162,523 in FY26 (1 May 2025 to 30 April 2026): fees billed on Renewables portfolio refinancing (M0009), excluding VAT and disbursements. | R2 fees billed exclude VAT and disbursements; R1 financial year (FY26) |
+| Q102 | How much did we bill in the manufacturing sector last financial year? | £227,982 in FY26 on five matters whose primary NOSLegal sector falls under Manufacturing (Pharmaceuticals, Food and drink, Vehicles (ex automotive)): M0016, M0035, M0045, M0036, M0015. | R5 primary sector, with NOSLegal sub-sectors rolled up to Manufacturing; R1 financial year (FY26); R11 manufacturing is the NOSLegal sector, not the Advanced Manufacturing BD sector |
+| Q104 | Which three accounts have we billed the most this financial year? | By fees billed in FY27 to 30 November 2026, excluding VAT and disbursements: 1. City Power & Light plc £171,753; 2. Gulf Desal Holdings PJSC £169,905; 3. Humongous Insurance Group plc £164,216. | R2 fees billed exclude VAT and disbursements; R1 financial year (FY27 to date); 'account' means client |
+| Q105 | How much did we bill in the hospitality sector last financial year? | £225,662 in FY26 (1 May 2025 to 30 April 2026) on three matters in the NOSLegal sector Hospitality services: M0039 Hotel portfolio refinancing (Margie's Travel & Hotels Ltd, Hotels and accommodation services) £96,216; M0038 Acquisition of Highland lodge resort (Alpine Ski House Hotels Ltd, Hotels and accommodation services) £94,446; M0055 Franchise agreements - UK rollout (Fourth Coffee Holdings Ltd, Restaurants / f&b) £35,000. | R5 primary sector, with Hotels and accommodation services and Restaurants / f&b rolled up to Hospitality services; R1 financial year (FY26); R2 fees billed; R11 hospitality is the NOSLegal sector Hospitality services with all its sub-sectors |
+| Q106 | Are any of our open matters running without terms of engagement? | No. All 21 open matters have terms of engagement that apply: 5 have their own matter-specific terms (M0005 TOE-028, M0017 TOE-031, M0024 TOE-033, M0025 TOE-034, M0051 TOE-037) and the other 16 are covered by their client's framework terms. | R8 applicable terms: client framework terms apply unless the matter has its own |
+| Q107 | What did we learn about fees on past capped-fee matters, and how much of each cap did we use? | Four closed capped-fee matters, each with a fee lesson in its close-out note: M0004 Acquisition of Ardmore Hill onshore wind farm, £204,601 billed against a £210,000 cap, 97.4% used (KH-CO-002: flag at 80% next time and agree a scope change earlier); M0006 Acquisition of Corran Ridge wind portfolio, £252,300 against £260,000, 97.0% (KH-CO-003: the cap held because the variation was treated as a change in scope); M0021 Acquisition of UK analytics start-up, £160,000 against £160,000, 100.0% (KH-CO-006: time exceeded the cap and the excess was written off; use the fee cap precedent with listed assumptions); M0035 Sale of distillery business, £177,658 against £190,000, 93.5% (KH-CO-010: the cap was sufficient because the buyer's diligence questions were batched weekly). | R8 applicable terms (the caps are in matter-specific terms); R2 fees billed; R10 cite the document_id |
+| Q108 | Which capped-fee matters have a fee estimate in the practice management system that differs from the fee cap in their terms of engagement? | M0004 estimate £200,000 vs cap £210,000; M0006 estimate £250,000 vs cap £260,000; M0021 estimate £150,000 vs cap £160,000; M0025 estimate £60,000 vs cap £75,000. | R8 applicable terms; data quality across knowledge and finance |
+
+</details>
+
+1. **Record what matches.** Check the figures, items and period used against the expected answer, not the wording. Note the question ID and any differences. AI-extracted values may differ from the reference extractions used for the answer key.
+2. **Investigate any differences.** Look at the query each agent ran and the rules listed with the question. Typical patterns:
+
+   * Quarters taken from the calendar year rather than the May to April financial year (R1).
+   * WIP added up across periods (R3).
+   * Fee cap exposure without WIP (R4).
+   * The client's framework terms used where the matter has its own (R8).
+   * Similar matters not matched on sector and work type (R9).
+   * Industry totals that miss a sub-sector whose name does not repeat the industry word (R11) or a matter that is still open (R2).
+
+3. **Compare the results.** If time allows, ask the remaining questions above the same way. Count matches over the same questions for both agents. The comparison shows how the ontology and business rules work together, not the separate effect of each.
+
+Tip: if `agent_ontology_rules` says there is no data straight after you add or change the ontology, wait a few minutes and ask again. The data agent picks up ontology changes within 10 minutes, or straight away when you refresh its ontology context (see [Use Ontology as context in Fabric data agent](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-ontology-sources)).
+
+<details>
+<summary>After the first comparison: add matching source instructions and example queries (optional)</summary>
 
 Give both agents the same source settings, or leave the defaults on both, so the comparison stays fair. The settings are saved in the data agent, not in the ontology.
 
@@ -628,88 +676,56 @@ GROUP BY m.work_type_code, p.fiscal_quarter;
 
 </details>
 
-3. **Ask both agents the same questions.**
-
-   * Start with Q103 and Q109 below. Ask each question as written, in a fresh chat for each agent. Don't paste the expected answers into those chats.
-   * Compare both replies with the expected answers below and look at the query each agent ran.
-   * Then rephrase Q109 in the partner's own words, for example "onshore wind acquisition in Scotland", and look at how each agent uses the NOSLegal hierarchy:
-     * Electricity (renewable) sits under Energy supply, just as Q102 and Q105 roll sub-sectors up to Manufacturing and Hospitality services.
-
-| ID | Ask the agent | Expected answer | Rules to check |
-|---|---|---|---|
-| Q103 | As at 30 November 2026 (end of FY27 P07), which open capped-fee matters have used at least 90% of their fee cap? Show the cap, fees billed to date, WIP and the percentage used. | M0025 Adjudication - Riverside Tower final account: cap £75,000, billed £65,480, WIP £17,118, 110.1% used (over cap); M0005 Kessock Bank offshore wind - project finance: cap £180,000, billed £158,642, WIP £12,761, 95.2% used. Other open capped matters are below 90%. | R4 fee cap exposure = fees billed + WIP; at risk >= 90%; R3 WIP at the as-of date; R8 terms precedence (matter-specific over framework) |
-| Q109 | We have a new instruction: an M&A deal in the renewable electricity sector governed by Scots law. Which closed matters are most similar, and what were their total hours and fees billed, the clause positions agreed and the lessons learned? | M0004 Acquisition of Ardmore Hill onshore wind farm: 583.2 hours, £204,601 billed; Warranty limitations PC-WAR-SC-F (Fallback); Grid connection condition precedent PC-GRID-SC-S (Standard); M0006 Acquisition of Corran Ridge wind portfolio: 719.8 hours, £252,300 billed; Warranty limitations PC-WAR-SC-S (Standard); Grid connection condition precedent PC-GRID-SC-F (Fallback). Lessons: grid and Scots title diligence ~30% of effort; involve Scots property early; build long-stop flexibility. | R9 similar matters = same primary NOSLegal sector and work type; same governing law is a stronger match; R10 Scots law is GB-SCT |
-
 <details>
-<summary>More Challenge 1 questions (if time allows)</summary>
+<summary>After the first comparison: try another question or compare against the reference ontology (optional)</summary>
 
-| ID | Ask the agent | Expected answer | Rules to check |
-|---|---|---|---|
-| Q101 | How much did we bill Woodgrove Bank last financial year? | £162,523 in FY26 (1 May 2025 to 30 April 2026): fees billed on Renewables portfolio refinancing (M0009), excluding VAT and disbursements. | R2 fees billed exclude VAT and disbursements; R1 financial year (FY26) |
-| Q102 | How much did we bill in the manufacturing sector last financial year? | £227,982 in FY26 on five matters whose primary NOSLegal sector falls under Manufacturing (Pharmaceuticals, Food and drink, Vehicles (ex automotive)): M0016, M0035, M0045, M0036, M0015. | R5 primary sector, with NOSLegal sub-sectors rolled up to Manufacturing; R1 financial year (FY26); R11 manufacturing is the NOSLegal sector, not the Advanced Manufacturing BD sector |
-| Q104 | Which three accounts have we billed the most this financial year? | By fees billed in FY27 to 30 November 2026, excluding VAT and disbursements: 1. City Power & Light plc £171,753; 2. Gulf Desal Holdings PJSC £169,905; 3. Humongous Insurance Group plc £164,216. | R2 fees billed exclude VAT and disbursements; R1 financial year (FY27 to date); 'account' means client |
-| Q105 | How much did we bill in the hospitality sector last financial year? | £225,662 in FY26 (1 May 2025 to 30 April 2026) on three matters in the NOSLegal sector Hospitality services: M0039 Hotel portfolio refinancing (Margie's Travel & Hotels Ltd, Hotels and accommodation services) £96,216; M0038 Acquisition of Highland lodge resort (Alpine Ski House Hotels Ltd, Hotels and accommodation services) £94,446; M0055 Franchise agreements - UK rollout (Fourth Coffee Holdings Ltd, Restaurants / f&b) £35,000. | R5 primary sector, with Hotels and accommodation services and Restaurants / f&b rolled up to Hospitality services; R1 financial year (FY26); R2 fees billed; R11 hospitality is the NOSLegal sector Hospitality services with all its sub-sectors |
-| Q106 | Are any of our open matters running without terms of engagement? | No. All 21 open matters have terms of engagement that apply: 5 have their own matter-specific terms (M0005 TOE-028, M0017 TOE-031, M0024 TOE-033, M0025 TOE-034, M0051 TOE-037) and the other 16 are covered by their client's framework terms. | R8 applicable terms: client framework terms apply unless the matter has its own |
-| Q107 | What did we learn about fees on past capped-fee matters, and how much of each cap did we use? | Four closed capped-fee matters, each with a fee lesson in its close-out note: M0004 Acquisition of Ardmore Hill onshore wind farm, £204,601 billed against a £210,000 cap, 97.4% used (KH-CO-002: flag at 80% next time and agree a scope change earlier); M0006 Acquisition of Corran Ridge wind portfolio, £252,300 against £260,000, 97.0% (KH-CO-003: the cap held because the variation was treated as a change in scope); M0021 Acquisition of UK analytics start-up, £160,000 against £160,000, 100.0% (KH-CO-006: time exceeded the cap and the excess was written off; use the fee cap precedent with listed assumptions); M0035 Sale of distillery business, £177,658 against £190,000, 93.5% (KH-CO-010: the cap was sufficient because the buyer's diligence questions were batched weekly). | R8 applicable terms (the caps are in matter-specific terms); R2 fees billed; R10 cite the document_id |
-| Q108 | Which capped-fee matters have a fee estimate in the practice management system that differs from the fee cap in their terms of engagement? | M0004 estimate £200,000 vs cap £210,000; M0006 estimate £250,000 vs cap £260,000; M0021 estimate £150,000 vs cap £160,000; M0025 estimate £60,000 vs cap £75,000. | R8 applicable terms; data quality across knowledge and finance |
+* Rephrase Q109 in the partner's own words, for example "onshore wind acquisition in Scotland". Look at how each agent uses the NOSLegal hierarchy: Electricity (renewable) sits under Energy supply, and Q102 and Q105 roll sub-sectors up to Manufacturing and Hospitality services.
+* If you built the ontology with the agent, you can compare it with the supplied model. Repeat [the reference RDF import and manual binding](#route-b-import-the-challenge-1-reference-rdf) in a new item. Create `agent_ontology_reference` with the same data, rules, settings and instructions as `agent_ontology_rules`, then ask both agents the same questions.
 
 </details>
-
-4. **Compare both agents manually.**
-
-   * For each question, note its ID, whether each answer matches, and what differs if it does not. Judge the figures, items and period used, not the wording.
-   * If time allows, ask the remaining Challenge 1 questions (Q101 to Q109) the same way. Compare the number of matches over the same questions for both agents.
-   * The expected answers are computed from the reference extractions, so AI-extracted values that differ from them can cost marks.
-
-5. Look at the failures and the rules listed with each question. Typical patterns:
-
-   * Quarters taken from the calendar year rather than the May to April financial year (R1).
-   * WIP added up across periods (R3).
-   * Fee cap exposure without WIP (R4).
-   * The client's framework terms used where the matter has its own (R8).
-   * Similar matters not matched on sector and work type (R9).
-   * Industry totals that miss a sub-sector whose name does not repeat the industry word (R11) or a matter that is still open (R2).
-
-6. Read the scores with the set-up in mind:
-
-   * `agent_lakehouses` can query the same tables but has no ontology and only Block A, while `agent_ontology_rules` has the ontology, the rules you added to it and Block B.
-   * The difference between the two is what the ontology and its business rules add.
-
-Tip: if `agent_ontology_rules` says there is no data straight after you add or change the ontology, wait a few minutes and ask again. The data agent picks up ontology changes within 10 minutes, or straight away when you refresh its ontology context (see [Use Ontology as context in Fabric data agent](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-ontology-sources)).
-
-Stretch:
-
-* How close did the Ontology agent get? Optionally, repeat [the reference RDF import and manual binding](#optional-import-the-reference-rdf-instead) in a new item. Create `agent_ontology_reference` on it with the same settings and instructions as `agent_ontology_rules`, then compare their answers to the same questions. Keep the data, rules and agent instructions the same.
-* Add the know-how full text with Azure AI Search once you have scored `agent_ontology_rules` (see [Optional: the know-how full text with Azure AI Search](#optional-the-know-how-full-text-with-azure-ai-search)), then ask a narrative question such as "What does our practice note say about effort on onshore wind acquisitions in Scotland?" alongside the numbers.
 
 ## Challenge 3 (optional) - One sector language
 
 *Firm sectors were defined by business development and consolidated over time. Hotels sit in two firm sectors, Transport & Logistics was merged into Infrastructure & Projects, and some matters were opened as General / Unassigned. Matter markets mix places, sectors and client segments.*
 
-This challenge extends the shared ontology `onto_know_how` with the firm's own sectors and matter markets:
+This challenge adds the firm's own sectors and matter markets to the shared ontology:
 
-* Finish Challenge 1's ontology step first: fees are reported through the Sector type and matter-sector links that Challenge 1 adds.
+* Complete Part 0 and prepare the know-how tables with Notebook 02. Routes A and B extend an existing Challenge 1 ontology. If you skipped building that ontology, use Route C; it supplies the base types as well as the extension.
 * You'll ask the new questions in `agent_ontology_rules`. If you skipped Challenge 2, setup for that agent is included below. Part 0 loads the five additional tables.
 
-### Review the sector crosswalk
+Typical time: 60 minutes.
 
-1. Run [Notebook 03](notebooks/03_sector_mapping_ai.ipynb).
+<details>
+<summary>Optional: explore AI-proposed sector mappings with Notebook 03</summary>
 
-   * It:
-     * Scores every firm sector against every NOSLegal sector with `ai.similarity`.
-     * Asks the model to judge the top candidates (Exact, Includes, Overlaps, Not related) with `ai.generate_response`.
-     * Compares the proposals with the knowledge team's approved crosswalk.
-     * Classifies the matter markets with `ai.classify`.
+You do not need to run this notebook to extend the ontology. All routes use the approved crosswalk loaded in Part 0.
+
+1. Run [Notebook 03](notebooks/03_sector_mapping_ai.ipynb). It:
+
+   * Scores every firm sector against every NOSLegal sector with `ai.similarity`.
+   * Asks the model to judge the top candidates (Exact, Includes, Overlaps, Not related) with `ai.generate_response`.
+   * Compares the proposals with the knowledge team's approved crosswalk.
+   * Classifies the matter markets with `ai.classify`.
    * Proposals are saved as `sector_mappings_ai_proposed` with status Proposed.
-   * **Short of time?** Skip this notebook: the next steps use the knowledge team's approved crosswalk, which setup loads.
-
 2. Discuss the differences: which mappings would you approve? Where is the open-source description better than the firm's?
 
-### Extend the ontology
+</details>
 
-Use the same ontology you used in Challenge 1. Bind the approved `sector_mappings` table, not the experimental `sector_mappings_ai_proposed` table.
+### Choose your ontology route
 
-If you imported the combined RDF in Challenge 1, the new types already exist. Skip the prompt and go straight to **Bind or check the new types**. Otherwise select **Home > Ontology agent**, stay in **Plan** mode and paste the prompt. If the agent is unavailable and your ontology doesn't contain the new types, you can import the combined RDF into a new, empty item and manually bind both sets of types, starting with [the Challenge 1 settings](#check-the-challenge-1-bindings).
+All three routes use the approved `sector_mappings` table, not the experimental `sector_mappings_ai_proposed` table. Choose the route that matches your starting point:
+
+| What you did in Challenge 1 | Recommended route | What to do |
+|---|---|---|
+| Built with the Ontology agent (Route A) | **A — Extend with the Ontology agent** | Add the Challenge 3 types to your existing ontology and verify the bindings. |
+| Imported the Challenge 1 RDF and bound it manually (Route B) | [**B — Extend manually**](#route-b-extend-the-existing-ontology-manually) | Keep the same ontology. Add and bind the new types manually. |
+| Skipped building the ontology | [**C — Import the combined RDF**](#route-c-use-the-combined-rdf-and-bind-manually) | Start in a new item. Bind the types and add the rules for both challenges. |
+
+If the agent cannot extend the ontology on Route A, switch to Route B and finish manually in the same item.
+
+#### Route A: extend the existing ontology with the Ontology agent
+
+Open the ontology you used in Challenge 1. Select **Home > Ontology agent**, stay in **Plan** mode and paste the prompt below. Do not create a new ontology or import an RDF on this route.
 
 ```text
 Extend this ontology for Contoso Legal's sector alignment and financial
@@ -774,12 +790,93 @@ Do not apply changes or modify source tables.
 
 Review the preview to make sure the Challenge 1 types and bindings are unchanged. Switch to **Act** mode, apply the reviewed change to this ontology only, and export a copy via **Home > Export > RDF/XML (.rdf)**. Compare it with the [combined reference RDF](ontology/contoso-legal-know-how.rdf): **15 entity types, 24 relationship types and 144 data properties**. To have the agent help compare in **Plan** mode, attach a `.txt` copy with the RDF/XML text unchanged and ask it to list differences without applying changes. If it needs a fix, review it in **Plan** before applying it in **Act**.
 
-### Bind or check the new types
+Skip Routes B and C and continue with [the Challenge 3 bindings](#finish-the-challenge-3-bindings).
 
-For an import, bind the new types manually. For a generated extension, check the tables and keys below and correct any differences.
+#### Route B: extend the existing ontology manually
 
-1. **Entities:** select the type, open **Bind data**, choose the listed Lakehouse table, map matching columns to its properties and set the listed key.
-2. **Relationships:** select the relationship on the canvas. Set **Use mapping table** and select both endpoint properties. When **On**, also select the listed table and both **Match with** columns. When **Off**, join the listed properties directly. Save each binding. A missing market code means no `MatterInMarket` link, not a missing matter.
+Open the ontology you used in Challenge 1. Keep its types, bindings and rules. Do not import another RDF or use the Ontology agent on this route.
+
+Skip Route C and go straight to [the Challenge 3 bindings](#finish-the-challenge-3-bindings) to create and bind the new entity types, then create and bind the new relationships.
+
+#### Route C: use the combined RDF and bind manually
+
+Use this route to start with the combined model instead of building the Challenge 1 ontology first. It does not replace Part 0 or Notebook 02: the bindings still need those Lakehouse tables.
+
+1. Select **+ New item > Ontology** to create a new, empty item. Select **Import ontology**, choose the [combined reference RDF](ontology/contoso-legal-know-how.rdf), and select **Start import**. Expect **15 entity types and 24 relationship types**. Download the import log before closing the summary. The RDF contains the types, not their live bindings or business rules.
+2. Manually configure the Challenge 1 bindings and rules using the panel below. Then continue with **Finish the Challenge 3 bindings**. Do not use the Ontology agent to bind the imported types.
+
+<details>
+<summary>Route C only (required): add the Challenge 1 bindings and rules</summary>
+
+1. For each entity below, select it on the canvas and open **Bind data**. Choose the listed Lakehouse table, map the properties to the matching columns and set the listed key.
+2. For each relationship below, select it on the canvas and set **Use mapping table** and both endpoint properties as listed. When **On**, select the listed table and both **Match with** columns. When **Off**, use the endpoint properties directly. Save each binding.
+3. Select **Home > + Add > Rule** and add the listed rules with their definitions and concept links.
+
+**Entity bindings**
+
+| Entity type | Lakehouse | Table | Key property | Properties |
+|---|---|---|---|---|
+| Sector | `lh_knowledge` | `noslegal_sectors` | `sector_code` | 9 |
+| WorkType | `lh_knowledge` | `noslegal_work_types` | `work_type_code` | 8 |
+| Place | `lh_knowledge` | `noslegal_places` | `place_code` | 8 |
+| Client | `lh_finance` | `clients` | `client_id` | 9 |
+| Matter | `lh_finance` | `matters` | `matter_id` | 15 |
+| FinancialPeriod | `lh_finance` | `financial_periods` | `period_id` | 8 |
+| MatterFinancials | `lh_finance` | `matter_financials` | `matter_period_id` | 11 |
+| KnowHowDocument | `lh_knowledge` | `knowhow_documents` | `document_id` | 15 |
+| EngagementTerms | `lh_knowledge` | `engagement_terms` | `terms_id` | 18 |
+| PrecedentClause | `lh_knowledge` | `precedent_clauses` | `clause_id` | 11 |
+| ClauseUse | `lh_knowledge` | `clause_uses` | `clause_use_id` | 6 |
+| MatterLesson | `lh_knowledge` | `matter_lessons` | `lesson_id` | 5 |
+
+**Relationship bindings**
+
+| Relationship | Origin entity property | Target entity property | Use mapping table | Mapping table | Match with origin | Match with target |
+|---|---|---|---|---|---|---|
+| `SectorHasParent` | `Sector.parent_sector_code` | `Sector.sector_code` | Off | - | - | - |
+| `WorkTypeHasParent` | `WorkType.parent_work_type_code` | `WorkType.work_type_code` | Off | - | - | - |
+| `MatterForClient` | `Matter.client_id` | `Client.client_id` | Off | - | - | - |
+| `MatterHasWorkType` | `Matter.work_type_code` | `WorkType.work_type_code` | Off | - | - | - |
+| `MatterInSector` | `Matter.matter_id` | `Sector.sector_code` | On | `lh_finance.matter_sectors` | `matter_id` | `sector_code` |
+| `MatterGovernedBy` | `Matter.governing_law_code` | `Place.place_code` | Off | - | - | - |
+| `FinancialsForMatter` | `MatterFinancials.matter_id` | `Matter.matter_id` | Off | - | - | - |
+| `FinancialsInPeriod` | `MatterFinancials.period_id` | `FinancialPeriod.period_id` | Off | - | - | - |
+| `DocumentForClient` | `KnowHowDocument.client_id` | `Client.client_id` | Off | - | - | - |
+| `TermsFromDocument` | `EngagementTerms.document_id` | `KnowHowDocument.document_id` | Off | - | - | - |
+| `TermsForClient` | `EngagementTerms.client_id` | `Client.client_id` | Off | - | - | - |
+| `TermsForMatter` | `EngagementTerms.matter_id` | `Matter.matter_id` | Off | - | - | - |
+| `TermsGovernedBy` | `EngagementTerms.governing_law_code` | `Place.place_code` | Off | - | - | - |
+| `MatterHasApplicableTerms` | `Matter.matter_id` | `EngagementTerms.terms_id` | On | `lh_knowledge.matter_applicable_terms` | `matter_id` | `terms_id` |
+| `ClauseUseOnMatter` | `ClauseUse.matter_id` | `Matter.matter_id` | Off | - | - | - |
+| `ClauseUseOfPrecedent` | `ClauseUse.clause_id` | `PrecedentClause.clause_id` | Off | - | - | - |
+| `LessonForMatter` | `MatterLesson.matter_id` | `Matter.matter_id` | Off | - | - | - |
+
+**Business rules**
+
+| ID | Name | Definition (paste as the rule definition) | Link to | Questions that test it |
+|---|---|---|---|---|
+| R1 | Financial calendar | Contoso Legal's financial year runs from 1 May to 30 April and is named after the year in which it ends: FY27 is 1 May 2026 to 30 April 2027. Periods run P01 (May) to P12 (April). Quarters: Q1 = P01-P03 (May-Jul), Q2 = P04-P06 (Aug-Oct), Q3 = P07-P09 (Nov-Jan), Q4 = P10-P12 (Feb-Apr). Always use FinancialPeriod, never calendar years, when a question mentions FY, periods or quarters. | **Entity types:** `FinancialPeriod`, `MatterFinancials` | Q101, Q102, Q104, Q105, Q302, Q303 |
+| R2 | Fees billed | Fees billed are professional fees on issued bills, excluding VAT and disbursements, recognised in the financial period of the bill date. "Revenue" and "billings" mean fees billed in this model. Use the bill date or financial period to decide which fees fall in the reporting period. Do not use matter status, open date or close date as billing filters unless the question asks for a specific set of matters. Open matters can bill, and closed matters can still be billed after they close. | **Property:** `MatterFinancials.fees_billed_gbp` | Q101, Q104, Q105, Q107, Q302, Q303 |
+| R3 | Work in progress | WIP is recorded time at standard rates that has been neither billed nor written off. wip_closing_gbp is a closing balance at period end: never add it up across periods; use the value for the requested period (default: the latest closed period, FY27-P07). | **Property:** `MatterFinancials.wip_closing_gbp` | Q103 |
+| R4 | Fee cap exposure | Monitor a matter when its applicable terms (R8) have a non-null, positive fee_cap_gbp, regardless of the fee_arrangement value. Fee-cap usage = (fees billed to date + WIP at the as-of date) / fee_cap_gbp. Sum fees_billed_gbp across all matter periods through the as-of period. Use wip_closing_gbp for the as-of period only. If that WIP is missing, report it as missing, not zero. A matter is at risk at 90% or more of its cap and over cap above 100%. | **Entity types:** `EngagementTerms`, `MatterFinancials`, `Matter` | Q103 |
+| R5 | Report by primary sector | A matter can be tagged with several NOSLegal sectors. Report fees, hours and WIP by the matter's primary sector only (is_primary = true) so nothing is double counted. When the sector asked about is a top-level sector, including one chosen for an industry under R11, roll its sub-sectors up into it with SectorHasParent. When it is a sub-sector, such as Hotels and accommodation services, use that sub-sector alone: never widen it to its parent sector or add sibling sub-sectors. | **Entity types:** `Sector`, `Matter`; **Relationship type:** `MatterInSector` | Q102, Q105, Q302, Q303 |
+| R8 | Applicable terms | Matter-specific terms of engagement take precedence over the client's framework terms. MatterHasApplicableTerms already applies this rule; use it rather than joining terms to matters through the client. | **Entity types:** `EngagementTerms`, `Matter` | Q103, Q106, Q107, Q108 |
+| R9 | Similar matters | Two matters are similar when they share the same primary NOSLegal level-2 sector and the same level-2 work type; the same governing-law jurisdiction makes the match stronger. Use closed matters for benchmarks of hours and fees. | **Entity types:** `Matter`, `Sector`, `WorkType`, `Place` | Q109 |
+| R10 | Evidence and jurisdictions | Values extracted from know-how documents are provisional unless review_status is Reviewed: cite the document_id and quote. Governing law uses NOSLegal place codes: GB-EAW England and Wales, GB-SCT Scotland, GB-NIR Northern Ireland. Never use GB alone for governing law. | **Entity types:** `KnowHowDocument`, `EngagementTerms`, `Place` | Q107, Q109 |
+| R11 | Industries mean whole sectors | An industry named in a question, such as "manufacturing", "hospitality" or "renewables", means the one NOSLegal sector closest in meaning, at whatever level (Manufacturing is a top-level sector, Electricity (renewable) a sub-sector), together with every sub-sector under it, by the matter's primary sector (R5), even when a sub-sector's name does not repeat the industry word. Keep matters whose primary sector code is that code or starts with it and a hyphen (in SQL: sector_code = 'sec-xxx' OR sector_code LIKE 'sec-xxx-%'); no join to the taxonomy is needed. Never build the list of sectors by matching words in sector, client, matter or document names. Use firm (BD) sectors only when a question asks about them, for example "our Real Estate sector", even if one has a similar name. | **Entity types:** `Sector`, `Matter`; **Relationship types:** `SectorHasParent`, `MatterInSector` | Q102, Q105, Q302 |
+
+</details>
+
+### Finish the Challenge 3 bindings
+
+All three routes continue here. Expect **15 entity types and 24 relationship types** across the two challenges.
+
+* **Route A:** check that the agent's extension uses the settings below. Correct any differences before moving on.
+* **Route B:** create and bind the new types manually as described below. Keep your Challenge 1 setup.
+* **Route C:** the import already created the types. Bind them manually using the tables below.
+
+1. **Entities:** on Route B, create each missing type from the entity table with **Home > + Add > Entity type**. Select the type and open **Bind data** (or **Add properties from data** for a new type). Choose the listed Lakehouse table, map matching columns to its properties and set the listed key. For an existing binding, verify it in **Configure > Properties**.
+2. **Relationships:** on Route B, create each missing relationship with **Home > + Add > Relationship type**. The origin and target types are the names before the dots in the endpoint property columns. Select the relationship on the canvas, set **Use mapping table**, and select both endpoint properties. When **On**, also select the listed table and both **Match with** columns. When **Off**, use the listed endpoint properties directly. Save each binding you add or change. A missing market code means no `MatterInMarket` link, not a missing matter.
 
 **Entity bindings**
 
@@ -803,11 +900,11 @@ For an import, bind the new types manually. For a generated extension, check the
 
 ### Add the new rules and test the extension
 
-Select **Home > + Add > Rule** and add the two rules below, linking the listed concepts. Keep the Challenge 1 rules; R1, R2, R5 and R11 still apply.
+Once the Challenge 3 bindings are in place, select **Home > + Add > Rule** and add the two rules below, linking the listed concepts. Keep the Challenge 1 rules; R1, R2, R5 and R11 still apply.
 
 | ID | Name | Definition (paste as the rule definition) | Link to | Questions that test it |
 |---|---|---|---|---|
-| R6 | Approved crosswalk only | Use only SectorMapping rows with status Approved for reporting. Proposed rows, including AI-assisted proposals, are under review by the knowledge team and business development. The firm sector a matter is recorded under is the one on the matter (MatterRecordedUnderFirmSector), and its NOSLegal sectors are those in MatterInSector: never derive either from a SectorMapping. A mapping can suggest which firm sector a matter should be under, for example when it is General / Unassigned. | **Entity types:** `SectorMapping`, `FirmSector`, `Matter`; **Relationship type:** `MatterRecordedUnderFirmSector` | Q301, Q303 |
+| R6 | Approved crosswalk only | When using the firm-to-NOSLegal crosswalk, use only SectorMapping rows with status Approved. Proposed rows, including AI-assisted proposals, are under review by the knowledge team and business development. The firm sector a matter is recorded under is the one on the matter (MatterRecordedUnderFirmSector), and its NOSLegal sectors are those in MatterInSector: never derive either from a SectorMapping. A mapping can suggest which firm sector a matter should be under, for example when it is General / Unassigned. | **Entity types:** `SectorMapping`, `FirmSector`, `Matter`; **Relationship type:** `MatterRecordedUnderFirmSector` | Q301, Q303 |
 | R7 | Markets are not sectors | A FirmMarket (matter market) has a market_kind of Place, Sector, Client segment or Theme. Place markets map to NOSLegal places and Sector markets to NOSLegal sectors. Never report a market as if it were a sector. | **Entity types:** `FirmMarket`, `Place`, `Sector` | - |
 
 Suggested rule metadata: `category: taxonomy`; `owner: Data team` or `owner: Knowledge team`.
@@ -815,7 +912,7 @@ Suggested rule metadata: `category: taxonomy`; `owner: Data team` or `owner: Kno
 <details>
 <summary>Set up agent_ontology_rules if you skipped Challenge 2</summary>
 
-Create a **data agent** named `agent_ontology_rules`, set **Runtime** to **Preview** and add your extended ontology as its source. Do not add the Lakehouses separately; the ontology brings them as data sources. Paste the following into **Agent instructions** and publish the data agent.
+Create a **data agent** named `agent_ontology_rules`, set **Runtime** to **Preview** and add your extended ontology as its source. Do not add the Lakehouses separately; the ontology brings them as data sources. If your types have different names, substitute your names in the text below before pasting it into **Agent instructions**. Then publish the data agent.
 
 ```text
 You support the data and knowledge teams of Contoso Legal LLP, a fictional law firm. All clients, matters and amounts are fictional.
@@ -826,20 +923,17 @@ If a question is ambiguous (for example sector versus market), say which interpr
 Support group by in GQL.
 
 Business rules:
-R1 Financial year runs 1 May to 30 April and is named after the year it ends (FY27 = 1 May 2026 to 30 April 2027). P01 = May ... P12 = April. Q1 = P01-P03, Q2 = P04-P06, Q3 = P07-P09, Q4 = P10-P12. Use FinancialPeriod for any FY, period or quarter.
-R2 Fees billed exclude VAT and disbursements and belong to the period of the bill date. Revenue and billings mean fees billed.
-R3 WIP (wip_closing_gbp) is a period-end balance. Never sum it across periods; take the requested period, default FY27-P07.
-R4 Fee-cap usage and alerts
-A matter is subject to fee-cap monitoring where its applicable terms (determined under R8, with matter-specific terms taking precedence over client-framework terms) contain a non-null, positive fee_cap_gbp, irrespective of the fee_arrangement value.
-Fee-cap usage = (fees billed to date + WIP at the as-of date) / fee_cap_gbp.
-Fees billed to date are the sum of fees_billed_gbp across all matter periods up to and including the as-of period. WIP is wip_closing_gbp for the as-of period only—never sum WIP across periods. If as-of-period WIP is missing, report it as missing and do not treat it as zero.
-A matter is at risk at 90% or more of its fee cap and over cap above 100%.
-R5 Report fees, hours and WIP by the matter's primary NOSLegal sector only (is_primary = true). Roll sub-sectors up with the parent sector.
-R6 Use only Approved sector mappings for reporting.
-R7 Matter markets are not sectors: use market_kind (Place, Sector, Client segment, Theme).
-R8 Use MatterHasApplicableTerms to find the terms that apply to a matter (matter-specific terms win over client framework terms).
-R9 Similar matters share the primary NOSLegal level-2 sector and level-2 work type; same governing law is a stronger match. Benchmark on closed matters.
-R10 Governing law codes: GB-EAW England and Wales, GB-SCT Scotland, GB-NIR Northern Ireland. Extracted values are provisional unless review_status = Reviewed.
+R1 Financial calendar: Contoso Legal's financial year runs from 1 May to 30 April and is named after the year in which it ends: FY27 is 1 May 2026 to 30 April 2027. Periods run P01 (May) to P12 (April). Quarters: Q1 = P01-P03 (May-Jul), Q2 = P04-P06 (Aug-Oct), Q3 = P07-P09 (Nov-Jan), Q4 = P10-P12 (Feb-Apr). Always use FinancialPeriod, never calendar years, when a question mentions FY, periods or quarters.
+R2 Fees billed: Fees billed are professional fees on issued bills, excluding VAT and disbursements, recognised in the financial period of the bill date. "Revenue" and "billings" mean fees billed in this model. Use the bill date or financial period to decide which fees fall in the reporting period. Do not use matter status, open date or close date as billing filters unless the question asks for a specific set of matters. Open matters can bill, and closed matters can still be billed after they close.
+R3 Work in progress: WIP is recorded time at standard rates that has been neither billed nor written off. wip_closing_gbp is a closing balance at period end: never add it up across periods; use the value for the requested period (default: the latest closed period, FY27-P07).
+R4 Fee cap exposure: Monitor a matter when its applicable terms (R8) have a non-null, positive fee_cap_gbp, regardless of the fee_arrangement value. Fee-cap usage = (fees billed to date + WIP at the as-of date) / fee_cap_gbp. Sum fees_billed_gbp across all matter periods through the as-of period. Use wip_closing_gbp for the as-of period only. If that WIP is missing, report it as missing, not zero. A matter is at risk at 90% or more of its cap and over cap above 100%.
+R5 Report by primary sector: A matter can be tagged with several NOSLegal sectors. Report fees, hours and WIP by the matter's primary sector only (is_primary = true) so nothing is double counted. When the sector asked about is a top-level sector, including one chosen for an industry under R11, roll its sub-sectors up into it with SectorHasParent. When it is a sub-sector, such as Hotels and accommodation services, use that sub-sector alone: never widen it to its parent sector or add sibling sub-sectors.
+R6 Approved crosswalk only: When using the firm-to-NOSLegal crosswalk, use only SectorMapping rows with status Approved. Proposed rows, including AI-assisted proposals, are under review by the knowledge team and business development. The firm sector a matter is recorded under is the one on the matter (MatterRecordedUnderFirmSector), and its NOSLegal sectors are those in MatterInSector: never derive either from a SectorMapping. A mapping can suggest which firm sector a matter should be under, for example when it is General / Unassigned.
+R7 Markets are not sectors: A FirmMarket (matter market) has a market_kind of Place, Sector, Client segment or Theme. Place markets map to NOSLegal places and Sector markets to NOSLegal sectors. Never report a market as if it were a sector.
+R8 Applicable terms: Matter-specific terms of engagement take precedence over the client's framework terms. MatterHasApplicableTerms already applies this rule; use it rather than joining terms to matters through the client.
+R9 Similar matters: Two matters are similar when they share the same primary NOSLegal level-2 sector and the same level-2 work type; the same governing-law jurisdiction makes the match stronger. Use closed matters for benchmarks of hours and fees.
+R10 Evidence and jurisdictions: Values extracted from know-how documents are provisional unless review_status is Reviewed: cite the document_id and quote. Governing law uses NOSLegal place codes: GB-EAW England and Wales, GB-SCT Scotland, GB-NIR Northern Ireland. Never use GB alone for governing law.
+R11 Industries mean whole sectors: An industry named in a question, such as "manufacturing", "hospitality" or "renewables", means the one NOSLegal sector closest in meaning, at whatever level (Manufacturing is a top-level sector, Electricity (renewable) a sub-sector), together with every sub-sector under it, by the matter's primary sector (R5), even when a sub-sector's name does not repeat the industry word. Keep matters whose primary sector code is that code or starts with it and a hyphen (in SQL: sector_code = 'sec-xxx' OR sector_code LIKE 'sec-xxx-%'); no join to the taxonomy is needed. Never build the list of sectors by matching words in sector, client, matter or document names. Use firm (BD) sectors only when a question asks about them, for example "our Real Estate sector", even if one has a similar name.
 ```
 
 </details>
@@ -875,7 +969,125 @@ You need an Azure AI Search service on the Basic tier or higher, in the same Mic
    * **Settings > Semantic ranker:** select the **Free** plan.
    * **Access control (IAM):** assign **Search Index Data Contributor** and **Search Index Data Reader** to yourself and to everyone who will ask the agent questions. The data agent searches the index as the person asking.
 2. **Let the search service read the Lakehouse.** In the Fabric workspace, select **Manage access > Add people or groups**, search for the search service's name and add it as **Contributor**. The Fabric setting *Users can access data stored in OneLake with apps external to Fabric* must be on; it is on by default.
-3. **Index the PDFs.** Create a notebook, attach `lh_knowledge` as the default Lakehouse, paste [the indexing cell](#the-indexing-cell) below, set `SEARCH_ENDPOINT` and `SEARCH_ADMIN_KEY` and run it. The indexer does not support SharePoint shortcuts, so the cell first copies the PDFs from `Files/knowhow` into an ordinary folder, `Files/knowhow_index`. It then creates the index `knowhow-fulltext`, with a `filePath` field so that the data agent can show its sources and a semantic configuration, runs the indexer and tries a search. Expect 74 documents, and `KH-PN-002.pdf`, the onshore wind practice note, at the top of the test search.
+3. **Index the PDFs.** Create a notebook, attach `lh_knowledge` as the default Lakehouse, and paste the code directly below. Set `SEARCH_ENDPOINT` and `SEARCH_ADMIN_KEY`, then run it. The cell copies the PDFs to `Files/knowhow_index` because the indexer cannot read SharePoint shortcuts. It creates and runs the indexer, then tests search. Expect 74 documents and `KH-PN-002.pdf` (the onshore wind practice note) at the top of the test results.
+
+   <details>
+   <summary>Copy the indexing cell</summary>
+
+   ```python
+   # Index the know-how PDFs in Azure AI Search. Attach lh_knowledge as the default Lakehouse.
+   SEARCH_ENDPOINT = "https://<your-search-service>.search.windows.net"
+   SEARCH_ADMIN_KEY = ""            # Keys > Primary admin key (or read it from Azure Key Vault)
+   INDEX_NAME = "knowhow-fulltext"
+   INDEX_FOLDER = "knowhow_index"   # an ordinary folder: the indexer cannot read a SharePoint shortcut
+   API_VERSION = "2026-10-01"
+
+   import glob, os, shutil, time
+   import requests, notebookutils
+
+   if not SEARCH_ADMIN_KEY or "<" in SEARCH_ENDPOINT:
+       raise ValueError("Set SEARCH_ENDPOINT and SEARCH_ADMIN_KEY first.")
+   ctx = notebookutils.runtime.context
+   if ctx.get("defaultLakehouseName") != "lh_knowledge":
+       raise ValueError("Attach lh_knowledge as the notebook's default Lakehouse, then rerun.")
+   WORKSPACE_ID, LAKEHOUSE_ID = ctx["currentWorkspaceId"], ctx["defaultLakehouseId"]
+
+   # 1. Copy the PDFs from Files/knowhow into the ordinary folder
+   src, dst = "/lakehouse/default/Files/knowhow", f"/lakehouse/default/Files/{INDEX_FOLDER}"
+   pdfs = sorted(glob.glob(f"{src}/*/*.pdf"))
+   if not pdfs:
+       raise FileNotFoundError(f"No PDFs in {src}: finish Part 0 step 3 first.")
+   for path in pdfs:
+       target = os.path.join(dst, os.path.relpath(path, src))
+       os.makedirs(os.path.dirname(target), exist_ok=True)
+       shutil.copyfile(path, target)
+   print(f"Copied {len(pdfs)} PDFs to Files/{INDEX_FOLDER}")   # expect 74
+
+   # 2. Create the data source, index and indexer, and run the indexer
+   DATASOURCE, INDEXER = f"{INDEX_NAME}-ds", f"{INDEX_NAME}-indexer"
+   HEADERS = {"api-key": SEARCH_ADMIN_KEY, "Content-Type": "application/json"}
+
+   def call(method, path, body=None, ok=(200, 201, 204)):
+       r = requests.request(method, f"{SEARCH_ENDPOINT.rstrip('/')}/{path}",
+                            params={"api-version": API_VERSION}, headers=HEADERS, json=body)
+       if r.status_code not in ok:
+           raise RuntimeError(f"{method} {path} returned {r.status_code}: {r.text[:500]}")
+       return r.json() if r.content else None
+
+   INDEX = {
+       "name": INDEX_NAME,
+       "fields": [
+           {"name": "id", "type": "Edm.String", "key": True, "searchable": False},
+           {"name": "title", "type": "Edm.String", "searchable": True, "filterable": True},
+           {"name": "content", "type": "Edm.String", "searchable": True},
+           {"name": "filePath", "type": "Edm.String", "searchable": False, "filterable": True},
+       ],
+       "semantic": {"defaultConfiguration": "default", "configurations": [{
+           "name": "default",
+           "prioritizedFields": {"titleField": {"fieldName": "title"},
+                                 "prioritizedContentFields": [{"fieldName": "content"}]}}]},
+   }
+   INDEXER_DEFINITION = {
+       "name": INDEXER, "dataSourceName": DATASOURCE, "targetIndexName": INDEX_NAME,
+       "parameters": {"configuration": {"indexedFileNameExtensions": ".pdf",
+                                        "dataToExtract": "contentAndMetadata"}},
+       "fieldMappings": [
+           {"sourceFieldName": "metadata_storage_path", "targetFieldName": "id",
+            "mappingFunction": {"name": "base64Encode"}},
+           {"sourceFieldName": "metadata_storage_name", "targetFieldName": "title"},
+           {"sourceFieldName": "metadata_storage_path", "targetFieldName": "filePath"},
+       ],
+   }
+
+   def build(folder):
+       """Recreate the data source, index and indexer for one folder, wait for the run and count the documents."""
+       call("DELETE", f"indexers/{INDEXER}", ok=(204, 404))
+       call("DELETE", f"indexes/{INDEX_NAME}", ok=(204, 404))
+       call("PUT", f"datasources/{DATASOURCE}", {
+           "name": DATASOURCE, "type": "onelake",
+           "credentials": {"connectionString": f"ResourceId={WORKSPACE_ID}"},
+           "container": {"name": LAKEHOUSE_ID, "query": folder}})
+       call("PUT", f"indexes/{INDEX_NAME}", INDEX)
+       call("PUT", f"indexers/{INDEXER}", INDEXER_DEFINITION)   # a new indexer runs straight away
+       last = {}
+       for _ in range(60):
+           time.sleep(10)
+           last = call("GET", f"indexers/{INDEXER}/status").get("lastResult") or {}
+           if last.get("status") not in (None, "inProgress"):
+               break
+       time.sleep(5)
+       found = call("POST", f"indexes/{INDEX_NAME}/docs/search", {"search": "*", "count": True, "top": 0})
+       return last, found["@odata.count"]
+
+   # Microsoft's guide does not say whether the folder is relative to Files, so try both forms
+   for folder in (INDEX_FOLDER, f"Files/{INDEX_FOLDER}"):
+       try:
+           last, documents = build(folder)
+       except RuntimeError as e:
+           print(f"Folder {folder}: {e}")
+           continue
+       print(f"Folder {folder}: indexer {last.get('status')}, {last.get('itemsProcessed')} processed, "
+             f"{last.get('itemsFailed')} failed, {documents} documents in the index")
+       for error in (last.get("errors") or [])[:3]:
+           print("   ", error.get("errorMessage"))
+       if documents:
+           break
+   else:
+       raise RuntimeError("Nothing was indexed: see the errors above and 'If something goes wrong' in the guide.")
+
+   # 3. Test search: KH-PN-002.pdf, the onshore wind practice note, should come first
+   query = {"search": "effort on onshore wind acquisitions in Scotland", "select": "title,filePath", "top": 3}
+   try:
+       hits = call("POST", f"indexes/{INDEX_NAME}/docs/search", {**query, "queryType": "semantic"})
+   except RuntimeError as e:
+       print("Semantic search failed (is the semantic ranker on?), so this test uses keyword search:", e)
+       hits = call("POST", f"indexes/{INDEX_NAME}/docs/search", query)
+   for hit in hits["value"]:
+       print(hit["title"], "|", hit["filePath"])
+   ```
+
+   </details>
+
 4. **Ask before you add.** In a fresh chat with `agent_ontology_rules`, ask the fee-cap question and then the follow-up. Keep the answers:
 
    > As at 30 November 2026 (end of FY27 P07), which open capped-fee matters have used at least 90% of their fee cap? Show the cap, fees billed to date, WIP and the percentage used.
@@ -901,125 +1113,11 @@ If something goes wrong:
 
 Connecting a data agent to an Azure AI Search index is in preview. See Microsoft's [data agent guide](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-ai-search-index) and [OneLake indexer guide](https://learn.microsoft.com/en-us/azure/search/search-how-to-index-onelake-files).
 
-### The indexing cell
-
-```python
-# Index the know-how PDFs in Azure AI Search. Attach lh_knowledge as the default Lakehouse.
-SEARCH_ENDPOINT = "https://<your-search-service>.search.windows.net"
-SEARCH_ADMIN_KEY = ""            # Keys > Primary admin key (or read it from Azure Key Vault)
-INDEX_NAME = "knowhow-fulltext"
-INDEX_FOLDER = "knowhow_index"   # an ordinary folder: the indexer cannot read a SharePoint shortcut
-API_VERSION = "2026-10-01"
-
-import glob, os, shutil, time
-import requests, notebookutils
-
-if not SEARCH_ADMIN_KEY or "<" in SEARCH_ENDPOINT:
-    raise ValueError("Set SEARCH_ENDPOINT and SEARCH_ADMIN_KEY first.")
-ctx = notebookutils.runtime.context
-if ctx.get("defaultLakehouseName") != "lh_knowledge":
-    raise ValueError("Attach lh_knowledge as the notebook's default Lakehouse, then rerun.")
-WORKSPACE_ID, LAKEHOUSE_ID = ctx["currentWorkspaceId"], ctx["defaultLakehouseId"]
-
-# 1. Copy the PDFs from Files/knowhow into the ordinary folder
-src, dst = "/lakehouse/default/Files/knowhow", f"/lakehouse/default/Files/{INDEX_FOLDER}"
-pdfs = sorted(glob.glob(f"{src}/*/*.pdf"))
-if not pdfs:
-    raise FileNotFoundError(f"No PDFs in {src}: finish Part 0 step 3 first.")
-for path in pdfs:
-    target = os.path.join(dst, os.path.relpath(path, src))
-    os.makedirs(os.path.dirname(target), exist_ok=True)
-    shutil.copyfile(path, target)
-print(f"Copied {len(pdfs)} PDFs to Files/{INDEX_FOLDER}")   # expect 74
-
-# 2. Create the data source, index and indexer, and run the indexer
-DATASOURCE, INDEXER = f"{INDEX_NAME}-ds", f"{INDEX_NAME}-indexer"
-HEADERS = {"api-key": SEARCH_ADMIN_KEY, "Content-Type": "application/json"}
-
-def call(method, path, body=None, ok=(200, 201, 204)):
-    r = requests.request(method, f"{SEARCH_ENDPOINT.rstrip('/')}/{path}",
-                         params={"api-version": API_VERSION}, headers=HEADERS, json=body)
-    if r.status_code not in ok:
-        raise RuntimeError(f"{method} {path} returned {r.status_code}: {r.text[:500]}")
-    return r.json() if r.content else None
-
-INDEX = {
-    "name": INDEX_NAME,
-    "fields": [
-        {"name": "id", "type": "Edm.String", "key": True, "searchable": False},
-        {"name": "title", "type": "Edm.String", "searchable": True, "filterable": True},
-        {"name": "content", "type": "Edm.String", "searchable": True},
-        {"name": "filePath", "type": "Edm.String", "searchable": False, "filterable": True},
-    ],
-    "semantic": {"defaultConfiguration": "default", "configurations": [{
-        "name": "default",
-        "prioritizedFields": {"titleField": {"fieldName": "title"},
-                              "prioritizedContentFields": [{"fieldName": "content"}]}}]},
-}
-INDEXER_DEFINITION = {
-    "name": INDEXER, "dataSourceName": DATASOURCE, "targetIndexName": INDEX_NAME,
-    "parameters": {"configuration": {"indexedFileNameExtensions": ".pdf",
-                                     "dataToExtract": "contentAndMetadata"}},
-    "fieldMappings": [
-        {"sourceFieldName": "metadata_storage_path", "targetFieldName": "id",
-         "mappingFunction": {"name": "base64Encode"}},
-        {"sourceFieldName": "metadata_storage_name", "targetFieldName": "title"},
-        {"sourceFieldName": "metadata_storage_path", "targetFieldName": "filePath"},
-    ],
-}
-
-def build(folder):
-    """Recreate the data source, index and indexer for one folder, wait for the run and count the documents."""
-    call("DELETE", f"indexers/{INDEXER}", ok=(204, 404))
-    call("DELETE", f"indexes/{INDEX_NAME}", ok=(204, 404))
-    call("PUT", f"datasources/{DATASOURCE}", {
-        "name": DATASOURCE, "type": "onelake",
-        "credentials": {"connectionString": f"ResourceId={WORKSPACE_ID}"},
-        "container": {"name": LAKEHOUSE_ID, "query": folder}})
-    call("PUT", f"indexes/{INDEX_NAME}", INDEX)
-    call("PUT", f"indexers/{INDEXER}", INDEXER_DEFINITION)   # a new indexer runs straight away
-    last = {}
-    for _ in range(60):
-        time.sleep(10)
-        last = call("GET", f"indexers/{INDEXER}/status").get("lastResult") or {}
-        if last.get("status") not in (None, "inProgress"):
-            break
-    time.sleep(5)
-    found = call("POST", f"indexes/{INDEX_NAME}/docs/search", {"search": "*", "count": True, "top": 0})
-    return last, found["@odata.count"]
-
-# Microsoft's guide does not say whether the folder is relative to Files, so try both forms
-for folder in (INDEX_FOLDER, f"Files/{INDEX_FOLDER}"):
-    try:
-        last, documents = build(folder)
-    except RuntimeError as e:
-        print(f"Folder {folder}: {e}")
-        continue
-    print(f"Folder {folder}: indexer {last.get('status')}, {last.get('itemsProcessed')} processed, "
-          f"{last.get('itemsFailed')} failed, {documents} documents in the index")
-    for error in (last.get("errors") or [])[:3]:
-        print("   ", error.get("errorMessage"))
-    if documents:
-        break
-else:
-    raise RuntimeError("Nothing was indexed: see the errors above and 'If something goes wrong' in the guide.")
-
-# 3. Test search: KH-PN-002.pdf, the onshore wind practice note, should come first
-query = {"search": "effort on onshore wind acquisitions in Scotland", "select": "title,filePath", "top": 3}
-try:
-    hits = call("POST", f"indexes/{INDEX_NAME}/docs/search", {**query, "queryType": "semantic"})
-except RuntimeError as e:
-    print("Semantic search failed (is the semantic ranker on?), so this test uses keyword search:", e)
-    hits = call("POST", f"indexes/{INDEX_NAME}/docs/search", query)
-for hit in hits["value"]:
-    print(hit["title"], "|", hit["filePath"])
-```
-
 ## Known issues and tips
 
 * Ontology import works only into an empty ontology item. Review the import summary before closing it.
 * The Ontology agent's conversation lives in your browser tab: refreshing or closing the page ends it, and the agent starts afresh next time. Applying a change has no undo in the conversation; restore an earlier definition from the ontology's version history.
-* If the Ontology agent is unavailable, ask the Fabric administrator to check the Copilot and cross-geo processing settings in Part 0, and meanwhile use the [optional import route](#optional-import-the-reference-rdf-instead).
+* If the Ontology agent is unavailable, ask the Fabric administrator to check the Copilot and cross-geo processing settings in Part 0. Meanwhile, use [Route B in Challenge 1](#route-b-import-the-challenge-1-reference-rdf) or [Route B in Challenge 3](#route-b-extend-the-existing-ontology-manually) to continue without the agent.
 * A data agent does not currently work with an ontology that uses semantic models for binding: bind to Lakehouse tables, as here.
 * Add "Support group by in GQL" to agent instructions to help aggregation.
 * Multimodal AI functions read PDF, images and text files, not Word: convert .docx to PDF or extract text first.
@@ -1027,4 +1125,4 @@ for hit in hits["value"]:
 * If notebook 02 raises `RuntimeError: This event loop is already running`, rerun its setup cells: the installation cell includes `nest_asyncio`, and the imports cell calls `nest_asyncio.apply()` before importing the pandas AI functions. Installing packages can restart Python, so rerun the notebook from the top after installation. See the [pandas AI functions runtime compatibility guidance](https://learn.microsoft.com/en-us/fabric/data-science/ai-functions/runtime-2-0-workarounds#configure-pandas-ai-functions).
 * If notebook 02 raises `DeploymentConfigNotFound` from `/openai/responses`, rerun its imports/setup cell: it explicitly selects `gpt-5-mini` and the Responses API using the [Fabric Runtime 2.0 compatibility settings](https://learn.microsoft.com/en-us/fabric/data-science/ai-functions/runtime-2-0-workarounds#configure-pandas-ai-functions). Older runtime defaults can select an unavailable deployment such as `gpt-4.1-mini`. Keep `api_type="responses"` for `column_type="path"`: file-based PDF input does not support `chat_completions`. If the error persists with these settings, ask the Fabric administrator to check AI endpoint availability and tenant settings.
 * Why AI functions? They need no Azure resources, so everyone can run them in their own workspace. For production, the firm should consider Azure Content Understanding, which reads Word files and returns a confidence score and source location for every field: see `docs/extraction-options.md`.
-* Stuck generating the data from the PDFs? Use the reference extractions in `evaluation/reference_extractions`, as described under Part 1.
+* Stuck generating the data from the PDFs? Set `USE_REFERENCE_EXTRACTIONS = True` in Notebook 02 and rerun it to load the reviewed rows without AI.
