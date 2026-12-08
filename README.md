@@ -37,7 +37,7 @@ Participants work independently, each in their own Fabric workspace, and follow 
 
 | If you are | Read |
 |---|---|
-| A participant | [`hackathon-instructions.md`](hackathon-instructions.md): setup (Part 0), the common ontology steps and each challenge |
+| A participant | [`hackathon-instructions.md`](hackathon-instructions.md): one walkthrough from setup (Part 0) through each challenge, with prompts, bindings and rules where you use them |
 | Looking for the big picture | [`docs/architecture.md`](docs/architecture.md): layers, data flow, ontology model, SharePoint connection options |
 | Planning for production | [`docs/extraction-options.md`](docs/extraction-options.md): why the hackathon uses AI functions, why production should consider Azure Content Understanding, and where Document Intelligence fits |
 | A facilitator or coach | [`facilitator-guide.md`](facilitator-guide.md): agenda, morning session outline, demo storyline, preparation timeline, risks |
