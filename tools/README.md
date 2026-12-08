@@ -8,7 +8,7 @@ python extract_knowhow.py    # every knowledge CSV and the reference extractions
 python gen_eval.py           # question bank and expected answers
 python onto.py               # RDF files and bindings.md
 python gen_nb01.py           # notebook 01
-python gen_nb234.py          # notebooks 02-04
+python gen_nb234.py          # notebooks 02 and 03
 python gen_architecture.py   # docs/images/legal-ontology-architecture.png (needs matplotlib)
 ```
 

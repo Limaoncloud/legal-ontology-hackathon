@@ -24,7 +24,7 @@ The know-how itself (terms of engagement, precedent clauses, clause uses and les
 | `data/finance/*.csv` | `Files/workshop/input/finance/` |
 | `data/knowledge/*.csv` | `Files/workshop/input/knowledge/` |
 | `data/knowledge/documents/` (or a SharePoint shortcut to the know-how libraries) | `Files/knowhow/` |
-| `evaluation/question_bank.csv` and the `evaluation/reference_extractions` folder (used by notebooks 02 and 04, not by this one) | `Files/workshop/input/evaluation/` |
+| The `evaluation/reference_extractions` folder (used by notebook 02, not by this one) | `Files/workshop/input/evaluation/` |
 
 **Checkpoint 0:** both SQL analytics endpoints list their tables (7 in `lh_knowledge`, 10 in `lh_finance`) and `lh_knowledge.knowhow_documents` has 74 rows.
 

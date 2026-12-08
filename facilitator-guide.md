@@ -21,7 +21,7 @@ Show a law firm's data team, and the knowledge team through them, that an ontolo
 
 Suggested coaches: Challenge 1 David (terms of engagement) and Terry (past matters), Challenge 2 David, Challenge 3 Ines, environment and capacity Bex. Everyone starts on Challenge 1, so every coach helps there at the start.
 
-Timing: at the typical times in the participant guide, Challenges 1 and 2 take 2 hours 45 minutes against 2 hours 15 minutes of hacking, so expect most participants to finish Challenge 1 and start Challenge 2. The demo's evaluation table shows everyone what Challenge 2 measures.
+Timing: at the typical times in the participant guide, Challenges 1 and 2 take 2 hours 45 minutes against 2 hours 15 minutes of hacking, so expect most participants to finish Challenge 1 and start Challenge 2. The demo compares the agents' answers side by side to show what Challenge 2 measures.
 
 Participants extract the know-how (terms of engagement, precedent clauses, clause uses and lessons) from the PDFs themselves in notebook 02. If someone has spent about 20 minutes without usable rows, point them to the reference extractions in `evaluation/reference_extractions` and the `USE_REFERENCE_EXTRACTIONS` switch in notebook 02, so they still reach their checkpoint.
 
@@ -50,7 +50,7 @@ Participants extract the know-how (terms of engagement, precedent clauses, claus
 3. The full ontology canvas (`contoso-legal-full.rdf`, pre-bound): NOSLegal sectors, places and work types in the middle, finance on one side, know-how on the other.
 4. Ontology agent in Plan mode: Q109 (similar matters for a Scots law renewables acquisition).
 5. The same questions in `agent_lakehouses` (no ontology), then in `agent_ontology_rules` (ontology and business rules): Q103 (fee cap exposure) and Q303 (hotel fees by firm sector).
-6. The evaluation table from notebook 04 (pre-run) showing accuracy by configuration.
+6. Compare the two agents' answers with [the answer key](evaluation/expected_answers.md). Show which answers match and inspect the query or evidence behind a difference.
 7. Li: the know-how full text with Azure AI Search (about 5 minutes), following [AI Search demo](#ai-search-demo) below. If the demo is running late, show the screenshots from the dry run instead.
 
 ## AI Search demo
@@ -60,7 +60,7 @@ The point to land: the ontology gives the agent facts it can count, and an Azure
 **Before the day** (7 December dry run, reference workspace):
 
 1. Follow steps 1 to 3 of [Optional: the know-how full text with Azure AI Search](hackathon-instructions.md#optional-the-know-how-full-text-with-azure-ai-search) in the participant guide: create the search service in the same tenant as the reference workspace, add it to the workspace as Contributor and run the indexing cell. Note how long this takes and which folder form the cell used, and correct the participant guide if anything differs.
-2. Create a third data agent, `agent_ontology_search`, set up exactly like `agent_ontology_rules` (Preview runtime, `onto_know_how`, Blocks A and B and the same data source settings). Add the index to it as in step 5 of that section, then publish. Leave `agent_ontology_rules` without the index, because demo step 5 and the notebook 04 table use it.
+2. Create a third data agent, `agent_ontology_search`, set up exactly like `agent_ontology_rules` (Preview runtime, `onto_know_how`, Blocks A and B and the same data source settings). Add the index to it as in step 5 of that section, then publish. Leave `agent_ontology_rules` without the index for the side-by-side comparison.
 3. Rehearse the steps below, time them and keep screenshots of the answers.
 
 **On the day** (about 5 minutes):
@@ -105,7 +105,6 @@ All data is synthetic, so either option is acceptable from a data-handling point
 * Capacity assigned to every participant workspace; size for 6 to 8 concurrent users running notebooks, AI functions and data agents. Notebook 02 runs AI over up to 68 PDFs per participant (38 engagement letters, 12 precedents and 18 close-out notes) in one run at the start of Challenge 1, so expect the capacity peak early in the afternoon.
 * Tenant settings: users can create Fabric items, ontology (preview) items and data agents; Copilot and Azure OpenAI features enabled; cross-geo processing and storage for AI if the capacity region requires it. A capacity outside the US and the EU Data Boundary, such as a UK one, does: without cross-geo processing the Ontology agent, which participants use to build their ontology, is disabled.
 * Lakehouses created with schemas enabled.
-* Evaluation SDK can be installed in notebooks (`fabric-data-agent-sdk`).
 * For the [AI Search demo](#ai-search-demo) and the Challenge 2 stretch: an Azure AI Search service on the Basic tier or higher, in the same tenant as the workspaces, and the Fabric setting *Users can access data stored in OneLake with apps external to Fabric* left on (the default).
 
 ## Risks and mitigations
@@ -117,7 +116,7 @@ All data is synthetic, so either option is acceptable from a data-handling point
 | Binding many entities takes too long | The Ontology agent proposes the entity types, keys and bindings, so participants review them rather than bind by hand. On the optional import route, Challenge 1 binds 12 entity types and Challenge 3 adds 3, all in the same ontology. `bindings.md` lists every key and mapping |
 | On the import route, the data agent struggles with the shared ontology while the 3 entity types of Challenge 3 are still unbound | Check in the 7 December dry run that the Challenge 1 questions work before those types are bound. If they do not, participants bind all 15 entity types in Challenge 1: every table exists once notebook 02 has promoted all three parts, and setup loads the Challenge 3 tables. The Ontology agent route avoids this: the ontology holds only the entity types each challenge has added |
 | The Ontology agent is unavailable, or its draft misses a join a checkpoint needs | Run the two prompts in the 7 December dry run on the target capacity and keep the exported drafts. Participants compare their draft with the reference and ask the agent to fix it; if that fails, they import the reference RDF (the optional route in the participant guide) |
-| Extending the shared ontology in Challenge 3 changes the answers to Challenge 1 questions, for example the agent reads a firm sector or market as a NOSLegal sector | The Challenge 3 prompt keeps the existing types and bindings, and rules R6 and R7 say how to treat the crosswalk and markets. Participants re-run notebook 04 with both question sets selected and compare the Challenge 1 scores with their Challenge 2 run; the ontology's version history restores an earlier version if a checkpoint breaks |
+| Extending the shared ontology in Challenge 3 changes the answers to Challenge 1 questions, for example the agent reads a firm sector or market as a NOSLegal sector | The Challenge 3 prompt keeps the existing types and bindings, and rules R6 and R7 say how to treat the crosswalk and markets. Participants re-ask the same Challenge 1 questions in fresh chats and compare with the answer key and their Challenge 2 results; the ontology's version history restores an earlier version if a checkpoint breaks |
 | Extraction takes too long, consumes too much capacity or gives poor results | Participants set `USE_REFERENCE_EXTRACTIONS = True` in notebook 02 to load the reference extractions (`evaluation/reference_extractions`) instead, so Challenges 1 and 2 never depend on AI extraction working |
 | A participant's answers differ from the checkpoints | The expected answers are computed from the reference extractions. Compare the participant's rows with the reference CSVs: a good discussion of why extracted values need review |
 | Notebook 01 stops on a NOSLegal name it cannot match | A taxonomy file is missing, from another release or was re-saved in Excel: upload the four v4.02 files from `data/noslegal-taxonomy/v4` unchanged. The message lists the names |

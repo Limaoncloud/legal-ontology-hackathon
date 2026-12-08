@@ -615,71 +615,6 @@ markets["agrees"] = markets.market_kind_ai == markets.market_kind
 display(markets[["market_code", "market_name", "market_kind", "market_kind_ai", "agrees"]])
 '''
 
-# ======================= 04 evaluate agents =======================
-I4 = r'''
-# 04 - Prove it: evaluate data agents with and without the ontology (Challenge 2)
-
-Use the Fabric data agent SDK to run the question bank against the two Challenge 2 data agents, one without the ontology and one with it, and compare their accuracy:
-
-| Agent (create and publish both first) | Configuration |
-|---|---|
-| `agent_lakehouses` | Without the ontology: `lh_finance` and `lh_knowledge` as plain data sources (all tables except `*_ai` and `*_ai_proposed`), Block A only |
-| `agent_ontology_rules` | With the ontology: `onto_know_how` from Challenge 1 (and 3, if you extended it) as its source, with the rules you added to it, plus Blocks A and B (business rules R1-R10) |
-
-Create both with **Runtime** set to **Preview** and take Blocks A and B from `agent/agent-instructions.md`. Both agents can query the same tables, so the difference between their scores is what the ontology and its business rules add. To score another agent as well, for example `agent_ontology_reference` from the Challenge 2 stretch, add it to `AGENTS` in the next cell.
-
-Upload `evaluation/question_bank.csv` to `lh_knowledge/Files/workshop/input/evaluation/`. Each question is tagged with the challenge it belongs to and the business rule it tests. `CHALLENGES` in the next cell picks the questions: by default the 9 Challenge 1 questions, which the shared ontology covers. If you have extended the ontology in Challenge 3, add `"3 Sector alignment"` to score all 17 questions.
-
-The questions need the know-how tables from notebook `02_extract_knowhow_ai_functions`: your promoted AI rows, or the reference extractions loaded with `USE_REFERENCE_EXTRACTIONS = True`. Your agents' answers are compared with expected answers computed from the reference extractions, so AI-extracted values that differ from them can cost marks.
-'''
-PIP4 = "%pip install -q -U fabric-data-agent-sdk"
-P4 = r'''
-QUESTION_FILE = "/lakehouse/default/Files/workshop/input/evaluation/question_bank.csv"
-AGENTS = {"agent_lakehouses": "Lakehouses only", "agent_ontology_rules": "Ontology + business rules"}
-CHALLENGES = ["1 Terms and past matters"]   # did Challenge 3? add "3 Sector alignment"
-WORKSPACE_NAME = None              # None = the notebook's workspace
-DATA_AGENT_STAGE = "production"    # publish each agent first, or use "sandbox"
-'''
-RUN4 = r'''
-import pandas as pd
-from fabric.dataagent.evaluation import evaluate_data_agent, get_evaluation_summary, get_evaluation_details
-
-qb = pd.read_csv(QUESTION_FILE)
-qb = qb[qb.challenge.isin(CHALLENGES)].reset_index(drop=True)
-df = qb[["question", "expected_answer"]]
-CRITIC = """You are checking answers about a law firm's matters, fees, sectors and terms of engagement.
-Query: {query}
-Expected answer: {expected_answer}
-Actual answer: {actual_answer}
-The actual answer is correct if it names the same items (matters, clients, sectors, clauses) and the same amounts, allowing
-rounding to the nearest pound or 0.1 percentage points, and allowing either codes or names (for example GB-SCT or Scotland).
-Extra explanation is fine. Missing items, extra items or different amounts are not. Answer 'yes' if correct, otherwise 'no'."""
-runs = {}
-for agent in AGENTS:
-    try:
-        runs[agent] = evaluate_data_agent(df, agent, workspace_name=WORKSPACE_NAME, table_name=f"eval_{agent}",
-                                          data_agent_stage=DATA_AGENT_STAGE, critic_prompt=CRITIC)
-        print(f"{agent}: evaluation id {runs[agent]}")
-    except Exception as e:
-        print(f"{agent}: evaluation failed - {e}")
-'''
-SUM4 = r'''
-summaries = []
-for agent in runs:
-    s = get_evaluation_summary(f"eval_{agent}")
-    s.insert(0, "configuration", AGENTS[agent])
-    summaries.append(s)
-if summaries:
-    display(pd.concat(summaries, ignore_index=True))
-'''
-DET4 = r'''
-# Which questions failed, per configuration? Look for the business rule each failed question tests.
-for agent, eid in runs.items():
-    print(f"=== {AGENTS[agent]} ===")
-    get_evaluation_details(eid, f"eval_{agent}", get_all_rows=False, verbose=True)
-display(qb[["question_id", "challenge", "tests_business_rule"]])
-'''
-
 if __name__ == "__main__":
     nb([("markdown", I2), ("code", PIP2), ("code", IMPORTS2), ("code", P2), ("code", RUNTIME), ("code", SHARED2), ("code", HELPERS2),
         ("code", SPARK_WRITE), ("code", LOAD2), ("markdown", MD_A), ("code", EXTRACT_A), ("code", SCORE_A), ("markdown", MD_B),
@@ -688,5 +623,4 @@ if __name__ == "__main__":
        f"{NB}/02_extract_knowhow_ai_functions.ipynb")
     nb([("markdown", I3), ("code", P3), ("code", RUNTIME), ("code", IMPORTS3), ("code", SPARK_WRITE), ("code", LOAD3), ("code", SCORE3),
         ("code", JUDGE3), ("code", EVAL3_HELPERS), ("code", EVAL3), ("code", SAVE3), ("code", MKT3)], f"{NB}/03_sector_mapping_ai.ipynb")
-    nb([("markdown", I4), ("code", PIP4), ("code", P4), ("code", RUN4), ("code", SUM4), ("code", DET4)], f"{NB}/04_evaluate_agents.ipynb")
     print("notebooks written")

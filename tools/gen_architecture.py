@@ -186,7 +186,7 @@ l2 = card(X["c2"], s2["ytop"], WD["c2"], "Files / workshop / input", [
     "• taxonomy/  NOSLegal CSVs",
     "• finance/  practice and finance extracts",
     "• knowledge/  crosswalk, manifest",
-    "• evaluation/  question bank, reference extractions"], COL["lake"], sub="CSV upload")
+    "• evaluation/  reference extractions"], COL["lake"], sub="CSV upload")
 
 # ---------- column 3: notebooks ----------
 n2 = card(X["c3"], TOP, WD["c3"], "02  Extract know-how", [
@@ -241,9 +241,9 @@ a1 = card(X["c6"], TOP, WD["c6"], "Fabric data agents", [
     "Answers in GBP by financial period and cite the document_id"], COL["agent"], sub="Preview runtime")
 a2 = card(X["c6"], a1["b"] - GAP - 2.5, WD["c6"], "Azure AI Search", [
     "Optional full-text index of Files/knowhow for narrative questions, added as an extra agent source"], COL["agent"], chips=("C2",), dashed=True, sub="Optional, outside Fabric")
-a3 = card(X["c6"], a2["b"] - GAP - 1.5, WD["c6"], "04  Evaluate agents", [
-    "Challenge 1 questions through the data agent evaluation SDK",
-    "Accuracy with and without the ontology"], COL["agent"], chips=("C2",), sub="Spark notebook")
+a3 = card(X["c6"], a2["b"] - GAP - 1.5, WD["c6"], "Compare agent answers", [
+    "Ask both agents the same questions in fresh chats",
+    "Check the answers against the answer key"], COL["agent"], chips=("C2",), sub="Manual comparison")
 
 lowest = min(c["b"] for c in [s3, l2, n4, h2, o3, a3])
 print("lowest card bottom:", round(lowest, 2), file=sys.stderr)

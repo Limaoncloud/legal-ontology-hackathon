@@ -13,7 +13,7 @@ The hackathon joins two silos that a law firm usually keeps apart, **SharePoint 
 | 3 | Prepare and enrich | Notebooks `01_load_lakehouses`, `02_extract_knowhow_ai_functions`, `03_sector_mapping_ai`; human review | `01` parses NOSLegal as published, tags the know-how documents with NOSLegal codes, validates 23 cross-silo references and writes 17 Delta tables. `02` reads the engagement letters with `ai.extract` and the precedents and close-out notes with `ai.generate_response`, scores the rows against the reference extractions and, after review, writes the 5 know-how tables (or loads the reference extractions instead). `03` proposes sector mappings with `ai.similarity`, `ai.generate_response` and `ai.classify`. People decide what is promoted | 0, 1, 3 |
 | 4 | Lakehouses | `lh_knowledge` (12 tables: 7 from notebook `01`, 5 from notebook `02`, plus the `*_ai` review tables), `lh_finance` (10 tables) | Delta tables, one per entity type or mapping table | All |
 | 5 | Ontology | Fabric IQ ontology item `onto_know_how`, built in Challenge 1 and extended in the optional Challenge 3: 15 entity types and 24 relationship types once both are done (the facilitators' full model has 33), business rules R1 to R10 | Entity and relationship types are bound to Lakehouse tables; the graph view and the Ontology agent are used to explore and test | 1, 3 |
-| 6 | Ask and prove | Fabric data agents `agent_lakehouses` (without the ontology) and `agent_ontology_rules` (with it); optional Azure AI Search index; notebook `04_evaluate_agents` | `agent_ontology_rules` answers questions with the ontology as its source and `agent_lakehouses` from the Lakehouse tables alone; `04` scores both on the question bank | 2, 3 |
+| 6 | Ask and prove | Fabric data agents `agent_lakehouses` (without the ontology) and `agent_ontology_rules` (with it); optional Azure AI Search index | Both agents answer the same questions. Participants compare their answers manually against the answer key | 2, 3 |
 
 ## Data flow
 
@@ -22,7 +22,7 @@ The hackathon joins two silos that a law firm usually keeps apart, **SharePoint 
 3. **Notebook `01` builds both Lakehouses.** It reads the NOSLegal files exactly as published, turns the sector, work type and jurisdiction names in the SharePoint manifest into NOSLegal codes, gives each document the NOSLegal information type of its library, checks every cross-silo reference and writes 7 tables to `lh_knowledge` and 10 to `lh_finance`. NOSLegal codes become the join keys: a matter's sector, work type and governing law, a client's sector, domicile and client type, and a document's sector, work type, jurisdiction and information type.
 4. **Fabric AI functions turn documents into data.** Notebook `02` extracts fee caps, discounts, billing frequency, liability caps and governing law from the 38 engagement letters, the clause positions from the 12 precedents, and the positions agreed and lessons learned from the 18 close-out notes, into `*_ai` tables. Notebook `03` maps the firm's own sectors to NOSLegal and writes `sector_mappings_ai_proposed`. Both are scored against a reviewed answer key (for `02`, the reference extractions in `evaluation/reference_extractions`), and a person decides what to promote. A participant who cannot get usable rows from the PDFs loads the reference extractions instead.
 5. **The ontology binds the tables.** Each entity type and relationship type is bound to a Lakehouse table (see [`ontology/bindings.md`](../ontology/bindings.md)), and the business rules in [`ontology/business-rules.md`](../ontology/business-rules.md) define fees billed, WIP, the financial year, fee-cap exposure and similar matters.
-6. **Data agents answer, and the answers are measured.** Agents generate queries over the bound tables with the asking user's permissions. Notebook `04` runs the question bank against two agents, `agent_lakehouses` without the ontology and `agent_ontology_rules` with it, to show what the ontology and its rules add.
+6. **Data agents answer, and participants compare the results.** Agents generate queries over the bound tables with the asking user's permissions. Participants ask `agent_lakehouses` and `agent_ontology_rules` the same questions in fresh chats and compare with [the answer key](../evaluation/expected_answers.md) to see what the ontology and its rules add.
 
 ## How the ontology joins the silos
 
@@ -112,7 +112,7 @@ The hackathon uses Fabric AI functions in layer 3 because they need no Azure res
 
 ## Preview features
 
-The ontology item, data agents (preview runtime), AI functions and the data agent evaluation SDK are in preview and can change. Run the whole flow in the target tenant before the event.
+The ontology item, data agents (preview runtime) and AI functions are in preview and can change. Run the whole flow in the target tenant before the event.
 
 ## Regenerating the diagram
 

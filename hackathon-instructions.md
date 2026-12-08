@@ -29,7 +29,7 @@ The hackathon shows how an ontology, built on an open-source taxonomy, becomes t
 | `data/knowledge` | `documents/` with the 74 know-how PDFs in four libraries, and the CSVs extracted from them: SharePoint manifest, sector crosswalk (34 rows) and market maps |
 | `data/noslegal-taxonomy/v4` | The published NOSLegal v4.02 CSVs (see the README in that folder); the notebooks read them as they are |
 | `ontology` | `contoso-legal-know-how-challenge-1.rdf` (Challenge 1 reference: 12 entity types, 17 relationship types), `contoso-legal-know-how.rdf` (the combined reference for `onto_know_how` after Challenges 1 and 3: 15 entity types, 24 relationship types), `contoso-legal-full.rdf` (the facilitators' demo model: the same entity types and 33 relationship types), `bindings.md`, `business-rules.md` |
-| `notebooks` | `01_load_lakehouses`, `02_extract_knowhow_ai_functions`, `03_sector_mapping_ai`, `04_evaluate_agents` |
+| `notebooks` | `01_load_lakehouses`, `02_extract_knowhow_ai_functions`, `03_sector_mapping_ai` |
 | `agent` | Agent and data source instructions, example queries |
 | `evaluation` | `question_bank.csv` (12 questions with expected answers), `expected_answers.md`, and `reference_extractions/`: the reviewed answer key for the know-how you extract from the PDFs (38 engagement terms, 36 precedent clause positions, 22 clause uses, 38 lessons). Notebook 02 scores your extraction against it and can load it if you get stuck |
 
@@ -62,7 +62,6 @@ The hackathon shows how an ontology, built on an open-source taxonomy, becomes t
    | `data/noslegal-taxonomy/v4/`        | `v4.02_1.0_work_types.csv`, `v4.02_5.0_sectors_core .csv`, `v4.02_6.0_places_core.csv`, `v4.02_6.5_xp_legal_system_subdivisions.csv`                                                                         | `taxonomy/`                         |
    | `data/finance/`                     | `bills.csv`, `clients.csv`, `fee_earners.csv`, `financial_periods.csv`, `firm_markets.csv`, `firm_sectors.csv`, `matter_financials.csv`, `matter_sectors.csv`, `matters.csv`, `time_entries.csv` | `finance/`                          |
    | `data/knowledge/`                   | `knowhow_documents.csv`, `market_place_map.csv`, `market_sector_map.csv`, `sector_mappings.csv`                                                                                                              | `knowledge/`                        |
-   | `evaluation/`                       | `question_bank.csv`                                                                                                                                                                                                | `evaluation/`                       |
    | `evaluation/reference_extractions/` | `clause_uses.csv`, `engagement_terms.csv`, `matter_lessons.csv`, `precedent_clauses.csv`                                                                                                                     | `evaluation/reference_extractions/` |
 
 
@@ -88,7 +87,7 @@ Work through the challenges in order. Challenge 1 builds the shared ontology, Ch
 | Challenge | Business question | You will use | Typical time |
 |---|---|---|---|
 | 1 Terms of engagement and past matters | Which capped-fee matters are about to breach their cap? Which clients are billed behind their terms? A new matter comes in: what did similar matters take, what did we agree and what did we learn? | Notebook 02 (all three parts), the Ontology agent to create the shared ontology (12 entity types) and its business rules | 105 min |
-| 2 Prove it | Does the ontology, with business rules, improve answers? | Two data agents, `agent_lakehouses` without the ontology and `agent_ontology_rules` with it, notebook 04, optional AI Search | 60 min |
+| 2 Prove it | Does the ontology, with business rules, improve answers? | Two data agents, `agent_lakehouses` without the ontology and `agent_ontology_rules` with it, a manual comparison against the answer key, optional AI Search | 60 min |
 | 3 One sector language (optional) | How do our sectors map to NOSLegal, and what do fees look like on the open-source definitions? | Notebook 03, the Ontology agent to add 3 entity types to the same ontology, `agent_ontology_rules` | 60 min |
 
 The hack lasts 2 hours 15 minutes, so go as far as you get: the morning demo shows the Challenge 2 results on the facilitators' workspace. If you have spent about 20 minutes without usable rows from the PDFs, switch to the reference extractions (below) and keep going.
@@ -163,18 +162,15 @@ Measure what the shared ontology from Challenge 1 adds. Build two data agents ov
 
 3. **Ask both agents the same questions.**
 
-   * In each agent, ask Q103 and Q109 from `evaluation/question_bank.csv`, each in a new chat.
+   * Start with Q103 and Q109 from [the question bank](evaluation/question_bank.csv). Ask each question as written, in a fresh chat for each agent.
    * Compare the answers with [the expected answers](evaluation/expected_answers.md) and look at the query each agent ran.
    * Then rephrase Q109 in the partner's own words, for example "onshore wind acquisition in Scotland", and look at how each agent uses the NOSLegal hierarchy:
      * Electricity (renewable) sits under Energy supply, just as Q102 and Q105 roll sub-sectors up to Manufacturing and Hospitality services.
 
-4. **Score both agents.**
+4. **Compare both agents manually.**
 
-   * Open **`04_evaluate_agents`**.
-   * Before running any cells, attach `lh_knowledge` as the notebook's **default Lakehouse** so it can read `Files/workshop/input/evaluation/question_bank.csv`. You do not need to attach `lh_finance` to the notebook; the agents use their own configured sources.
-   * In its parameters cell, check that `AGENTS` lists only your two agents, `agent_lakehouses` and `agent_ontology_rules`, and check `CHALLENGES`: by default it scores the 9 questions of Challenge 1.
-   * Run the notebook.
-   * It runs the questions through the Fabric data agent evaluation SDK one at a time and shows accuracy per agent for the current run. The notebook grades from the first word of the judge's reply and shows the SDK's score alongside it.
+   * For each question, note its ID, whether each answer matches [the answer key](evaluation/expected_answers.md), and what differs if it does not. Judge the figures, items and period used, not the wording.
+   * If time allows, ask the remaining Challenge 1 questions (Q101 to Q109) the same way. Compare the number of matches over the same questions for both agents.
    * The expected answers are computed from the reference extractions, so AI-extracted values that differ from them can cost marks.
 
 5. Look at the failures and the `tests_business_rule` column. Typical patterns:
@@ -195,7 +191,7 @@ Tip: if `agent_ontology_rules` says there is no data straight after you add or c
 
 Stretch:
 
-* How close did the Ontology agent get? Import [contoso-legal-know-how-challenge-1.rdf](ontology/contoso-legal-know-how-challenge-1.rdf) into a new ontology and bind the types marked **1** ([optional import route](#optional-import-the-reference-rdf-instead)), create `agent_ontology_reference` on it with Blocks A and B, add it to `AGENTS` in notebook 04 and compare its score with `agent_ontology_rules`.
+* How close did the Ontology agent get? Import [contoso-legal-know-how-challenge-1.rdf](ontology/contoso-legal-know-how-challenge-1.rdf) into a new ontology and bind the Challenge 1 types ([optional import route](#optional-import-the-reference-rdf-instead)). Create `agent_ontology_reference` on it with Blocks A and B, ask it the same questions in fresh chats, and compare its answers with `agent_ontology_rules` against the answer key.
 * Add the know-how full text with Azure AI Search once you have scored `agent_ontology_rules` (see [Optional: the know-how full text with Azure AI Search](#optional-the-know-how-full-text-with-azure-ai-search)), then ask a narrative question such as "What does our practice note say about effort on onshore wind acquisitions in Scotland?" alongside the numbers.
 
 ## Challenge 3 (optional) - One sector language
@@ -232,10 +228,7 @@ This challenge extends the shared ontology `onto_know_how` with the firm's own s
 
    * Compare with `evaluation/expected_answers.md`.
 
-5. Optional:
-
-   * Add `"3 Sector alignment"` to `CHALLENGES` in notebook 04 and run it again to score both agents on all 12 questions.
-   * Compare the Challenge 1 scores with your Challenge 2 run: did the firm's sectors and markets change any answers?
+5. **Optional: check for regressions.** Re-ask the same Challenge 1 questions you tested in Challenge 2 in fresh chats with `agent_ontology_rules`. Compare with the answer key and your earlier results: did adding the firm's sectors and markets change any answers?
 
 
 ## Optional: the know-how full text with Azure AI Search
@@ -252,7 +245,7 @@ You need an Azure AI Search service on the Basic tier or higher, in the same Mic
 2. **Let the search service read the Lakehouse.** In the Fabric workspace, select **Manage access > Add people or groups**, search for the search service's name and add it as **Contributor**. The Fabric setting *Users can access data stored in OneLake with apps external to Fabric* must be on; it is on by default.
 3. **Index the PDFs.** Create a notebook, attach `lh_knowledge` as the default Lakehouse, paste [the indexing cell](#the-indexing-cell) below, set `SEARCH_ENDPOINT` and `SEARCH_ADMIN_KEY` and run it. The indexer does not support SharePoint shortcuts, so the cell first copies the PDFs from `Files/knowhow` into an ordinary folder, `Files/knowhow_index`. It then creates the index `knowhow-fulltext`, with a `filePath` field so that the data agent can show its sources and a semantic configuration, runs the indexer and tries a search. Expect 74 documents, and `KH-PN-002.pdf`, the onshore wind practice note, at the top of the test search.
 4. **Ask before you add.** In `agent_ontology_rules`, ask the questions in step 6, each in a new chat, and keep the answers.
-5. **Add the index to `agent_ontology_rules`.** Score the agent with notebook 04 first: the index changes its answers. Go to the **Data** tab and select **Add AI Search Index**, paste the search service URL and choose `knowhow-fulltext`. In the index settings, paste the description from *Optional - know-how full text through Azure AI Search* in `agent/agent-instructions.md` as the context, set **Search type** to **Semantic** and **Number of documents** to 5, then publish the agent again.
+5. **Add the index to `agent_ontology_rules`.** Go to the **Data** tab and select **Add AI Search Index**, paste the search service URL and choose `knowhow-fulltext`. In the index settings, paste the description from *Optional - know-how full text through Azure AI Search* in `agent/agent-instructions.md` as the context, set **Search type** to **Semantic** and **Number of documents** to 5, then publish the agent again.
 6. **Ask the questions again**, each in a new chat, and compare:
    * Q103, then *What does our practice note say we should do about these matters?* With the index, the agent quotes the capped-fee practice note (KH-PN-001): an early warning to the client at 80% of the cap, escalation to the matter partner at 90%, and no billing for time recorded after the cap is reached unless the client agrees a change in scope.
 
