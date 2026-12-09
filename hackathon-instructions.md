@@ -12,19 +12,17 @@ All client, matter, people and financial data is fictional. Client names are Mic
 
 ## How to do the hackathon
 
-1. **Prepare the data.** Complete [Part 0 setup](#part-0---setup-facilitators-before-the-day-participants-can-rerun) and [run Notebook 02](#extract-and-review-the-know-how) to put the know-how tables in the Lakehouse. Use the reference extractions if you cannot get usable rows from the PDFs. This preparation is required for **every route**, including RDF import.
-2. **Build and test the ontology.** In [Challenge 1](#create-the-shared-ontology), choose **Route A** (build with the Ontology agent) or **Route B** (import the reference RDF and bind manually). Then do [Challenge 2](#challenge-2---prove-it): ask both data agents the same questions and compare their answers.
-3. **Extend it if you have time.** [Challenge 3](#challenge-3-optional---one-sector-language) adds the firm's sectors and markets. Pick the route that matches how you started:
+First do [Part 0 setup](#part-0---setup-facilitators-before-the-day-participants-can-rerun) and [prepare the know-how tables with Notebook 02](#extract-and-review-the-know-how). Every route needs both steps, including routes that import an RDF. Then choose your path:
 
-| What you did in Challenge 1 | Take this route in Challenge 3 |
-|---|---|
-| **Route A:** built with the Ontology agent | [**Route A:** extend your existing ontology with the agent](#route-a-extend-the-existing-ontology-with-the-ontology-agent). |
-| **Route B:** imported the Challenge 1 RDF and bound it manually | [**Route B:** extend the same ontology manually](#route-b-extend-the-existing-ontology-manually). |
-| **Skipped building the Challenge 1 ontology** | [**Route C:** import the combined Challenges 1 + 3 RDF](#route-c-use-the-combined-rdf-and-bind-manually). Still complete the data preparation in step 1, then go straight to Challenge 3 to bind both sets of types and add their rules. You don't need to do the Challenge 2 comparison first; Challenge 3 includes the data agent setup. |
+| Your goal | Challenge 1 | Challenge 2 | Challenge 3 (optional) |
+|---|---|---|---|
+| **See what the Ontology agent infers from the tables** | [**Route A:** build with the Ontology agent](#route-a-build-with-the-ontology-agent), then [check the bindings](#check-the-challenge-1-bindings) and [add the rules](#add-the-challenge-1-business-rules). | [Compare both agents' answers](#challenge-2---prove-it). | [**Route A:** extend your ontology with the agent](#route-a-extend-the-existing-ontology-with-the-ontology-agent). |
+| **Start from the supplied model, or the agent is unavailable** | [**Route B:** import the Challenge 1 RDF](#route-b-import-the-challenge-1-reference-rdf), then [bind it manually](#check-the-challenge-1-bindings) and [add the rules](#add-the-challenge-1-business-rules). | [Compare both agents' answers](#challenge-2---prove-it). | [**Route B:** extend your ontology manually](#route-b-extend-the-existing-ontology-manually). |
+| **Skip building Challenge 1 and go straight to the full model** | Skip Challenge 1's ontology steps. | Optional. Challenge 3 includes the agent setup it needs. | [**Route C:** import the combined RDF](#route-c-use-the-combined-rdf-and-bind-manually) and bind both challenges' types. |
 
-If the agent can't extend your existing ontology in Challenge 3, use Route B instead. You don't need to start over.
+If the agent can't extend your Route A ontology in Challenge 3, switch to Route B in the same ontology. You don't need to start over.
 
-The hack lasts 2 hours 15 minutes. **Aim to finish Challenge 1 and compare both agents' answers to Q103 in Challenge 2.** If time allows, try Q109 next. Save Challenge 3 and the other extensions for after that first comparison.
+The hack lasts 2 hours 15 minutes. **Aim to finish Challenge 1 and compare both agents' answers to Q103 in Challenge 2.** If time allows, try Q109. Save Challenge 3 and other extensions for after that first comparison.
 
 ## Why this scenario
 
