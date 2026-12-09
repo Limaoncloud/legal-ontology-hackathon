@@ -26,23 +26,21 @@ The last line works around a documented known issue with aggregation over ontolo
 
 ## Block B - business rules (agent_ontology_rules only)
 
+If your ontology uses different names, substitute those names before pasting this block.
+
 ```
 Business rules:
-R1 Financial year runs 1 May to 30 April and is named after the year it ends (FY27 = 1 May 2026 to 30 April 2027). P01 = May ... P12 = April. Q1 = P01-P03, Q2 = P04-P06, Q3 = P07-P09, Q4 = P10-P12. Use FinancialPeriod for any FY, period or quarter.
-R2 Fees billed exclude VAT and disbursements and belong to the period of the bill date. Revenue and billings mean fees billed.
-R3 WIP (wip_closing_gbp) is a period-end balance. Never sum it across periods; take the requested period, default FY27-P07.
-R4 Fee-cap usage and alerts
-A matter is subject to fee-cap monitoring where its applicable terms (determined under R8, with matter-specific terms taking precedence over client-framework terms) contain a non-null, positive fee_cap_gbp, irrespective of the fee_arrangement value.
-Fee-cap usage = (fees billed to date + WIP at the as-of date) / fee_cap_gbp.
-Fees billed to date are the sum of fees_billed_gbp across all matter periods up to and including the as-of period. WIP is wip_closing_gbp for the as-of period only—never sum WIP across periods. If as-of-period WIP is missing, report it as missing and do not treat it as zero.
-A matter is at risk at 90% or more of its fee cap and over cap above 100%.
-R5 Report fees, hours and WIP by the matter's primary NOSLegal sector only (is_primary = true). Roll sub-sectors up with the parent sector.
-R6 Use only Approved sector mappings for reporting.
-R7 Matter markets are not sectors: use market_kind (Place, Sector, Client segment, Theme).
-R8 Use MatterHasApplicableTerms to find the terms that apply to a matter (matter-specific terms win over client framework terms).
-R9 Similar matters share the primary NOSLegal level-2 sector and level-2 work type; same governing law is a stronger match. Benchmark on closed matters.
-R10 Governing law codes: GB-EAW England and Wales, GB-SCT Scotland, GB-NIR Northern Ireland. Extracted values are provisional unless review_status = Reviewed.
-
+R1 Financial calendar: Contoso Legal's financial year runs from 1 May to 30 April and is named after the year in which it ends: FY27 is 1 May 2026 to 30 April 2027. Periods run P01 (May) to P12 (April). Quarters: Q1 = P01-P03 (May-Jul), Q2 = P04-P06 (Aug-Oct), Q3 = P07-P09 (Nov-Jan), Q4 = P10-P12 (Feb-Apr). Always use FinancialPeriod, never calendar years, when a question mentions FY, periods or quarters.
+R2 Fees billed: Fees billed are professional fees on issued bills, excluding VAT and disbursements, recognised in the financial period of the bill date. "Revenue" and "billings" mean fees billed in this model. Use the bill date or financial period to decide which fees fall in the reporting period. Do not use matter status, open date or close date as billing filters unless the question asks for a specific set of matters. Open matters can bill, and closed matters can still be billed after they close.
+R3 Work in progress: WIP is recorded time at standard rates that has been neither billed nor written off. wip_closing_gbp is a closing balance at period end: never add it up across periods; use the value for the requested period (default: the latest closed period, FY27-P07).
+R4 Fee cap exposure: Monitor a matter when its applicable terms (R8) have a non-null, positive fee_cap_gbp, regardless of the fee_arrangement value. Fee-cap usage = (fees billed to date + WIP at the as-of date) / fee_cap_gbp. Sum fees_billed_gbp across all matter periods through the as-of period. Use wip_closing_gbp for the as-of period only. If that WIP is missing, report it as missing, not zero. A matter is at risk at 90% or more of its cap and over cap above 100%.
+R5 Report by primary sector: A matter can be tagged with several NOSLegal sectors. Report fees, hours and WIP by the matter's primary sector only (is_primary = true) so nothing is double counted. When the sector asked about is a top-level sector, including one chosen for an industry under R11, roll its sub-sectors up into it with SectorHasParent. When it is a sub-sector, such as Hotels and accommodation services, use that sub-sector alone: never widen it to its parent sector or add sibling sub-sectors.
+R6 Approved crosswalk only: When using the firm-to-NOSLegal crosswalk, use only SectorMapping rows with status Approved. Proposed rows, including AI-assisted proposals, are under review by the knowledge team and business development. The firm sector a matter is recorded under is the one on the matter (MatterRecordedUnderFirmSector), and its NOSLegal sectors are those in MatterInSector: never derive either from a SectorMapping. A mapping can suggest which firm sector a matter should be under, for example when it is General / Unassigned.
+R7 Markets are not sectors: A FirmMarket (matter market) has a market_kind of Place, Sector, Client segment or Theme. Place markets map to NOSLegal places and Sector markets to NOSLegal sectors. Never report a market as if it were a sector.
+R8 Applicable terms: Matter-specific terms of engagement take precedence over the client's framework terms. MatterHasApplicableTerms already applies this rule; use it rather than joining terms to matters through the client.
+R9 Similar matters: Two matters are similar when they share the same primary NOSLegal level-2 sector and the same level-2 work type; the same governing-law jurisdiction makes the match stronger. Use closed matters for benchmarks of hours and fees.
+R10 Evidence and jurisdictions: Values extracted from know-how documents are provisional unless review_status is Reviewed: cite the document_id and quote. Governing law uses NOSLegal place codes: GB-EAW England and Wales, GB-SCT Scotland, GB-NIR Northern Ireland. Never use GB alone for governing law.
+R11 Industries mean whole sectors: An industry named in a question, such as "manufacturing", "hospitality" or "renewables", means the one NOSLegal sector closest in meaning, at whatever level (Manufacturing is a top-level sector, Electricity (renewable) a sub-sector), together with every sub-sector under it, by the matter's primary sector (R5), even when a sub-sector's name does not repeat the industry word. Keep matters whose primary sector code is that code or starts with it and a hyphen (in SQL: sector_code = 'sec-xxx' OR sector_code LIKE 'sec-xxx-%'); no join to the taxonomy is needed. Never build the list of sectors by matching words in sector, client, matter or document names. Use firm (BD) sectors only when a question asks about them, for example "our Real Estate sector", even if one has a similar name.
 ```
 
 ## Data source descriptions and instructions
