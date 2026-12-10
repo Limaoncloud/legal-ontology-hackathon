@@ -12,15 +12,14 @@ All client, matter, people and financial data is fictional. Client names are Mic
 
 ## How to do the hackathon
 
-First do [Part 0 setup](#part-0---setup-facilitators-before-the-day-participants-can-rerun) and [prepare the know-how tables with Notebook 02](#extract-and-review-the-know-how). Every route needs both steps, including routes that import an RDF. Then choose your path:
+First do [Part 0 setup](#part-0---setup-facilitators-before-the-day-participants-can-rerun) and [prepare the know-how tables with Notebook 02](#extract-and-review-the-know-how). Both routes need these steps, including Route A, which imports an RDF. Then choose your path:
 
 | Your goal | Challenge 1 | Challenge 2 | Challenge 3 (optional) |
 |---|---|---|---|
-| **See what the Ontology agent infers from the tables (easy but needs more validation)** | [**Route A:** build with the Ontology agent](#route-a-build-with-the-ontology-agent), then [check the bindings](#check-the-challenge-1-bindings) and [add the rules](#add-the-challenge-1-business-rules). | [Compare both agents' answers](#challenge-2---prove-it). | [**Route A:** extend your ontology with the agent](#route-a-extend-the-existing-ontology-with-the-ontology-agent). |
-| **Import an existing Ontology model and manually add binding and business rules (manual but predictable)** | [**Route B:** import the Challenge 1 RDF](#route-b-import-the-challenge-1-reference-rdf), then [bind it manually](#check-the-challenge-1-bindings) and [add the rules](#add-the-challenge-1-business-rules). | [Compare both agents' answers](#challenge-2---prove-it). | [**Route B:** extend your ontology manually](#route-b-extend-the-existing-ontology-manually). |
-| **Skip building Challenge 1 and go straight to the full model** | Skip Challenge 1's ontology steps. | Optional. Challenge 3 includes the agent setup it needs. | [**Route C:** import the combined RDF](#route-c-use-the-combined-rdf-and-bind-manually) and bind both challenges' types. |
+| **Import an existing Ontology model and manually add binding and business rules (manual but predictable)** | [**Route A:** import the Challenge 1 RDF](#route-a-import-the-challenge-1-reference-rdf), then [bind it manually](#check-the-challenge-1-bindings) and [add the rules](#add-the-challenge-1-business-rules). | [Compare both agents' answers](#challenge-2---prove-it). | [**Route A:** extend your ontology manually](#route-a-extend-the-existing-ontology-manually). |
+| **See what the Ontology agent infers from the tables (easy but needs more validation)** | [**Route B:** build with the Ontology agent](#route-b-build-with-the-ontology-agent), then [check the bindings](#check-the-challenge-1-bindings) and [add the rules](#add-the-challenge-1-business-rules). | [Compare both agents' answers](#challenge-2---prove-it). | [**Route B:** extend your ontology with the agent](#route-b-extend-the-existing-ontology-with-the-ontology-agent). |
 
-If the agent can't extend your Route A ontology in Challenge 3, switch to Route B in the same ontology. You don't need to start over.
+If the agent can't extend your Route B ontology in Challenge 3, switch to Route A in the same ontology. You don't need to start over.
 
 The hack lasts 2 hours 15 minutes. **Aim to finish Challenge 1 and compare both agents' answers to Q103 in Challenge 2.** If time allows, try Q109. Save Challenge 3 and other extensions for after that first comparison.
 
@@ -143,10 +142,18 @@ The **Ontology agent** inside the ontology item builds and checks the model. The
 
 Choose one route:
 
-* **Route A:** generate the ontology with the Ontology agent if you want to see what it infers from the tables.
-* **Route B:** [import the reference RDF and bind manually](#route-b-import-the-challenge-1-reference-rdf) if you want the supplied model or the agent is unavailable.
+* **Route A:** [import the reference RDF and bind manually](#route-a-import-the-challenge-1-reference-rdf) if you want the supplied model or the agent is unavailable.
+* **Route B:** [generate the ontology with the Ontology agent](#route-b-build-with-the-ontology-agent) if you want to see what it infers from the tables.
 
-#### Route A: build with the Ontology agent
+#### Route A: import the Challenge 1 reference RDF
+
+1. Create a **new, empty** ontology item, name it (for example `onto_know_how_rdf`), and select **Import ontology**. Choose [contoso-legal-know-how-challenge-1.rdf](ontology/contoso-legal-know-how-challenge-1.rdf).
+2. Select **Start import**, then review the summary and download the import log before closing it. Expect **12 entity types and 17 relationships**. The RDF supplies the types, not the live bindings.
+3. Use the imported ontology as your shared ontology for the remaining challenges. **Bind it manually** in the binding checks below; do not ask the Ontology agent to bind the imported types.
+
+Skip Route B and continue with [the binding checks](#check-the-challenge-1-bindings).
+
+#### Route B: build with the Ontology agent
 
 Select **+ New item > Ontology**, name it `onto_know_how`, select **Start with Ontology agent**, and stay in **Plan** mode. Paste the first-pass prompt below without attaching the reference. Open the guided prompts only if you need help getting a usable draft.
 
@@ -405,13 +412,7 @@ Show the change in the preview.
 
 </details>
 
-When the draft is ready, skip Route B and continue with [the binding checks](#check-the-challenge-1-bindings).
-
-#### Route B: import the Challenge 1 reference RDF
-
-1. Create a **new, empty** ontology item, name it (for example `onto_know_how_rdf`), and select **Import ontology**. Choose [contoso-legal-know-how-challenge-1.rdf](ontology/contoso-legal-know-how-challenge-1.rdf).
-2. Select **Start import**, then review the summary and download the import log before closing it. Expect **12 entity types and 17 relationships**. The RDF supplies the types, not the live bindings.
-3. Use the imported ontology as your shared ontology for the remaining challenges. **Bind it manually** using the next step; do not ask the Ontology agent to bind the imported types.
+When the draft is ready, continue with [the binding checks](#check-the-challenge-1-bindings).
 
 ### Check the Challenge 1 bindings
 
@@ -678,7 +679,7 @@ GROUP BY m.work_type_code, p.fiscal_quarter;
 <summary>After the first comparison: try another question or compare against the reference ontology (optional)</summary>
 
 * Rephrase Q109 in the partner's own words, for example "onshore wind acquisition in Scotland". Look at how each agent uses the NOSLegal hierarchy: Electricity (renewable) sits under Energy supply, and Q102 and Q105 roll sub-sectors up to Manufacturing and Hospitality services.
-* If you built the ontology with the agent, you can compare it with the supplied model. Repeat [the reference RDF import and manual binding](#route-b-import-the-challenge-1-reference-rdf) in a new item. Create `agent_ontology_reference` with the same data, rules, settings and instructions as `agent_ontology_rules`, then ask both agents the same questions.
+* If you built the ontology with the agent, you can compare it with the supplied model. Repeat [the reference RDF import and manual binding](#route-a-import-the-challenge-1-reference-rdf) in a new item. Create `agent_ontology_reference` with the same data, rules, settings and instructions as `agent_ontology_rules`, then ask both agents the same questions.
 
 </details>
 
@@ -688,7 +689,7 @@ GROUP BY m.work_type_code, p.fiscal_quarter;
 
 This challenge adds the firm's own sectors and matter markets to the shared ontology:
 
-* Complete Part 0 and prepare the know-how tables with Notebook 02. Routes A and B extend an existing Challenge 1 ontology. If you skipped building that ontology, use Route C; it supplies the base types as well as the extension.
+* Complete Part 0 and prepare the know-how tables with Notebook 02. Routes A and B extend an existing Challenge 1 ontology.
 * You'll ask the new questions in `agent_ontology_rules`. If you skipped Challenge 2, setup for that agent is included below. Part 0 loads the five additional tables.
 
 Typical time: 60 minutes.
@@ -696,7 +697,7 @@ Typical time: 60 minutes.
 <details>
 <summary>Optional: explore AI-proposed sector mappings with Notebook 03</summary>
 
-You do not need to run this notebook to extend the ontology. All routes use the approved crosswalk loaded in Part 0.
+You do not need to run this notebook to extend the ontology. Both routes use the approved crosswalk loaded in Part 0.
 
 1. Run [Notebook 03](notebooks/03_sector_mapping_ai.ipynb). It:
 
@@ -711,17 +712,22 @@ You do not need to run this notebook to extend the ontology. All routes use the 
 
 ### Choose your ontology route
 
-All three routes use the approved `sector_mappings` table, not the experimental `sector_mappings_ai_proposed` table. Choose the route that matches your starting point:
+Both routes use the approved `sector_mappings` table, not the experimental `sector_mappings_ai_proposed` table. Choose the route that matches your starting point:
 
 | What you did in Challenge 1 | Recommended route | What to do |
 |---|---|---|
-| Built with the Ontology agent (Route A) | **A — Extend with the Ontology agent** | Add the Challenge 3 types to your existing ontology and verify the bindings. |
-| Imported the Challenge 1 RDF and bound it manually (Route B) | [**B — Extend manually**](#route-b-extend-the-existing-ontology-manually) | Keep the same ontology. Add and bind the new types manually. |
-| Skipped building the ontology | [**C — Import the combined RDF**](#route-c-use-the-combined-rdf-and-bind-manually) | Start in a new item. Bind the types and add the rules for both challenges. |
+| Imported the Challenge 1 RDF and bound it manually (Route A) | **A — Extend manually** | Keep the same ontology. Add and bind the new types manually. |
+| Built with the Ontology agent (Route B) | [**B — Extend with the Ontology agent**](#route-b-extend-the-existing-ontology-with-the-ontology-agent) | Add the Challenge 3 types to your existing ontology and verify the bindings. |
 
-If the agent cannot extend the ontology on Route A, switch to Route B and finish manually in the same item.
+If the agent cannot extend the ontology on Route B, switch to Route A and finish manually in the same item.
 
-#### Route A: extend the existing ontology with the Ontology agent
+#### Route A: extend the existing ontology manually
+
+Open the ontology you used in Challenge 1. Keep its types, bindings and rules. Do not import another RDF or use the Ontology agent on this route.
+
+Skip Route B and go straight to [the Challenge 3 bindings](#finish-the-challenge-3-bindings) to create and bind the new entity types, then create and bind the new relationships.
+
+#### Route B: extend the existing ontology with the Ontology agent
 
 Open the ontology you used in Challenge 1. Select **Home > Ontology agent**, stay in **Plan** mode and paste the prompt below. Do not create a new ontology or import an RDF on this route.
 
@@ -788,93 +794,17 @@ Do not apply changes or modify source tables.
 
 Review the preview to make sure the Challenge 1 types and bindings are unchanged. Switch to **Act** mode, apply the reviewed change to this ontology only, and export a copy via **Home > Export > RDF/XML (.rdf)**. Compare it with the [combined reference RDF](ontology/contoso-legal-know-how.rdf): **15 entity types, 24 relationship types and 144 data properties**. To have the agent help compare in **Plan** mode, attach a `.txt` copy with the RDF/XML text unchanged and ask it to list differences without applying changes. If it needs a fix, review it in **Plan** before applying it in **Act**.
 
-Skip Routes B and C and continue with [the Challenge 3 bindings](#finish-the-challenge-3-bindings).
-
-#### Route B: extend the existing ontology manually
-
-Open the ontology you used in Challenge 1. Keep its types, bindings and rules. Do not import another RDF or use the Ontology agent on this route.
-
-Skip Route C and go straight to [the Challenge 3 bindings](#finish-the-challenge-3-bindings) to create and bind the new entity types, then create and bind the new relationships.
-
-#### Route C: use the combined RDF and bind manually
-
-Use this route to start with the combined model instead of building the Challenge 1 ontology first. It does not replace Part 0 or Notebook 02: the bindings still need those Lakehouse tables.
-
-1. Select **+ New item > Ontology** to create a new, empty item. Select **Import ontology**, choose the [combined reference RDF](ontology/contoso-legal-know-how.rdf), and select **Start import**. Expect **15 entity types and 24 relationship types**. Download the import log before closing the summary. The RDF contains the types, not their live bindings or business rules.
-2. Manually configure the Challenge 1 bindings and rules using the panel below. Then continue with **Finish the Challenge 3 bindings**. Do not use the Ontology agent to bind the imported types.
-
-<details>
-<summary>Route C only (required): add the Challenge 1 bindings and rules</summary>
-
-1. For each entity below, select it on the canvas and open **Bind data**. Choose the listed Lakehouse table, map the properties to the matching columns and set the listed key.
-2. For each relationship below, select it on the canvas and set **Use mapping table** and both endpoint properties as listed. When **On**, select the listed table and both **Match with** columns. When **Off**, use the endpoint properties directly. Save each binding.
-3. Select **Home > + Add > Rule** and add the listed rules with their definitions and concept links.
-
-**Entity bindings**
-
-| Entity type | Lakehouse | Table | Key property | Properties |
-|---|---|---|---|---|
-| Sector | `lh_knowledge` | `noslegal_sectors` | `sector_code` | 9 |
-| WorkType | `lh_knowledge` | `noslegal_work_types` | `work_type_code` | 8 |
-| Place | `lh_knowledge` | `noslegal_places` | `place_code` | 8 |
-| Client | `lh_finance` | `clients` | `client_id` | 9 |
-| Matter | `lh_finance` | `matters` | `matter_id` | 15 |
-| FinancialPeriod | `lh_finance` | `financial_periods` | `period_id` | 8 |
-| MatterFinancials | `lh_finance` | `matter_financials` | `matter_period_id` | 11 |
-| KnowHowDocument | `lh_knowledge` | `knowhow_documents` | `document_id` | 15 |
-| EngagementTerms | `lh_knowledge` | `engagement_terms` | `terms_id` | 18 |
-| PrecedentClause | `lh_knowledge` | `precedent_clauses` | `clause_id` | 11 |
-| ClauseUse | `lh_knowledge` | `clause_uses` | `clause_use_id` | 6 |
-| MatterLesson | `lh_knowledge` | `matter_lessons` | `lesson_id` | 5 |
-
-**Relationship bindings**
-
-| Relationship | Origin entity property | Target entity property | Use mapping table | Mapping table | Match with origin | Match with target |
-|---|---|---|---|---|---|---|
-| `SectorHasParent` | `Sector.parent_sector_code` | `Sector.sector_code` | Off | - | - | - |
-| `WorkTypeHasParent` | `WorkType.parent_work_type_code` | `WorkType.work_type_code` | Off | - | - | - |
-| `MatterForClient` | `Matter.client_id` | `Client.client_id` | Off | - | - | - |
-| `MatterHasWorkType` | `Matter.work_type_code` | `WorkType.work_type_code` | Off | - | - | - |
-| `MatterInSector` | `Matter.matter_id` | `Sector.sector_code` | On | `lh_finance.matter_sectors` | `matter_id` | `sector_code` |
-| `MatterGovernedBy` | `Matter.governing_law_code` | `Place.place_code` | Off | - | - | - |
-| `FinancialsForMatter` | `MatterFinancials.matter_id` | `Matter.matter_id` | Off | - | - | - |
-| `FinancialsInPeriod` | `MatterFinancials.period_id` | `FinancialPeriod.period_id` | Off | - | - | - |
-| `DocumentForClient` | `KnowHowDocument.client_id` | `Client.client_id` | Off | - | - | - |
-| `TermsFromDocument` | `EngagementTerms.document_id` | `KnowHowDocument.document_id` | Off | - | - | - |
-| `TermsForClient` | `EngagementTerms.client_id` | `Client.client_id` | Off | - | - | - |
-| `TermsForMatter` | `EngagementTerms.matter_id` | `Matter.matter_id` | Off | - | - | - |
-| `TermsGovernedBy` | `EngagementTerms.governing_law_code` | `Place.place_code` | Off | - | - | - |
-| `MatterHasApplicableTerms` | `Matter.matter_id` | `EngagementTerms.terms_id` | On | `lh_knowledge.matter_applicable_terms` | `matter_id` | `terms_id` |
-| `ClauseUseOnMatter` | `ClauseUse.matter_id` | `Matter.matter_id` | Off | - | - | - |
-| `ClauseUseOfPrecedent` | `ClauseUse.clause_id` | `PrecedentClause.clause_id` | Off | - | - | - |
-| `LessonForMatter` | `MatterLesson.matter_id` | `Matter.matter_id` | Off | - | - | - |
-
-**Business rules**
-
-| ID | Name | Definition (paste as the rule definition) | Link to | Questions that test it |
-|---|---|---|---|---|
-| R1 | Financial calendar | Contoso Legal's financial year runs from 1 May to 30 April and is named after the year in which it ends: FY27 is 1 May 2026 to 30 April 2027. Periods run P01 (May) to P12 (April). Quarters: Q1 = P01-P03 (May-Jul), Q2 = P04-P06 (Aug-Oct), Q3 = P07-P09 (Nov-Jan), Q4 = P10-P12 (Feb-Apr). Always use FinancialPeriod, never calendar years, when a question mentions FY, periods or quarters. | **Entity types:** `FinancialPeriod`, `MatterFinancials` | Q101, Q102, Q104, Q105, Q302, Q303 |
-| R2 | Fees billed | Fees billed are professional fees on issued bills, excluding VAT and disbursements, recognised in the financial period of the bill date. "Revenue" and "billings" mean fees billed in this model. Use the bill date or financial period to decide which fees fall in the reporting period. Do not use matter status, open date or close date as billing filters unless the question asks for a specific set of matters. Open matters can bill, and closed matters can still be billed after they close. | **Property:** `MatterFinancials.fees_billed_gbp` | Q101, Q104, Q105, Q107, Q302, Q303 |
-| R3 | Work in progress | WIP is recorded time at standard rates that has been neither billed nor written off. wip_closing_gbp is a closing balance at period end: never add it up across periods; use the value for the requested period (default: the latest closed period, FY27-P07). | **Property:** `MatterFinancials.wip_closing_gbp` | Q103 |
-| R4 | Fee cap exposure | Monitor a matter when its applicable terms (R8) have a non-null, positive fee_cap_gbp, regardless of the fee_arrangement value. Fee-cap usage = (fees billed to date + WIP at the as-of date) / fee_cap_gbp. Sum fees_billed_gbp across all matter periods through the as-of period. Use wip_closing_gbp for the as-of period only. If that WIP is missing, report it as missing, not zero. A matter is at risk at 90% or more of its cap and over cap above 100%. | **Entity types:** `EngagementTerms`, `MatterFinancials`, `Matter` | Q103 |
-| R5 | Report by primary sector | A matter can be tagged with several NOSLegal sectors. Report fees, hours and WIP by the matter's primary sector only (is_primary = true) so nothing is double counted. When the sector asked about is a top-level sector, including one chosen for an industry under R11, roll its sub-sectors up into it with SectorHasParent. When it is a sub-sector, such as Hotels and accommodation services, use that sub-sector alone: never widen it to its parent sector or add sibling sub-sectors. | **Entity types:** `Sector`, `Matter`; **Relationship type:** `MatterInSector` | Q102, Q105, Q302, Q303 |
-| R8 | Applicable terms | Matter-specific terms of engagement take precedence over the client's framework terms. MatterHasApplicableTerms already applies this rule; use it rather than joining terms to matters through the client. | **Entity types:** `EngagementTerms`, `Matter` | Q103, Q106, Q107, Q108 |
-| R9 | Similar matters | Two matters are similar when they share the same primary NOSLegal level-2 sector and the same level-2 work type; the same governing-law jurisdiction makes the match stronger. Use closed matters for benchmarks of hours and fees. | **Entity types:** `Matter`, `Sector`, `WorkType`, `Place` | Q109 |
-| R10 | Evidence and jurisdictions | Values extracted from know-how documents are provisional unless review_status is Reviewed: cite the document_id and quote. Governing law uses NOSLegal place codes: GB-EAW England and Wales, GB-SCT Scotland, GB-NIR Northern Ireland. Never use GB alone for governing law. | **Entity types:** `KnowHowDocument`, `EngagementTerms`, `Place` | Q107, Q109 |
-| R11 | Industries mean whole sectors | An industry named in a question, such as "manufacturing", "hospitality" or "renewables", means the one NOSLegal sector closest in meaning, at whatever level (Manufacturing is a top-level sector, Electricity (renewable) a sub-sector), together with every sub-sector under it, by the matter's primary sector (R5), even when a sub-sector's name does not repeat the industry word. Keep matters whose primary sector code is that code or starts with it and a hyphen (in SQL: sector_code = 'sec-xxx' OR sector_code LIKE 'sec-xxx-%'); no join to the taxonomy is needed. Never build the list of sectors by matching words in sector, client, matter or document names. Use firm (BD) sectors only when a question asks about them, for example "our Real Estate sector", even if one has a similar name. | **Entity types:** `Sector`, `Matter`; **Relationship types:** `SectorHasParent`, `MatterInSector` | Q102, Q105, Q302 |
-
-</details>
+Continue with [the Challenge 3 bindings](#finish-the-challenge-3-bindings).
 
 ### Finish the Challenge 3 bindings
 
-All three routes continue here. Expect **15 entity types and 24 relationship types** across the two challenges.
+Both routes continue here. Expect **15 entity types and 24 relationship types** across the two challenges.
 
-* **Route A:** check that the agent's extension uses the settings below. Correct any differences before moving on.
-* **Route B:** create and bind the new types manually as described below. Keep your Challenge 1 setup.
-* **Route C:** the import already created the types. Bind them manually using the tables below.
+* **Route A:** create and bind the new types manually as described below. Keep your Challenge 1 setup.
+* **Route B:** check that the agent's extension uses the settings below. Correct any differences before moving on.
 
-1. **Entities:** on Route B, create each missing type from the entity table with **Home > + Add > Entity type**. Select the type and open **Bind data** (or **Add properties from data** for a new type). Choose the listed Lakehouse table, map matching columns to its properties and set the listed key. For an existing binding, verify it in **Configure > Properties**.
-2. **Relationships:** on Route B, create each missing relationship with **Home > + Add > Relationship type**. The origin and target types are the names before the dots in the endpoint property columns. Select the relationship on the canvas, set **Use mapping table**, and select both endpoint properties. When **On**, also select the listed table and both **Match with** columns. When **Off**, use the listed endpoint properties directly. Save each binding you add or change. A missing market code means no `MatterInMarket` link, not a missing matter.
+1. **Entities:** on Route A, create each missing type from the entity table with **Home > + Add > Entity type**. Select the type and open **Bind data** (or **Add properties from data** for a new type). Choose the listed Lakehouse table, map matching columns to its properties and set the listed key. For an existing binding, verify it in **Configure > Properties**.
+2. **Relationships:** on Route A, create each missing relationship with **Home > + Add > Relationship type**. The origin and target types are the names before the dots in the endpoint property columns. Select the relationship on the canvas, set **Use mapping table**, and select both endpoint properties. When **On**, also select the listed table and both **Match with** columns. When **Off**, use the listed endpoint properties directly. Save each binding you add or change. A missing market code means no `MatterInMarket` link, not a missing matter.
 
 **Entity bindings**
 
@@ -936,7 +866,7 @@ R11 Industries mean whole sectors: An industry named in a question, such as "man
 
 </details>
 
-If you're reusing `agent_ontology_rules`, refresh its ontology context. If you imported the combined RDF into a new item, make sure the agent uses that item rather than the earlier one.
+If you're reusing `agent_ontology_rules`, refresh its ontology context.
 
 Ask these questions in fresh chats and compare with the expected answers:
 
@@ -1115,7 +1045,7 @@ Connecting a data agent to an Azure AI Search index is in preview. See Microsoft
 
 * Ontology import works only into an empty ontology item. Review the import summary before closing it.
 * The Ontology agent's conversation lives in your browser tab: refreshing or closing the page ends it, and the agent starts afresh next time. Applying a change has no undo in the conversation; restore an earlier definition from the ontology's version history.
-* If the Ontology agent is unavailable, ask the Fabric administrator to check the Copilot and cross-geo processing settings in Part 0. Meanwhile, use [Route B in Challenge 1](#route-b-import-the-challenge-1-reference-rdf) or [Route B in Challenge 3](#route-b-extend-the-existing-ontology-manually) to continue without the agent.
+* If the Ontology agent is unavailable, ask the Fabric administrator to check the Copilot and cross-geo processing settings in Part 0. Meanwhile, use [Route A in Challenge 1](#route-a-import-the-challenge-1-reference-rdf) or [Route A in Challenge 3](#route-a-extend-the-existing-ontology-manually) to continue without the agent.
 * A data agent does not currently work with an ontology that uses semantic models for binding: bind to Lakehouse tables, as here.
 * Add "Support group by in GQL" to agent instructions to help aggregation.
 * Multimodal AI functions read PDF, images and text files, not Word: convert .docx to PDF or extract text first.
